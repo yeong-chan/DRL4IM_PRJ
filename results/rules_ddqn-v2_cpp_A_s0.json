@@ -1,0 +1,78 @@
+{
+ "scenario": "cpp_A",
+ "source": "ddqn-v2_cpp_A_s0",
+ "features": [
+  "own",
+  "own_failed",
+  "others_max",
+  "others_failed",
+  "others_higher"
+ ],
+ "fit_states": 30000,
+ "holdout_states": 10000,
+ "source_cost_rate": 5.079228067660544,
+ "replace_share": [
+  0.14983333333333335,
+  0.5231333333333333
+ ],
+ "trees": {
+  "1": {
+   "agreement": 0.948,
+   "agreement_per_component": [
+    0.9601,
+    0.9878
+   ],
+   "cost_rate": 5.077261366185425,
+   "vs_source": -0.001966701475118991,
+   "vs_source_se": 0.0018788588502053768,
+   "vs_source_pct": -0.03872047974456952,
+   "leaves": [
+    2,
+    2
+   ],
+   "text": [
+    "|--- own <= 0.659\n|   |--- class: 0\n|--- own >  0.659\n|   |--- class: 1\n",
+    "|--- own <= 0.528\n|   |--- class: 0\n|--- own >  0.528\n|   |--- class: 1\n"
+   ]
+  },
+  "2": {
+   "agreement": 0.9584,
+   "agreement_per_component": [
+    0.9705,
+    0.9878
+   ],
+   "cost_rate": 5.111146355064227,
+   "vs_source": 0.03191828740368288,
+   "vs_source_se": 0.0024156595811663946,
+   "vs_source_pct": 0.6284082340564048,
+   "leaves": [
+    4,
+    4
+   ],
+   "text": [
+    "|--- own <= 0.659\n|   |--- own <= 0.651\n|   |   |--- class: 0\n|   |--- own >  0.651\n|   |   |--- class: 0\n|--- own >  0.659\n|   |--- others_higher <= 0.500\n|   |   |--- class: 1\n|   |--- others_higher >  0.500\n|   |   |--- class: 0\n",
+    "|--- own <= 0.528\n|   |--- own <= 0.525\n|   |   |--- class: 0\n|   |--- own >  0.525\n|   |   |--- class: 0\n|--- own >  0.528\n|   |--- own <= 0.544\n|   |   |--- class: 1\n|   |--- own >  0.544\n|   |   |--- class: 1\n"
+   ]
+  },
+  "3": {
+   "agreement": 0.9818,
+   "agreement_per_component": [
+    0.9901,
+    0.9916
+   ],
+   "cost_rate": 5.078542976427266,
+   "vs_source": -0.000685091233278798,
+   "vs_source_se": 0.0015529043426638154,
+   "vs_source_pct": -0.013488097485536735,
+   "leaves": [
+    8,
+    8
+   ],
+   "text": [
+    "|--- own <= 0.659\n|   |--- own <= 0.651\n|   |   |--- own <= 0.633\n|   |   |   |--- class: 0\n|   |   |--- own >  0.633\n|   |   |   |--- class: 0\n|   |--- own >  0.651\n|   |   |--- others_max <= 0.534\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.534\n|   |   |   |--- class: 0\n|--- own >  0.659\n|   |--- others_higher <= 0.500\n|   |   |--- others_max <= 0.541\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.541\n|   |   |   |--- class: 1\n|   |--- others_higher >  0.500\n|   |   |--- own <= 0.751\n|   |   |   |--- class: 0\n|   |   |--- own >  0.751\n|   |   |   |--- class: 1\n",
+    "|--- own <= 0.528\n|   |--- own <= 0.525\n|   |   |--- own <= 0.524\n|   |   |   |--- class: 0\n|   |   |--- own >  0.524\n|   |   |   |--- class: 0\n|   |--- own >  0.525\n|   |   |--- others_max <= 0.481\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.481\n|   |   |   |--- class: 0\n|--- own >  0.528\n|   |--- own <= 0.544\n|   |   |--- others_max <= 0.650\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.650\n|   |   |   |--- class: 0\n|   |--- own >  0.544\n|   |   |--- own <= 0.578\n|   |   |   |--- class: 1\n|   |   |--- own >  0.578\n|   |   |   |--- class: 1\n"
+   ]
+  }
+ },
+ "rules": {}
+}

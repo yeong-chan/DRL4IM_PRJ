@@ -1,0 +1,11 @@
+  dp-finite    3.7694 {'in_model_cost_rate': 3.7402380398975392, 'seconds': 46.1}
+  dp-stationary 3.7753 {}
+  rule-blind   3.7805 {'rule': 'two-level (0.35, 0.3, 0.55, 0.55)', 'by_level': False, 'simulations_100ep': 2862, 'seconds': 965.1}
+  rule-single  3.9710 {'rule': 'single (0.5, 0.5)', 'by_level': False}
+  rule-two     3.7805 {'rule': 'two-level (0.35, 0.3, 0.55, 0.55)', 'by_level': False}
+== f2_101101: reference dp-finite 3.7694
+   dp-finite    3.7694  gap +0.0000 ± 0.0000 (+0.00%)
+   dp-stationary 3.7753  gap +0.0059 ± 0.0022 (+0.16%)
+   rule-blind   3.7805  gap +0.0111 ± 0.0102 (+0.29%)
+   rule-single  3.9710  gap +0.2016 ± 0.0139 (+5.35%)
+   rule-two     3.7805  gap +0.0111 ± 0.0102 (+0.29%)

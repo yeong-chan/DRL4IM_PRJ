@@ -1,0 +1,53 @@
+
+== cpp_A | reference rule: opportunistic, per component (0.7, 0.55, 0.7, 0.6)
+  threshold rule   5.0738
+  replace failed   6.4278
+  refined DDQN     5.0720 (SD over 5 seeds 0.0053)
+  DP finite     n= 20: simulated 5.0619 | in-model 5.0691 | minus rule -0.0120 ± 0.0023 (-0.24%)
+  DP discounted n= 20: simulated 5.0634 | in-model nan | minus rule -0.0104 ± 0.0023 (-0.21%)
+  DP average    n= 20: simulated 5.0638 | in-model 5.1202 | minus rule -0.0100 ± 0.0023 (-0.20%)
+     model 2s, total 30s | discounted and average policies agree on 100.0% of 484 states
+  DP finite     n= 40: simulated 5.0612 | in-model 5.0706 | minus rule -0.0126 ± 0.0024 (-0.25%)
+  DP discounted n= 40: simulated 5.0637 | in-model nan | minus rule -0.0102 ± 0.0023 (-0.20%)
+  DP average    n= 40: simulated 5.0634 | in-model 5.1218 | minus rule -0.0105 ± 0.0023 (-0.21%)
+     model 8s, total 46s | discounted and average policies agree on 100.0% of 1764 states
+  DP finite     n= 60: simulated 5.0617 | in-model 5.0697 | minus rule -0.0121 ± 0.0024 (-0.24%)
+  DP discounted n= 60: simulated 5.0639 | in-model nan | minus rule -0.0100 ± 0.0024 (-0.20%)
+  DP average    n= 60: simulated 5.0639 | in-model 5.1208 | minus rule -0.0099 ± 0.0024 (-0.20%)
+     model 18s, total 106s | discounted and average policies agree on 100.0% of 3844 states
+
+== cpp_B | reference rule: opportunistic, per component (0.6, 0.5, 0.7, 0.55)
+  threshold rule   6.8096
+  replace failed   8.0006
+  refined DDQN     6.8067 (SD over 5 seeds 0.0042)
+  DP finite     n= 20: simulated 6.7997 | in-model 6.8299 | minus rule -0.0099 ± 0.0026 (-0.15%)
+  DP discounted n= 20: simulated 6.8010 | in-model nan | minus rule -0.0086 ± 0.0025 (-0.13%)
+  DP average    n= 20: simulated 6.8015 | in-model 6.8844 | minus rule -0.0081 ± 0.0025 (-0.12%)
+     model 3s, total 30s | discounted and average policies agree on 99.6% of 484 states
+  DP finite     n= 40: simulated 6.7985 | in-model 6.8345 | minus rule -0.0111 ± 0.0026 (-0.16%)
+  DP discounted n= 40: simulated 6.8008 | in-model nan | minus rule -0.0088 ± 0.0026 (-0.13%)
+  DP average    n= 40: simulated 6.8008 | in-model 6.8890 | minus rule -0.0088 ± 0.0026 (-0.13%)
+     model 9s, total 46s | discounted and average policies agree on 100.0% of 1764 states
+  DP finite     n= 60: simulated 6.7981 | in-model 6.8353 | minus rule -0.0115 ± 0.0026 (-0.17%)
+  DP discounted n= 60: simulated 6.8005 | in-model nan | minus rule -0.0091 ± 0.0026 (-0.13%)
+  DP average    n= 60: simulated 6.8006 | in-model 6.8898 | minus rule -0.0090 ± 0.0026 (-0.13%)
+     model 20s, total 109s | discounted and average policies agree on 99.9% of 3844 states
+
+== gp_K2 | reference rule: single (0.6, 0.6)
+  threshold rule   6.8968
+  replace failed   9.0768
+  refined DDQN     6.8869 (SD over 5 seeds 0.0022)
+  DP finite     n= 20: simulated 6.8833 | in-model 6.8845 | minus rule -0.0135 ± 0.0022 (-0.20%)
+  DP discounted n= 20: simulated 6.8849 | in-model nan | minus rule -0.0119 ± 0.0022 (-0.17%)
+  DP average    n= 20: simulated 6.8846 | in-model 6.9459 | minus rule -0.0122 ± 0.0022 (-0.18%)
+     model 12s, total 37s | discounted and average policies agree on 100.0% of 484 states
+  DP finite     n= 40: simulated 6.8838 | in-model 6.8882 | minus rule -0.0130 ± 0.0022 (-0.19%)
+  DP discounted n= 40: simulated 6.8847 | in-model nan | minus rule -0.0121 ± 0.0022 (-0.18%)
+  DP average    n= 40: simulated 6.8849 | in-model 6.9497 | minus rule -0.0119 ± 0.0022 (-0.17%)
+     model 45s, total 83s | discounted and average policies agree on 99.9% of 1764 states
+  DP finite     n= 60: simulated 6.8838 | in-model 6.8882 | minus rule -0.0130 ± 0.0022 (-0.19%)
+  DP discounted n= 60: simulated 6.8844 | in-model nan | minus rule -0.0124 ± 0.0022 (-0.18%)
+  DP average    n= 60: simulated 6.8848 | in-model 6.9497 | minus rule -0.0120 ± 0.0022 (-0.17%)
+     model 159s, total 287s | discounted and average policies agree on 99.9% of 3844 states
+
+wrote results\dp_benchmark.csv

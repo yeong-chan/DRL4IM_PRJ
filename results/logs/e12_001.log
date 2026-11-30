@@ -1,0 +1,4 @@
+--scenario gp_K6s_rate70 --tune-episodes 200
+  rule-blind   3.9825 {'rule': 'two-level (0.35, 0.45, 0.35, 0.425, 0.35, 0.35, 0.85, 0.8, 0.8, 0.8, 0.8, 0.85)', 'simulations_100ep': 2004, 'seconds': 2511.4}
+== gp_K6s_rate70: reference rule-blind 3.9825
+   rule-blind   3.9825  gap +0.0000 ± 0.0000 (+0.00%)

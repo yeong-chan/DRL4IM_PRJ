@@ -1,0 +1,12 @@
+--scenario f2_111000 --families
+  dp-finite    7.5270 {'in_model_cost_rate': 7.526957647503611, 'seconds': 103.6}
+  dp-stationary 7.5270 {}
+  rule-blind   7.5319 {'rule': 'two-level (0.35, 0.375, 0.45, 0.45)', 'by_level': False, 'simulations_100ep': 976, 'seconds': 871.9}
+  rule-single  7.6983 {'rule': 'single (0.4, 0.4)', 'by_level': False}
+  rule-two     7.5319 {'rule': 'two-level (0.35, 0.375, 0.45, 0.45)', 'by_level': False}
+== f2_111000: reference dp-finite 7.5270
+   dp-finite    7.5270  gap +0.0000 ± 0.0000 (+0.00%)
+   dp-stationary 7.5270  gap +0.0000 ± 0.0006 (+0.00%)
+   rule-blind   7.5319  gap +0.0049 ± 0.0053 (+0.06%)
+   rule-single  7.6983  gap +0.1713 ± 0.0093 (+2.28%)
+   rule-two     7.5319  gap +0.0049 ± 0.0053 (+0.06%)

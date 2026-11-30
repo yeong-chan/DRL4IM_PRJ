@@ -24,7 +24,8 @@ class CBMEnv(gym.Env):
     """One step = decide replacements at an inspection, then degrade for tau.
 
     obs    = [o_1..o_K, d_1/delta_1..d_K/delta_K], o_i = 1 if component i has not failed
-    action = integer in [0, 2^K), see action_to_vec
+             (+ a one-hot position in the cycle when the scenario has a production calendar)
+    action = integer in [0, 2^K), see action_to_vec; scenario.actions lists those a cap allows
     reward = -(c_D * downtime + replacement cost)   (paper Eq. 6; inspection cost excluded)
     info["cost_vec"] = per-objective costs for this step, ordered as OBJECTIVES
 
@@ -42,13 +43,19 @@ class CBMEnv(gym.Env):
         self.delta = np.array(scenario.delta, dtype=float)
         self.c_R = np.array(scenario.c_R, dtype=float)
         self.action_space = gym.spaces.Discrete(2 ** self.K)
-        self.observation_space = gym.spaces.Box(0.0, np.inf, (2 * self.K,), np.float32)
+        self.observation_space = gym.spaces.Box(0.0, np.inf, (scenario.obs_dim,), np.float32)
         self.d = np.zeros(self.K)
         self.j = 0
 
     def _obs(self):
         o = (self.d < self.delta).astype(np.float32)
-        return np.concatenate([o, (self.d / self.delta).astype(np.float32)])
+        obs = [o, (self.d / self.delta).astype(np.float32)]
+        L = len(self.sc.c_D_profile)
+        if L and self.sc.show_calendar:  # where the coming interval lies in the production calendar
+            pos = np.zeros(L, np.float32)
+            pos[self.j % L] = 1.0
+            obs.append(pos)
+        return np.concatenate(obs)
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -61,6 +68,8 @@ class CBMEnv(gym.Env):
         a = action_to_vec(action, self.K)
         if sc.forced_repair:
             a = a | (self.d >= self.delta)
+        if sc.max_replacements is not None and a.sum() > sc.max_replacements:
+            raise ValueError(f"action {action} replaces {int(a.sum())} components; the cap is {sc.max_replacements}")
         self.d = np.where(a == 1, 0.0, self.d)  # perfect, instantaneous replacement
         n_rep = int(a.sum())
         repl_cost = float(a @ self.c_R) - sc.joint_discount * max(n_rep - 1, 0)
@@ -75,10 +84,14 @@ class CBMEnv(gym.Env):
             downtime = sc.tau - t_fail if failure else 0.0
             n_comp_failed = int((self.d >= self.delta).sum())
 
+        # With a calendar, downtime is counted in cost-equivalent time (hours x multiplier of this
+        # interval), so c_D times it is always the downtime cost. Without one the two are the same.
+        cost_dt = downtime * sc.cd_multiplier(self.j)
         self.j += 1
-        reward = -(sc.c_D * downtime + repl_cost)
+        reward = -(sc.c_D * cost_dt + repl_cost)
         info = {
-            "cost_vec": np.array([downtime, repl_cost, failure, n_rep], dtype=float),
+            "cost_vec": np.array([cost_dt, repl_cost, failure, n_rep], dtype=float),
             "n_comp_failed": n_comp_failed,
+            "downtime_raw": downtime,
         }
         return self._obs(), reward, False, self.j >= sc.n_steps, info

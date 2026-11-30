@@ -197,3 +197,73 @@ def test_refinements_run_and_old_checkpoints_load():
     other.load(buf)
     obs = CBMEnv(CPP_B).reset(seed=0)[0]
     assert torch.equal(other.q(torch.as_tensor(obs).unsqueeze(0)), plain.q(torch.as_tensor(obs).unsqueeze(0)))
+
+
+# ---------------------------------------------------------------- production calendar and replacement cap
+def test_calendar_scales_downtime_cost_and_shows_the_position():
+    from cbm.config import calendar
+    prof = calendar(4.0, period=2)                      # one off-peak interval, one peak interval
+    assert prof == pytest.approx((0.4, 1.6)) and sum(prof) / len(prof) == pytest.approx(1.0)
+    # component 1 crosses 10 at t=5 in every interval if it is renewed first: 5 hours down each time
+    sc = Scenario("t", Scripted([2, 5, 8], [[6, 1], [6, 1], [6, 1]]), delta=(10.0, 10.0), c_R=(20.0, 50.0),
+                  c_D=15.0, tau=10.0, H=40.0, c_D_profile=prof)
+    env = CBMEnv(sc)
+    obs = env.reset(seed=0)[0]
+    assert obs.shape == (6,) and list(obs[4:]) == [1, 0]
+    obs, r, *_, info = env.step(0)                      # interval 0 is off-peak
+    assert info["downtime_raw"] == 5.0 and info["cost_vec"][0] == pytest.approx(5.0 * 0.4)
+    assert r == pytest.approx(-15.0 * 5.0 * 0.4) and list(obs[4:]) == [0, 1]
+    obs, r, *_, info = env.step(vec_to_action([1, 0]))  # interval 1 is peak
+    assert info["cost_vec"][0] == pytest.approx(5.0 * 1.6) and r == pytest.approx(-(15.0 * 5.0 * 1.6 + 20.0))
+
+
+def test_flat_calendar_gives_the_same_costs_as_no_calendar():
+    from cbm.config import calendar
+    a = evaluate(GP_K2, ReplaceFailed(), n_episodes=3)
+    b = evaluate(GP_K2.with_(c_D_profile=calendar(1.0)), ReplaceFailed(), n_episodes=3)
+    assert np.allclose(a["cost_rate"], b["cost_rate"]) and np.allclose(b["downtime"], b["downtime_raw"])
+
+
+def test_cap_limits_actions_and_rules_keep_within_it():
+    from policies.threshold import Opportunistic, SingleThreshold
+    proc = Scripted([2], [[1, 1, 1]])
+    proc.K = 3
+    sc = Scenario("t", proc, delta=(10.0, 10.0, 10.0), c_R=(20.0, 50.0, 30.0), H=50.0, max_replacements=1)
+    assert sc.actions == (0, 1, 2, 4)
+    env = CBMEnv(sc)
+    env.reset(seed=0)
+    with pytest.raises(ValueError):
+        env.step(vec_to_action([1, 1, 0]))
+    # two components are over the threshold and one has failed: the failed one is chosen
+    obs = np.array([1, 0, 1, 0.9, 1.2, 0.95], np.float32)
+    for rule in (SingleThreshold(0.5), Opportunistic(0.5, 0.8)):
+        rule.bind(sc)
+        assert list(action_to_vec(rule.act(obs), 3)) == [0, 1, 0]
+    # nothing failed: the component furthest over its threshold is chosen
+    obs = np.array([1, 1, 1, 0.9, 0.6, 0.95], np.float32)
+    rule = SingleThreshold(0.5)
+    rule.bind(sc)
+    assert list(action_to_vec(rule.act(obs), 3)) == [0, 0, 1]
+    # without a cap the same rule replaces all three
+    assert list(action_to_vec(SingleThreshold(0.5).act(obs), 3)) == [1, 1, 1]
+
+
+def test_agent_under_a_cap_only_takes_allowed_actions():
+    from agents.dqn import DQNAgent, DQNConfig
+    from cbm.config import SCENARIOS
+    sc = SCENARIOS["gp_K2_cap1"]
+    agent = DQNAgent(sc, DQNConfig(total_steps=600, learning_starts=100, seed=0))
+    assert agent.n_actions == 3 and list(agent.actions) == [0, 1, 2]
+    agent.train(verbose=False)
+    df = evaluate(sc, agent, n_episodes=2)              # the environment raises if the cap is exceeded
+    assert (df["n_replacements"] <= sc.n_steps).all()
+
+
+def test_agent_reads_the_calendar_position():
+    from agents.dqn import DQNAgent, DQNConfig
+    from cbm.config import SCENARIOS
+    sc = SCENARIOS["gp_K2s_cal4"]
+    agent = DQNAgent(sc, DQNConfig(total_steps=400, learning_starts=100, seed=0))
+    assert agent.q.trunk[0].in_features == 2 * sc.K + 10 and agent.reward_scale == pytest.approx(30.0 * 1.6 * 10.0)
+    agent.train(verbose=False)
+    assert len(evaluate(sc, agent, n_episodes=1)) == 1

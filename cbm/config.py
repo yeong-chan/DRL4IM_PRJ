@@ -22,6 +22,21 @@ class Scenario:
     # If True, failed components are always replaced at inspection (the agent cannot
     # leave the system down). The paper's setting is False.
     forced_repair: bool = False
+    # Production calendar: in inspection interval j downtime costs c_D * c_D_profile[j % len] per
+    # unit time. Empty = constant c_D. With a calendar the observation also shows the position in the cycle.
+    c_D_profile: tuple = ()
+    show_calendar: bool = True   # False hides the cycle position from the observation (control experiments)
+    # At most this many components can be replaced at one inspection (crew or spare-part limit).
+    # None = no limit. If more components have failed than the cap allows, the machine stays down.
+    max_replacements: int | None = None
+
+    def __post_init__(self):
+        K = len(self.delta)
+        assert len(self.c_R) == K and getattr(self.process, "K", K) == K, "delta, c_R and the process must match"
+        assert abs(self.H / self.tau - round(self.H / self.tau)) < 1e-9, "the horizon must be a whole number of intervals"
+        assert not (self.forced_repair and self.max_replacements is not None), "forced repair could exceed the cap"
+        if self.c_D_profile:
+            assert self.n_steps % len(self.c_D_profile) == 0, "the calendar must fit the episode a whole number of times"
 
     @property
     def K(self):
@@ -30,6 +45,25 @@ class Scenario:
     @property
     def n_steps(self):
         return int(round(self.H / self.tau))
+
+    @property
+    def obs_dim(self):
+        """Working flags, degradation ratios and, with a calendar, a one-hot position in the cycle."""
+        return 2 * self.K + (len(self.c_D_profile) if self.show_calendar else 0)
+
+    def cd_multiplier(self, j: int) -> float:
+        return self.c_D_profile[j % len(self.c_D_profile)] if self.c_D_profile else 1.0
+
+    @property
+    def cd_peak(self) -> float:
+        """Largest calendar multiplier (1 without a calendar); used to scale rewards."""
+        return max(self.c_D_profile) if self.c_D_profile else 1.0
+
+    @property
+    def actions(self) -> tuple:
+        """Integer actions (bit k = replace component k) allowed by the cap, in increasing order."""
+        cap = self.K if self.max_replacements is None else self.max_replacements
+        return tuple(a for a in range(2 ** self.K) if bin(a).count("1") <= cap)
 
     def with_(self, **kw):
         return replace(self, **kw)
@@ -85,4 +119,31 @@ GP_K6S = Scenario(
     c_I=12.0, c_D=30.0, tau=10.0, joint_discount=30.0,
 )
 
-SCENARIOS = {s.name: s for s in (CPP_A, CPP_B, GP_K2, GP_K2_JOINT, GP_K12, GP_K4, GP_K4_FR, GP_K6S)}
+# Two-component slice of gp_K6s (its components 1 and 2): slow degradation and a set-up cost,
+# small enough for the exact benchmark in cbm/dp.py.
+GP_K2S = Scenario(
+    "gp_K2s", GammaProcess(alpha=(0.15, 0.22), beta=(1.0, 1.2), shared=(0.08, 1.5)),
+    delta=(15.0, 12.0), c_R=(40.0, 55.0), c_I=12.0, c_D=30.0, tau=10.0, joint_discount=30.0,
+)
+
+SCENARIOS = {s.name: s for s in (CPP_A, CPP_B, GP_K2, GP_K2_JOINT, GP_K12, GP_K4, GP_K4_FR, GP_K6S, GP_K2S)}
+
+
+def calendar(ratio: float, period: int = 10) -> tuple:
+    """Off-peak for the first half of the cycle, peak for the second. Peak / off-peak = ratio, mean = 1."""
+    off = 2.0 / (1.0 + ratio)
+    return (off,) * (period // 2) + (ratio * off,) * (period - period // 2)
+
+
+def _variants():
+    """Scenarios with the two conditions the paper does not have. Names: <base>_cap<m>, <base>_cal<ratio>."""
+    out = []
+    for base, caps in ((CPP_B, (1,)), (GP_K2, (1,)), (GP_K2S, (1,)), (GP_K6S, (1, 2, 3))):
+        out += [base.with_(name=f"{base.name}_cap{m}", max_replacements=m) for m in caps]
+    for base in (GP_K2S, GP_K6S):
+        out += [base.with_(name=f"{base.name}_cal{r}", c_D_profile=calendar(r)) for r in (2, 4, 8)]
+        out.append(base.with_(name=f"{base.name}_cal4_blind", c_D_profile=calendar(4), show_calendar=False))
+    return out
+
+
+SCENARIOS.update({s.name: s for s in _variants()})

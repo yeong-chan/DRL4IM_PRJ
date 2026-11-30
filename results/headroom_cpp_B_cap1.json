@@ -1,0 +1,76 @@
+{
+ "scenario": "cpp_B_cap1",
+ "grid": 40,
+ "paths": 20000,
+ "policies": {
+  "dp-finite": {
+   "cost_rate": 7.284978507158792,
+   "se": 0.014688853689623405,
+   "failures": 39.567,
+   "replacements": 83.102,
+   "in_model_cost_rate": 7.324810777978265,
+   "seconds": 19.8,
+   "gap": 0.0,
+   "gap_se": 0.0,
+   "gap_pct": 0.0
+  },
+  "dp-stationary": {
+   "cost_rate": 7.28771432584775,
+   "se": 0.014721537325356136,
+   "failures": 39.528,
+   "replacements": 83.364,
+   "gap": 0.0027358186889583297,
+   "gap_se": 0.0006985459521012771,
+   "gap_pct": 0.037554245167228696
+  },
+  "rule-blind": {
+   "cost_rate": 7.300845231272013,
+   "se": 0.014937881320158478,
+   "failures": 39.781,
+   "replacements": 82.394,
+   "rule": "single (0.4, 0.55)",
+   "by_level": true,
+   "simulations_100ep": 1240,
+   "seconds": 1649.9,
+   "gap": 0.015866724113220255,
+   "gap_se": 0.0035414371611965766,
+   "gap_pct": 0.21780056176731838
+  },
+  "rule-single": {
+   "cost_rate": 7.300845231272013,
+   "se": 0.014937881320158478,
+   "failures": 39.781,
+   "replacements": 82.394,
+   "rule": "single (0.4, 0.55)",
+   "by_level": true,
+   "gap": 0.015866724113220255,
+   "gap_se": 0.0035414371611965766,
+   "gap_pct": 0.21780056176731838
+  },
+  "rule-two": {
+   "cost_rate": 7.318489878926011,
+   "se": 0.015050014703124115,
+   "failures": 40.387,
+   "replacements": 79.704,
+   "rule": "two-level (0.1, 0.1, 0.5, 0.55)",
+   "by_level": true,
+   "gap": 0.03351137176721837,
+   "gap_se": 0.004715194740132638,
+   "gap_pct": 0.46000646033872944
+  },
+  "rule-advance": {
+   "cost_rate": 7.307888604693059,
+   "se": 0.01474354071100225,
+   "failures": 39.277,
+   "replacements": 83.36,
+   "rule": "[0.4, 0.5, 0.4, 0.55, 0.075, 0.0, 0.45, 0.5]",
+   "by_level": true,
+   "simulations_100ep": 921,
+   "seconds": 1126.2,
+   "gap": 0.022910097534266795,
+   "gap_se": 0.004069415706154997,
+   "gap_pct": 0.31448407859753513
+  }
+ },
+ "reference": "dp-finite"
+}

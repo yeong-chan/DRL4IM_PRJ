@@ -1,0 +1,56 @@
+{
+ "scenario": "gp_K6s_cap1",
+ "grid": 40,
+ "paths": 20000,
+ "policies": {
+  "rule-blind": {
+   "cost_rate": 9.561387999999999,
+   "se": 0.021057199079865516,
+   "failures": 27.542,
+   "replacements": 97.766,
+   "rule": "single (0.2, 0.7, 0.5, 0.55, 0.45, 0.45)",
+   "by_level": true,
+   "simulations_100ep": 2364,
+   "seconds": 3026.5,
+   "gap": 0.0,
+   "gap_se": 0.0,
+   "gap_pct": 0.0
+  },
+  "rule-single": {
+   "cost_rate": 9.561387999999999,
+   "se": 0.021057199079865516,
+   "failures": 27.542,
+   "replacements": 97.766,
+   "rule": "single (0.2, 0.7, 0.5, 0.55, 0.45, 0.45)",
+   "by_level": true,
+   "gap": 0.0,
+   "gap_se": 0.0,
+   "gap_pct": 0.0
+  },
+  "rule-two": {
+   "cost_rate": 9.565521,
+   "se": 0.020862653279505483,
+   "failures": 27.25,
+   "replacements": 97.984,
+   "rule": "two-level (0.1, 0.325, 0.5, 0.25, 0.1, 0.45, 0.2, 0.5, 0.85, 0.35, 0.425, 0.575)",
+   "by_level": true,
+   "gap": 0.004132999999999995,
+   "gap_se": 0.013218407377766984,
+   "gap_pct": 0.04322594167290351
+  },
+  "rule-advance": {
+   "cost_rate": 9.573589,
+   "se": 0.020711782154102507,
+   "failures": 27.516,
+   "replacements": 97.682,
+   "rule": "[0.2, 0.7, 0.5, 0.6, 0.45, 0.55, 0.2, 0.8, 0.5, 0.6, 0.45, 0.7, 0.0, 0.025, 0.15, 0.125, 0.025, 0.0, 0.5, 0.5, 0.5, 0.5, 0.55, 0.5]",
+   "by_level": true,
+   "simulations_100ep": 2400,
+   "seconds": 1925.0,
+   "gap": 0.012201000000000007,
+   "gap_se": 0.009645086847680496,
+   "gap_pct": 0.12760699597171465
+  }
+ },
+ "reference": "rule-blind"
+}

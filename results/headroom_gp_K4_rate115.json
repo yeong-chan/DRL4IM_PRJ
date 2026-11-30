@@ -1,0 +1,21 @@
+{
+ "scenario": "gp_K4_rate115",
+ "grid": 40,
+ "paths": 20000,
+ "policies": {
+  "rule-blind": {
+   "cost_rate": 12.691127,
+   "se": 0.007574969143734418,
+   "failures": 77.726,
+   "replacements": 196.618,
+   "rule": "two-level (0.675, 0.7, 0.65, 0.7, 0.675, 0.75, 0.65, 0.725)",
+   "by_level": false,
+   "simulations_100ep": 872,
+   "seconds": 761.0,
+   "gap": 0.0,
+   "gap_se": 0.0,
+   "gap_pct": 0.0
+  }
+ },
+ "reference": "rule-blind"
+}

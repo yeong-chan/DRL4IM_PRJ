@@ -1,0 +1,6 @@
+  dp-finite    3.3174 {'in_model_cost_rate': 3.3190584827024927, 'seconds': 100.0}
+  dp-stationary 3.3256 {}
+== gp_K2s_cap1: reference dp-finite 3.3174
+   dp-finite    3.3174  gap +0.0000 ± 0.0000 (+0.00%)
+   dp-stationary 3.3256  gap +0.0082 ± 0.0014 (+0.25%)
+   rule-blind   3.3518  gap +0.0344 ± 0.0050 (+1.04%)

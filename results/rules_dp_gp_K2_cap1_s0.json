@@ -1,0 +1,230 @@
+{
+ "scenario": "gp_K2_cap1",
+ "source": "dp-finite_gp_K2_cap1_s0",
+ "features": [
+  "own",
+  "own_failed",
+  "others_max",
+  "others_failed",
+  "others_higher"
+ ],
+ "fit_states": 30000,
+ "holdout_states": 10000,
+ "source_cost_rate": 7.515867500000001,
+ "replace_share": [
+  0.3858666666666667,
+  0.5926666666666667
+ ],
+ "trees": {
+  "1": {
+   "agreement": 0.9719,
+   "agreement_per_component": [
+    0.9888529306005034,
+    0.9924541861300754
+   ],
+   "cost_rate": 7.5275315,
+   "vs_source": 0.011664000000000013,
+   "vs_source_se": 0.0027290925323356207,
+   "vs_source_pct": 0.1551916661649505,
+   "leaves": [
+    2,
+    2
+   ],
+   "text": [
+    "|--- own <= 0.314\n|   |--- class: 0\n|--- own >  0.314\n|   |--- class: 1\n",
+    "|--- own <= 0.558\n|   |--- class: 0\n|--- own >  0.558\n|   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "own": [
+       0.3143821209669113,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.5583556294441223,
+       null
+      ]
+     }
+    ]
+   ]
+  },
+  "2": {
+   "agreement": 0.9719,
+   "agreement_per_component": [
+    0.9888529306005034,
+    0.9924541861300754
+   ],
+   "cost_rate": 7.5275315,
+   "vs_source": 0.011664000000000013,
+   "vs_source_se": 0.0027290925323356207,
+   "vs_source_pct": 0.1551916661649505,
+   "leaves": [
+    4,
+    4
+   ],
+   "text": [
+    "|--- own <= 0.314\n|   |--- own <= 0.308\n|   |   |--- class: 0\n|   |--- own >  0.308\n|   |   |--- class: 0\n|--- own >  0.314\n|   |--- own <= 0.330\n|   |   |--- class: 1\n|   |--- own >  0.330\n|   |   |--- class: 1\n",
+    "|--- own <= 0.558\n|   |--- own <= 0.547\n|   |   |--- class: 0\n|   |--- own >  0.547\n|   |   |--- class: 0\n|--- own >  0.558\n|   |--- own <= 0.571\n|   |   |--- class: 1\n|   |--- own >  0.571\n|   |   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "own": [
+       0.3143821209669113,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.5583556294441223,
+       null
+      ]
+     }
+    ]
+   ]
+  },
+  "3": {
+   "agreement": 0.9731,
+   "agreement_per_component": [
+    0.9902912621359223,
+    0.9953287818900467
+   ],
+   "cost_rate": 7.5281315,
+   "vs_source": 0.012264000000000006,
+   "vs_source_se": 0.0027655657934965426,
+   "vs_source_pct": 0.16317477656438203,
+   "leaves": [
+    7,
+    6
+   ],
+   "text": [
+    "|--- own <= 0.314\n|   |--- own <= 0.308\n|   |   |--- own <= 0.239\n|   |   |   |--- class: 0\n|   |   |--- own >  0.239\n|   |   |   |--- class: 0\n|   |--- own >  0.308\n|   |   |--- class: 0\n|--- own >  0.314\n|   |--- own <= 0.330\n|   |   |--- others_max <= 0.442\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.442\n|   |   |   |--- class: 0\n|   |--- own >  0.330\n|   |   |--- others_max <= 0.899\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.899\n|   |   |   |--- class: 1\n",
+    "|--- own <= 0.558\n|   |--- own <= 0.547\n|   |   |--- class: 0\n|   |--- own >  0.547\n|   |   |--- class: 0\n|--- own >  0.558\n|   |--- own <= 0.571\n|   |   |--- others_max <= 0.307\n|   |   |   |--- class: 0\n|   |   |--- others_max >  0.307\n|   |   |   |--- class: 1\n|   |--- own >  0.571\n|   |   |--- others_higher <= 0.500\n|   |   |   |--- class: 1\n|   |   |--- others_higher >  0.500\n|   |   |   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "own": [
+       0.3143821209669113,
+       0.32996514439582825
+      ],
+      "others_max": [
+       null,
+       0.44221624732017517
+      ]
+     },
+     {
+      "own": [
+       0.32996514439582825,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.5583556294441223,
+       0.5709060728549957
+      ],
+      "others_max": [
+       0.3065776973962784,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.5709060728549957,
+       null
+      ]
+     }
+    ]
+   ]
+  },
+  "4": {
+   "agreement": 0.9731,
+   "agreement_per_component": [
+    0.9902912621359223,
+    0.9953287818900467
+   ],
+   "cost_rate": 7.5281315,
+   "vs_source": 0.012264000000000006,
+   "vs_source_se": 0.0027655657934965426,
+   "vs_source_pct": 0.16317477656438203,
+   "leaves": [
+    10,
+    8
+   ],
+   "text": [
+    "|--- own <= 0.314\n|   |--- own <= 0.308\n|   |   |--- own <= 0.239\n|   |   |   |--- class: 0\n|   |   |--- own >  0.239\n|   |   |   |--- own <= 0.250\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.250\n|   |   |   |   |--- class: 0\n|   |--- own >  0.308\n|   |   |--- class: 0\n|--- own >  0.314\n|   |--- own <= 0.330\n|   |   |--- others_max <= 0.442\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.442\n|   |   |   |--- class: 0\n|   |--- own >  0.330\n|   |   |--- others_max <= 0.899\n|   |   |   |--- others_higher <= 0.500\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_higher >  0.500\n|   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.899\n|   |   |   |--- own <= 0.976\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.976\n|   |   |   |   |--- class: 1\n",
+    "|--- own <= 0.558\n|   |--- own <= 0.547\n|   |   |--- class: 0\n|   |--- own >  0.547\n|   |   |--- class: 0\n|--- own >  0.558\n|   |--- own <= 0.571\n|   |   |--- others_max <= 0.307\n|   |   |   |--- class: 0\n|   |   |--- others_max >  0.307\n|   |   |   |--- class: 1\n|   |--- own >  0.571\n|   |   |--- others_higher <= 0.500\n|   |   |   |--- own <= 0.581\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.581\n|   |   |   |   |--- class: 1\n|   |   |--- others_higher >  0.500\n|   |   |   |--- own <= 0.692\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.692\n|   |   |   |   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "own": [
+       0.3143821209669113,
+       0.32996514439582825
+      ],
+      "others_max": [
+       null,
+       0.44221624732017517
+      ]
+     },
+     {
+      "own": [
+       0.32996514439582825,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.5583556294441223,
+       0.5709060728549957
+      ],
+      "others_max": [
+       0.3065776973962784,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.5709060728549957,
+       null
+      ]
+     }
+    ]
+   ]
+  }
+ },
+ "rules": {
+  "rule-blind": {
+   "agreement": 0.9425,
+   "cost_rate": 7.5521365000000005,
+   "vs_source_pct": 0.48256571846163976
+  },
+  "rule-two": {
+   "agreement": 0.9425,
+   "cost_rate": 7.5521365000000005,
+   "vs_source_pct": 0.48256571846163976
+  },
+  "rule-single": {
+   "agreement": 0.94,
+   "cost_rate": 7.5558464999999995,
+   "vs_source_pct": 0.5319279510981118
+  },
+  "rule-advance": {
+   "agreement": 0.9425,
+   "cost_rate": 7.5521365000000005,
+   "vs_source_pct": 0.48256571846163976
+  }
+ }
+}

@@ -3,4 +3,5 @@ gymnasium
 torch
 pandas
 matplotlib
+scikit-learn
 pytest

@@ -10,6 +10,9 @@ The problem setting follows [Zhang & Si (2020)](#reference). Reproducing the pap
 - **Four objectives per step**: downtime, replacement cost, system failures, number of replacements.
 - **Multi-Critic DDQN**: one Q-head per objective, actions chosen by the weighted sum of the heads.
 - **Larger scenarios of our own**: four components, and six heterogeneous components with a set-up cost.
+- **An exact benchmark**: for two components the optimal policy is computed by dynamic programming, so the room above the rules can be measured.
+- **Two conditions the paper does not have**: a cap on replacements per inspection, and a downtime cost that changes over time (a production calendar).
+- **Rule extraction**: shallow decision trees fitted to a trained or optimal policy, to see what rule it amounts to.
 
 ## Results so far
 
@@ -29,6 +32,23 @@ Cost rate on 1000 test episodes, lower is better. RL columns are mean ± SD over
 
 ![Cost rate vs. system failures on the four-component scenario](results/figures/pareto_gp_K4_fr-v2.png)
 
+## What the parity means (insight experiments, 2026-11-30)
+
+The questions and hypotheses were written down before the runs; see E10 to E16 in the [experiment log](docs/experiment-log.md). Two methods are called different only if their cost rates differ by at least 1% with the same sign for all five training seeds.
+
+| Question | Result |
+|---|---|
+| How close to the optimum are the rules? | With two components the tuned two-level rule is 0.05–0.12% above the exact optimum in the paper's scenarios, and refined DDQN 0.05–0.21%. Parity was parity next to the optimum. |
+| Which machine conditions break that? | Over 64 conditions (six factors, two levels each) the two-level rule stays within 1% of the optimum. A single threshold per component is 1% or more above it in 26 conditions, up to 10.8%, whenever there is a set-up cost. |
+| A downtime cost that changes over time | A rule that does not know the calendar is up to 3.0% above the optimum. A rule with separate thresholds for peak and off-peak intervals is at parity with DDQN for two components and 1.0–1.7% better than DDQN for six. DDQN without the calendar in its state is worse than the rule without it. |
+| A cap on replacements per inspection | With two components the threshold rule is 0.13–0.92% above the optimum and at parity with DDQN. With six components DDQN is 0.3–1.5% above the rule. |
+| What rule does a learned policy amount to? | Under the two-component cap a depth-3 tree reproduces 97.6% of the optimal policy's actions, and the tree extracted from DDQN has the same structure. With six components and no cap, the depth-2 tree is the two-level rule. |
+| A wrong degradation model | A policy moved to a machine that degrades differently loses at most 1.4% (four components) or 1.8% for the rule and 3.4% for DDQN (six components). |
+| Cost of obtaining a policy | With the procedures used here, tuning a rule took 14 to 18 times as many simulated steps as one DDQN seed. |
+| Tabular agents and Q overestimation | With 5 bins per component SARSA and Q-learning are about 4% above the optimum; finer tables are worse at the same training budget. Base DQN's Q-values are 4–9% too optimistic, base DDQN's within 1%. |
+
+In short: DDQN did not beat a well-tuned rule that had the same information. Its use was elsewhere: it reached the neighbourhood of the optimum under new conditions with unchanged settings, and a tree fitted to it showed what a rule was missing. Where the model applies in industry is surveyed in [docs/industry-applications.md](docs/industry-applications.md).
+
 Full numbers, settings and dates are in the [experiment log](docs/experiment-log.md).
 
 ## Problem in brief
@@ -45,7 +65,7 @@ Python 3.12. Run everything from the repository root.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                                   # 18 tests
+python -m pytest                                   # 41 tests, about 10 minutes
 
 python -m scripts.validate_env                     # simulator vs. the paper's fixed rules
 python -m scripts.tune_heuristics --scenario gp_K4 # grid search for threshold rules
@@ -60,23 +80,33 @@ python -m scripts.train_dqn --scenario gp_K4_fr --double --multicritic --fail-pe
     --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
 
 python -m scripts.summarize                        # results/summary.csv
+
+# insight experiments
+python -m scripts.dp_benchmark --scenario cpp_A cpp_B gp_K2     # exact optimum for two components
+python -m scripts.headroom --scenario gp_K2s_cal4 --families    # optimum and tuned rules for one scenario
+python -m scripts.extract_rules --scenario gp_K2s_cap1 --source dp   # decision trees from a policy
+python -m scripts.sweep_k2                                      # analysis of the 64-condition sweep
+python -m scripts.eval_cross --base gp_K6s                      # policies moved to a changed machine
+python -m scripts.analyze_gap --scenario gp_K2s_cap1 gp_K2s_cal4   # gaps with the decision rule
+python -m scripts.q_overestimation                              # logged against realised Q, DQN and DDQN
 ```
 
 ## Layout
 
 ```
-cbm/        simulator: degradation processes, scenarios, Gymnasium environment, metrics
-policies/   fixed rules, threshold heuristics, tuning (grid search, coordinate descent)
+cbm/        simulator: degradation processes, scenarios and their variants, Gymnasium environment, metrics,
+            dynamic programming on a grid (dp.py)
+policies/   fixed rules, threshold heuristics (single, two-level, calendar, advance), tuning
 agents/     tabular (MC, SARSA, Q-learning), DQN / DDQN, Multi-Critic DDQN
-scripts/    validation, tuning, training, batch runs, summaries, figures
+scripts/    validation, tuning, training, batch runs, summaries, figures, and the insight experiments
 tests/      pytest suite
 results/    one folder per run, plus summary tables and figures
-docs/       problem definition, experiment log
+docs/       problem definition, experiment log, industry survey
 ```
 
 ## Status
 
-Work in progress. Still to do: full tabular experiments, sensitivity analysis (inspection interval, shared degradation), and a scenario where threshold rules stop being near-optimal.
+Work in progress. Still to do: the condition sweep with four components and trained agents, and the report. Limits of what is shown above: the optimum is known for two components only, and every number comes from simulation with made-up parameters.
 
 ## Reference
 

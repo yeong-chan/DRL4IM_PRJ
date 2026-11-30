@@ -1,0 +1,12 @@
+--scenario cpp_A --algo qlearning --bins 20 --seed 1 --episodes 5000 --eval-episodes 1000
+qlearning_b20_cpp_A_s1: greedy policy over 1000 episodes
+                        mean      sd
+cost_rate               6.12    1.31
+tc_I                 1200.00    0.00
+tc_D                 1904.86 1691.18
+tc_R                 3011.46  431.83
+downtime              126.99  112.75
+n_system_failures      23.74    4.69
+n_component_failures   23.74    4.69
+n_replacements         71.82   10.39
+downtime_raw          126.99  112.75

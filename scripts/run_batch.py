@@ -16,6 +16,7 @@ def main():
     p.add_argument("jobs")
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--prefix", default="batch")
+    p.add_argument("--module", default="scripts.train_dqn", help="module the argument strings are for")
     args = p.parse_args()
 
     lines = [ln.strip() for ln in Path(args.jobs).read_text().splitlines() if ln.strip()]
@@ -27,7 +28,7 @@ def main():
         with open(logs / f"{args.prefix}_{i:03d}.log", "w") as f:
             f.write(line + "\n")
             f.flush()
-            return subprocess.call([sys.executable, "-m", "scripts.train_dqn", *shlex.split(line)],
+            return subprocess.call([sys.executable, "-u", "-m", args.module, *shlex.split(line)],
                                    stdout=f, stderr=subprocess.STDOUT)
 
     with ThreadPoolExecutor(args.workers) as pool:

@@ -1,0 +1,15 @@
+  dp-finite    2.7911 {'in_model_cost_rate': 2.7914374181514234, 'seconds': 119.3}
+  dp-stationary 2.7992 {}
+  rule-blind   2.8748 {'rule': 'two-level (0.25, 0.45, 0.8, 0.7)', 'simulations_100ep': 1180, 'seconds': 723.7}
+  rule-two     2.8748 {'rule': 'two-level (0.25, 0.45, 0.8, 0.7)'}
+  rule-single  3.1666 {'rule': 'single (0.7, 0.7)'}
+  rule-phase2  2.8070 {'rule': '[0.35, 0.25, 0.9, 0.85, 0.275, 0.45, 0.775, 0.65]', 'groups': [0, 0, 0, 0, 0, 1, 1, 1, 1, 1], 'simulations_100ep': 1479, 'seconds': 996.6}
+  rule-phase3  2.8211 {'rule': '[0.35, 0.25, 0.95, 0.875, 0.3, 0.45, 0.7, 0.7, 0.225, 0.45, 0.875, 0.8]', 'groups': [0, 0, 0, 0, 2, 1, 1, 1, 1, 1], 'simulations_100ep': 2313, 'seconds': 1943.0}
+== gp_K2s_cal8: reference dp-finite 2.7911
+   dp-finite    2.7911  gap +0.0000 ± 0.0000 (+0.00%)
+   dp-stationary 2.7992  gap +0.0081 ± 0.0011 (+0.29%)
+   rule-blind   2.8748  gap +0.0837 ± 0.0056 (+3.00%)
+   rule-two     2.8748  gap +0.0837 ± 0.0056 (+3.00%)
+   rule-single  3.1666  gap +0.3755 ± 0.0058 (+13.45%)
+   rule-phase2  2.8070  gap +0.0159 ± 0.0035 (+0.57%)
+   rule-phase3  2.8211  gap +0.0300 ± 0.0045 (+1.08%)

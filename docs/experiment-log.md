@@ -2,7 +2,7 @@
 
 Dated record of every experiment run in this project. New entries go at the end, under their date.
 
-**Last updated:** 2026-11-18. Covers all runs up to 2026-11-17 (218 evaluated RL runs).
+**Last updated:** 2026-11-30. Covers all runs up to 2026-11-30: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
 
 ## Current status (2026-11-18)
 
@@ -19,6 +19,17 @@ Cost rate on the test episodes, lower is better.
 - Refined DDQN (v2) matches the tuned threshold heuristics in all five scenarios. The seed-mean difference is −0.14% to −0.03%.
 - The run picked on validation episodes is 0.09–0.33% below the heuristic. This is parity, not a meaningful advantage.
 - The two refinements that matter are reward centering and learning-rate decay (E6).
+
+## What the parity means (2026-11-30, E10–E16)
+
+- **Parity was parity next to the optimum.** With two components the tuned two-level rule is 0.05–0.12% above the exact optimum and DDQN-v2 0.05–0.21% (E10, E10b).
+- **The two-level rule is near-optimal across machine conditions.** Over 64 conditions it stays within 1% of the optimum; a single threshold does not as soon as there is a set-up cost (E11).
+- **DDQN beat a rule only where the rule lacked information.** With a downtime cost that changes over time, the rule without the calendar is up to 3.0% above the optimum. A rule with the same information is at parity with DDQN for two components and 1.0–1.7% better for six (E13).
+- **Under a replacement cap the rule holds.** It is at parity with DDQN for two components and 0.3–1.5% better for six, once the priority among components is tuned as well (E14).
+- **A trained policy can be read.** Shallow trees reproduce 97–98% of the decisions for two components and show what a rule is missing; with six components and extra conditions the agreement drops to about 80% (E15).
+- **A wrong degradation model costs little** for either kind of policy; with six components the rule loses less (E12).
+- **Tuning a rule was not cheaper than training.** It took 14 to 18 times as many simulated steps as one DDQN seed (E16).
+- **Two carry-over items are done.** DQN's Q-values are 4–9% too optimistic and DDQN's are within 1% (E17). The best tabular agents (5 bins) are about 4% above the optimum, and finer tables are worse at the same training budget (E18).
 
 ## Conventions
 
@@ -43,6 +54,11 @@ Cost rate on the test episodes, lower is better.
 | `gp_K4` | 4 | 16 | Our own: four components with different rates and costs |
 | `gp_K4_fr` | 4 | 16 | `gp_K4` with forced repair: failed components are always replaced |
 | `gp_K6s` | 6 | 64 | Our own: six heterogeneous components, downtime cost 30, set-up cost 30 per visit |
+| `gp_K2s` | 2 | 4 | Components 1 and 2 of `gp_K6s`: slow degradation and a set-up cost, small enough for the exact optimum |
+| `<base>_cap<m>` | – | fewer | At most m replacements per inspection (2026-11-30) |
+| `<base>_cal<r>` | – | – | Downtime cost with a peak/off-peak ratio r over a cycle of 10 inspections; `_blind` hides the cycle position (2026-11-30) |
+| `f2_<six digits>`, `f4_<…>` | 2, 4 | 4, 16 | Conditions of the factorial sweep E11 (`cbm/variants.py`) |
+| `gp_K4_<change>`, `gp_K6s_<change>` | 4, 6 | 16, 64 | Machines with a changed degradation process, E12 |
 
 ### Method names
 
@@ -55,6 +71,11 @@ Cost rate on the test episodes, lower is better.
 | `ddqn-ab-*` | Add-one ablation: `base`, `lr`, `ctr`, `duel`, `all` |
 | `ddqn-lo-*` | Leave-one-out from v2: `dueling`, `center`, `lrdecay`, `ckpt` |
 | `mc_b10`, `sarsa_b10`, `qlearning_b10` | Tabular agent with 10 bins per component (`mc` here is Monte Carlo control) |
+| `dp-finite`, `dp-stationary` | Exact optimum by dynamic programming (two components): of the reported metric, and for a policy that does not know the remaining time |
+| `rule-blind`, `rule-single`, `rule-two` | Threshold rules retuned with 300 episodes per candidate (`scripts/headroom.py`): the one chosen on validation episodes, and each family |
+| `rule-phase2`, `rule-phase3`, `rule-advance` | Rules with calendar-dependent thresholds, and with an advance under a replacement cap |
+| `tree<d>-<source>` | Decision trees of depth d extracted from a policy (`scripts/extract_rules.py`) |
+| `cross-<method>` | A policy of the base scenario evaluated on a changed machine (`scripts/eval_cross.py`) |
 
 ---
 
@@ -280,13 +301,268 @@ Added to test whether the earlier scenarios were simply too easy. 64 actions and
 
 ---
 
+## 2026-11-30
+
+### Plan for the insight experiments (E10–E16), written before they were run
+
+Parity with tuned threshold rules is the result so far. The next experiments ask when that parity holds and when it breaks. Questions, hypotheses and decision rules are fixed here first; a result that contradicts a hypothesis is reported as it is.
+
+| | Question | Hypothesis | Experiment |
+|---|---|---|---|
+| Q1 | How close to optimal are the threshold rules? | With two components the gap to the optimum is below 1%: there is no headroom for RL | E10 |
+| Q2 | Under which machine conditions does that closeness break? | In stationary, unconstrained problems it stays within 1% whatever the set-up cost, shared share or cost ratio | E11 |
+| Q3 | What happens under conditions a fixed rule cannot express? | With a production calendar and with a cap on replacements per inspection, fixed thresholds fall behind; a rule given the same information closes only part of the gap | E13, E14 |
+| Q4 | What rule does the learned policy amount to? | A shallow rule reproduces most decisions, and turning it back into a heuristic closes most of the gap | E15 |
+| Q5 | Which is safer when the degradation model is wrong? | No hypothesis (both are functions of d/δ); exploratory | E12 |
+| Q6 | What does it cost to obtain a policy? | Tuning a rule is cheaper for few components; rule design and tuning grow with the complexity of the conditions | E16 |
+
+Decision rules for all of them:
+
+- **Replication unit**: the training seed (5 per cell, 3 in screening). The 1000 test episodes of one trained network are repeated measurements of that network and are used only for paired differences.
+- **Response**: gap = (cost rate of the method − cost rate of the reference) / cost rate of the reference, on the same test episodes.
+- **"Different"** means a gap of at least 1% with the same sign in every seed. Anything smaller is reported as parity.
+- **Fair baseline**: when the agent is given new information (for example the calendar phase), a rule that uses the same information is tuned as well, and the number of simulations spent on tuning is recorded.
+- **Order** (changed after a design review on the same day): E10, replacement cap (E14), informed rules, rule extraction (E15), calendar (E13), condition sweep (E11), robustness (E12).
+
+Not blind: before this section was written, a prototype of E10 and one coarse run (grid 20, 200 episodes) had already shown the optimum about 0.2% below the reference rule on `cpp_A`. Q1 is therefore a confirmation, not a prediction.
+
+Facts taken from the existing results on the same day (`results/*/eval.csv`): under the best policies `gp_K4` fails in about 65 of 100 inspection intervals and is down 22% of the time, with 1.9 replacements per inspection; `gp_K6s` fails 5–6 times, is down 1.5% of the time, with 1.4 replacements per inspection. The paper-like settings leave the policy little to choose, which may be one reason for the parity (inference).
+
+### E10. Exact benchmark for two components (12:10–12:25)
+
+`python -m scripts.dp_benchmark --scenario cpp_A cpp_B gp_K2 --grid 20 40 60 --paths 20000 --save-grid 40`. Dynamic programming on a grid of post-decision states (`cbm/dp.py`): n + 1 ratio nodes per component plus one "failed" node, one inspection interval simulated from every node with the same 20,000 sampled paths, bilinear interpolation between nodes. Three objectives were solved: finite horizon (100 inspections, no discount; the optimum of the reported metric), γ = 0.99 (the problem the agents solve) and long-run average cost. Each DP policy was then scored in the simulator on the test episodes. Those simulated values are the reference, not the values inside the grid model.
+
+Grid 40, cost rate on the test episodes:
+
+| Scenario | Replace failed | Reference rule | DDQN-v2 (5 seeds) | DP, γ = 0.99 | DP, finite horizon | DP finite − rule |
+|---|---:|---:|---:|---:|---:|---:|
+| `cpp_A` | 6.428 | 5.074 | 5.072 ± 0.005 | 5.064 | 5.061 | −0.013 ± 0.002 (−0.25%) |
+| `cpp_B` | 8.001 | 6.810 | 6.807 ± 0.004 | 6.801 | 6.799 | −0.011 ± 0.003 (−0.16%) |
+| `gp_K2` | 9.077 | 6.897 | 6.887 ± 0.002 | 6.885 | 6.884 | −0.013 ± 0.002 (−0.19%) |
+
+- **Q1 confirmed.** The tuned threshold rule is 0.16–0.25% above the optimum. The DDQN-v2 seed mean is 0.05–0.21% above it. Parity between the two was parity at the optimum: there was nothing left to gain.
+- **Grid convergence.** Grids 20, 40 and 60 give finite-horizon costs within 0.002 of each other in every scenario (for example `cpp_B`: 6.7997, 6.7985, 6.7981), which is the size of the paired standard error.
+- **Discounting costs nothing measurable.** The γ = 0.99 policy is 0.001–0.003 (0.01–0.05%) above the finite-horizon policy. The γ = 0.99 and average-cost policies choose the same action in at least 99.9% of grid states.
+- **Values inside the grid model are biased** by up to 0.5% (`cpp_B`: 6.835 in the model against 6.799 simulated), which is why the simulated value is used.
+- **`cpp_B` and the paper.** The paper's DDQN value (6.31) is 7.2% below the optimum of our simulator (6.799). No policy can reach 6.31 in our model, so the mismatch comes from the model definition, not from training.
+
+### E10b. Rules retuned with more episodes, and the stationary optimum (12:56–13:09)
+
+`python -m scripts.headroom --scenario <name> --families` for `cpp_A`, `cpp_B`, `gp_K2`. Two changes against E10: (1) the rules are tuned again with 300 episodes per candidate and a grid twice as fine (`policies.tuning.tune_two_level`), and the family is chosen on 300 validation episodes; (2) besides the finite-horizon optimum the script scores the best policy that does not know how much of the episode is left ("stationary optimum": the finite-horizon solution at mid-episode, used at every step). Rules and agents do not know the remaining time either, so this is the limit they can reach.
+
+| Scenario | Optimum | Stationary optimum | Two-level rule | Single-threshold rule | Rule of E10 | DDQN-v2 |
+|---|---:|---:|---:|---:|---:|---:|
+| `cpp_A` | 5.0612 | 5.0634 (+0.04%) | 5.0657 (+0.09%) | 5.0657 (+0.09%) | 5.0738 (+0.25%) | 5.0720 (+0.21%) |
+| `cpp_B` | 6.7985 | 6.8008 (+0.03%) | 6.8021 (+0.05%) | 6.8148 (+0.24%) | 6.8096 (+0.16%) | 6.8067 (+0.12%) |
+| `gp_K2` | 6.8838 | 6.8849 (+0.02%) | 6.8920 (+0.12%) | 6.8968 (+0.19%) | 6.8968 (+0.19%) | 6.8869 (+0.05%) |
+
+- With more tuning episodes the two-level rule is 0.05–0.12% above the optimum, down from 0.16–0.25%. Part of the earlier gap was tuning noise: 100 episodes per candidate were too few to tell neighbouring thresholds apart.
+- Knowing the remaining time is worth 0.02–0.04% here. On the slow-degradation machine `gp_K2s` it is worth 0.23% (2.8627 against 2.8692), because a replacement near the end of the episode is mostly wasted.
+- In `cpp_A` and `cpp_B` the retuned rule is now slightly below the DDQN-v2 seed mean. All of these differences are far below the 1% decision threshold.
+
+### E16. Cost of obtaining a policy (12:22)
+
+`python -m scripts.acquisition_cost`. Counts simulated environment steps from saved files. Rule: (grid-search candidates + coordinate-descent candidates) × 100 episodes × 100 steps. DDQN-v2: training steps plus validation episodes of one seed. "First check" is the first validation check at which the run was within 0.5% of the reference rule on the validation episodes (checks start at 100k steps).
+
+| Scenario | K | Rule candidates | Rule steps | DDQN-v2 steps, one seed | DDQN ÷ rule | First check within 0.5% (median of 5 seeds) |
+|---|---:|---:|---:|---:|---:|---:|
+| `cpp_A` | 2 | 685 | 6.85M | 0.41M | 0.060 | 100k |
+| `cpp_B` | 2 | 651 | 6.51M | 0.41M | 0.063 | 100k |
+| `gp_K2` | 2 | 642 | 6.42M | 0.41M | 0.064 | 100k |
+| `gp_K4` | 4 | 567 | 5.67M | 0.41M | 0.072 | 100k |
+| `gp_K6s` | 6 | 728 | 7.28M | 0.41M | 0.056 | 120k |
+
+- **The first half of Q6 is contradicted.** With the procedures used here, tuning the rule took 14–18 times as many simulated steps as one DDQN-v2 seed, and about 3 times as many as all five seeds. All five seeds were within 0.5% of the rule at the first check in every scenario.
+- **What the comparison does not show.** (1) The tuning procedure was not built to be frugal; a smaller search might find the same rule. (2) The first check is at 100k steps, so the true crossing may be earlier. (3) The DDQN count leaves out the runs that found the v2 settings (E6). (4) Steps are not time: a training step includes a network update. Wall-clock time was not compared.
+- The number of rule candidates does not grow with K here, because the grid search covers two shared parameters and coordinate descent is linear in K. The second half of Q6 (cost under more complex conditions) is checked in E13 and E14, where the simulations spent on each rule are recorded.
+
+### E13. Production calendar: a downtime cost that changes over time (12:19–14:48)
+
+New condition (`cbm/config.py`, `c_D_profile`): the downtime cost is multiplied by a profile with a period of 10 inspections, off-peak for the first five intervals and peak for the last five. The multipliers average 1; the peak/off-peak ratio is 2, 4 or 8. The observation gains the position in the cycle (one-hot, 10 entries). Scenarios `gp_K2s_cal<r>` (two components, exact optimum available) and `gp_K6s_cal<r>`; `*_cal4_blind` has the same costs with the position hidden.
+
+- DDQN-v2, 5 seeds each, settings unchanged: `python -m scripts.run_batch results/jobs_e13_e14.txt --workers 14` (12:19–13:05).
+- Rules and optimum: `python -m scripts.headroom --scenario <name> --families` (two components 12:56–13:58; six components with `--tune-episodes 200`, 13:10–14:48).
+- `rule-blind`: the two-level rule tuned under the calendar without seeing it. `rule-phase2`: the two-level rule with separate thresholds for peak and off-peak intervals (twice the parameters). `rule-phase3` (two components only): a third set of thresholds for the last off-peak interval.
+
+Two components, percent above the optimum:
+
+| Ratio | Optimum | Stationary optimum | `rule-blind` | `rule-phase2` | `rule-phase3` | DDQN-v2 (range over seeds) | DDQN-v2, position hidden |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 2.8546 | +0.24% | +0.71% | +0.37% | +0.37% | +0.48% (+0.35 to +0.60) | – |
+| 4 | 2.8300 | +0.27% | +1.66% | +0.65% | +0.83% | +0.45% (+0.21 to +0.60) | +2.07% (+1.53 to +3.02) |
+| 8 | 2.7911 | +0.29% | +3.00% | +0.57% | +1.08% | +0.61% (+0.40 to +0.86) | – |
+
+Six components, cost rate (no optimum available):
+
+| Ratio | `rule-blind` | `rule-phase2` | DDQN-v2 | DDQN − `rule-blind` | DDQN − `rule-phase2` |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 5.2716 | 5.2496 | 5.2999 ± 0.0104 | +0.54% (+0.27 to +0.78), parity | +0.96% (+0.69 to +1.20), parity |
+| 4 | 5.2513 | 5.1912 | 5.2548 ± 0.0197 | +0.07% (−0.51 to +0.44), parity | +1.22% (+0.64 to +1.60), different |
+| 8 | 5.2618 | 5.0770 | 5.1634 ± 0.0296 | −1.87% (−2.50 to −1.14), different | +1.70% (+1.05 to +2.45), different |
+
+- **Q3, first half: confirmed.** A rule that cannot see the calendar falls behind as the contrast grows (two components: 0.71%, 1.66%, 3.00% above the optimum). DDQN with the position in its state stays within 0.45–0.61% and is "different" from that rule at ratios 4 and 8 (two components) and at ratio 8 (six components).
+- **Q3, second half: contradicted.** A rule given the same information does not catch up "only in part". With two components it is at parity with DDQN (DDQN − rule: +0.12%, −0.20%, +0.04%). With six components it is ahead of DDQN by 0.96–1.70%, "different" at ratios 4 and 8.
+- **Without the information DDQN is worse than the rule.** Position hidden, ratio 4: +2.07% above the optimum against +1.66% for `rule-blind` (two components), and 5.3233 ± 0.0314 against 5.2513 (six components, +1.37%).
+- **Shape of the optimal policy** (two components, `results/dp_map_gp_K2s_cal*.npz`): the level at which a component is replaced depends on whether the coming interval is a peak interval, for example 0.85 off-peak and 0.72 in peak for component 1 at ratio 8. There is no replacement ahead of the peak. A replacement takes no time in this model, so the policy can react when the interval changes (inference).
+- **A finer calendar rule did not help**: `rule-phase3` is equal at ratio 2 and worse at ratios 4 and 8. More parameters made the tuning harder (inference).
+- **The first calendar rule failed to tune.** It shifted the thresholds of all components by one amount per group of intervals. Coordinate descent found no improving move from the calendar-blind rule and returned it unchanged. Lowering the peak thresholds pays only together with raising the off-peak ones. The rule was redesigned with separate thresholds per group and per component (`policies.tuning.tune_phased`), and all calendar tunings were rerun.
+- **Simulations spent on rules** (units of 100 episodes): two components 1075–1225 for `rule-blind` plus 822–1479 for `rule-phase2`; six components 1778–2118 plus about 3000. One DDQN seed uses 410k steps, the equivalent of 41 such units.
+
+### E14. A cap on replacements per inspection (12:19–15:40)
+
+New condition (`cbm/config.py`, `max_replacements`): at most m components can be replaced at one inspection (crew or spare parts). If more components have failed than the cap allows, the machine stays down until the next inspection. The agent chooses among the allowed actions only. Scenarios: cap of 1 on `cpp_B`, `gp_K2` and `gp_K2s` (exact optimum available), caps of 1, 2 and 3 on `gp_K6s`.
+
+- DDQN-v2, 5 seeds each, settings unchanged (same batch as E13, 12:19–13:05).
+- Rules: `python -m scripts.headroom --scenario <name> --families` (six components with `--tune-episodes 200`). First tuning 12:21–14:15, second tuning 14:17–15:40.
+- `rule-blind`: single-threshold or two-level rule, whichever is better on the validation episodes. When more components are due than the cap allows, failed components go first; among the others the first tuning took the largest margin over the threshold. The second tuning also tried "highest degradation ratio first" and kept the better priority on the validation episodes; that priority was chosen in all six scenarios. The table shows the second tuning.
+- `rule-advance`: the two-level rule plus the structure found in E15: a component triggers a visit earlier when at least m other components are above some level (`policies.threshold.Advance`).
+
+| Scenario | Cap | Optimum | `rule-blind` | `rule-advance` | DDQN-v2 | DDQN − `rule-blind` (range over seeds) |
+|---|---:|---:|---:|---:|---:|---:|
+| `cpp_B_cap1` | 1 | 7.2850 | 7.3008 (+0.22%) | 7.3079 (+0.31%) | 7.3002 ± 0.0016 (+0.21%) | −0.01% (−0.04 to +0.02), parity |
+| `gp_K2_cap1` | 1 | 7.5159 | 7.5257 (+0.13%) | 7.5305 (+0.19%) | 7.5197 ± 0.0027 (+0.05%) | −0.08% (−0.11 to −0.04), parity |
+| `gp_K2s_cap1` | 1 | 3.3174 | 3.3478 (+0.92%) | 3.3371 (+0.59%) | 3.3348 ± 0.0041 (+0.52%) | −0.39% (−0.54 to −0.28), parity |
+| `gp_K6s_cap3` | 3 | – | 5.5632 | 5.5688 | 5.6444 ± 0.0124 | +1.46% (+1.24 to +1.76), different |
+| `gp_K6s_cap2` | 2 | – | 6.1209 | 6.1209 | 6.1437 ± 0.0138 | +0.37% (−0.01 to +0.52), parity |
+| `gp_K6s_cap1` | 1 | – | 9.5614 | 9.5736 | 9.5915 ± 0.0119 | +0.32% (+0.10 to +0.41), parity |
+
+Percentages in brackets are above the optimum. Without a cap the optimum is 6.7985, 6.8838 and 2.8627 for the three two-component machines, and the retuned rule on `gp_K6s` costs 5.2524.
+
+- **Q3 for the cap: the first half is rejected.** A fixed threshold rule does not fall behind under a cap. With two components it is 0.13–0.92% above the optimum and at parity with DDQN in all three scenarios. With six components DDQN is behind the rule in all three, by 1.46% ("different") with a cap of 3.
+- **The priority matters more than the advance.** Changing the priority from "largest margin" to "highest ratio" lowered the cost of `rule-blind` in every scenario that has both tunings, by 0.08–0.35% (`gp_K2_cap1`: 7.5521 to 7.5257, which took its gap to the optimum from 0.48% to 0.13%). The first tunings are kept in `results/headroom-margin_*.json`.
+- **Q4, second half: only in part.** The advance rule helps in one of the six scenarios (`gp_K2s_cap1`: 0.92% to 0.59% above the optimum, the level of DDQN). In four it is slightly worse than `rule-blind` on the test episodes although it contains it as a special case, which is tuning noise from the extra parameters; in one it is identical.
+- **The cap is expensive.** A cap of 1 raises the optimal cost rate by 7.2%, 9.2% and 15.9% on the two-component machines. On the six-component machine the rule costs 5.56, 6.12 and 9.56 with caps of 3, 2 and 1, against 5.25 without a cap.
+- **Simulations spent on rules** (units of 100 episodes): 1240–1474 for `rule-blind` and 663–1200 for `rule-advance` with two components; about 2370 and 742–2400 with six.
+
+### E15. Rules extracted from optimal and learned policies (12:27–14:25)
+
+`python -m scripts.extract_rules --scenario <name> --source dp|ddqn-v2 --seed 0 --depth 1 2 3 4`. The source policy is run for 300 episodes (seeds 20000–20299). For each component a decision tree is fitted to "is this working component replaced?", on its own ratio, the highest ratio among the others, the number of components more degraded, the number of failed ones and, with a calendar, the interval type. Agreement is measured on 100 further episodes (10,000 states visited by the source); the tree is also run as a policy on the test episodes. Two details were needed to make this work under a cap: failed components are always replaced, and a component that was not replaced while the cap was used up is left out of the fit, because it may have lost on priority.
+
+Two components, cap of 1 (`gp_K2s_cap1`):
+
+| Depth | From the optimal policy (DP): same action | Cost above the source | From DDQN-v2 seed 0: same action | Cost above the source |
+|---:|---:|---:|---:|---:|
+| 1 | 94.9% | +1.07% | 95.4% | +0.64% |
+| 2 | 94.9% | +1.07% | 95.4% | +0.64% |
+| 3 | 97.6% | +0.44% | 98.0% | +0.10% |
+| 4 | 97.8% | +0.43% | 98.3% | +0.10% |
+
+Depth-3 conditions for replacing component 1 (own ratio `o`, ratio of the other component `x`):
+
+- from DP: `o > 0.735`, or `0.713 < o ≤ 0.735` and `x > 0.328`, or `0.634 < o ≤ 0.713` and `x > 0.456`
+- from DDQN: `o > 0.742`, or `0.713 < o ≤ 0.742` and `x > 0.262`, or `0.637 < o ≤ 0.713` and `x > 0.497`
+
+- **Q4, first half: confirmed.** A depth-3 tree reproduces 97.6% of the optimal policy's actions and costs 0.44% more. What it adds to a plain threshold is "replace this component earlier when the other one is already worn".
+- **DDQN found the same structure as the optimum.** The boundaries on the component's own ratio agree within 0.01 for both components.
+- **Six components without a cap** (`gp_K6s`, DDQN-v2 seed 0): the depth-2 tree is the two-level rule. A component is replaced above 0.75–0.78, and from 0.35–0.48 when another component is above 0.77–0.78. As a policy it costs 0.74% more than the DDQN; the depth-1 tree costs 58% more.
+- **Limits.** With six components and a cap of 2, depth 4 reaches 80.8% agreement (+0.40% cost); with six components and the calendar at ratio 4, depth 5 reaches 82.0% (+3.52%). Trees fitted per component miss part of the coordination between components (inference).
+- **A by-product changed the baseline.** For `gp_K2_cap1` the depth-1 tree from the optimal policy (thresholds 0.33 and 0.57, the more degraded component first) cost 0.16% more than the optimum, while the tuned rule cost 0.48% more. The rule gave priority to the largest margin over the threshold. The priority (margin or level) was added to what is tuned, and all capped scenarios were rerun (E14).
+
+### E11. Which machine conditions move the rules away from the optimum? (13:10–15:29)
+
+`python -m scripts.run_batch results/jobs_e11_k2.txt --workers 10 --prefix e11 --module scripts.headroom`, then `python -m scripts.sweep_k2`. A two-component gamma-process machine with six factors at two levels each; all 64 conditions were run (2^6 full factorial, scenarios `f2_<six digits>` in `cbm/variants.py`). For every condition the exact optimum is computed by DP and two rules are tuned per component (single threshold, two-level), with 300 episodes per candidate. No RL agent is trained. Response: gap of the rule to the stationary optimum on the test episodes, in percent.
+
+| Factor | Low | High | Held fixed |
+|---|---|---|---|
+| Set-up cost (saving when both are replaced together) | 0 | 50% of the mean replacement cost | cost of replacing one component |
+| Share of shared degradation | 0% | 60% of the slower component's degradation | mean speed and volatility of each component |
+| Downtime cost per unit time | 10 | 90 | replacement cost (mean 47.5) |
+| Mean lifetime in inspections | 2 | 6 | inspection interval, episode length |
+| Difference between components | none | lifetimes and costs ±30% | mean lifetime, mean replacement cost |
+| Volatility (variance ÷ mean) | 0.5 | 2 | mean degradation speed |
+
+| Rule | Median gap | Mean gap | Largest gap | Conditions at 1% or more |
+|---|---:|---:|---:|---:|
+| Single threshold per component | 0.28% | 2.60% | 10.77% | 26 of 64 |
+| Two-level rule per component | 0.10% | 0.14% | 1.92% | 1 of 64 |
+
+Largest effects (mean gap with the factor high minus mean gap with it low, percentage points; the standard error comes from the interactions of three or more factors):
+
+- Single threshold (standard error 0.24): set-up cost +4.94, lifetime +1.94, set-up × lifetime +1.89, set-up × downtime cost −1.33, downtime cost −1.31, difference between components −1.19.
+- Two-level rule (standard error 0.06): volatility +0.12, lifetime × volatility +0.11, lifetime +0.11. Nothing else is above 0.1.
+
+- **Q2: confirmed for the two-level rule, rejected for the single threshold.** Whatever the condition, the two-level rule stays within 1% of the stationary optimum (see the next point for the one exception). The single threshold fails as soon as there is a set-up cost: it cannot say "replace this one too while the other is being replaced".
+- **The one exception was tuning noise.** In `f2_101101` (set-up cost, no shared degradation, downtime cost 90, lifetime 6, identical components, high volatility) the tuned rule (0.375, 0.325, 0.6, 0.6) was 1.92% above the stationary optimum. It had the best score on the 300 tuning episodes but was 1% worse than its neighbours on the validation episodes. Failures are rare there (about 2 per episode) and expensive, so 300 episodes do not separate neighbouring thresholds. Retuned with 1000 episodes per candidate (`--tune-episodes 1000 --tag=-t1000`, 15:11–15:29) the rule is (0.35, 0.3, 0.55, 0.55) and its gap is 0.14%.
+- The gaps therefore contain tuning noise as well as any real shortfall of the rule family; the numbers above are upper bounds on the shortfall.
+- Knowing the remaining time is worth 0.10% at the median and 0.42% at most (stationary optimum against the finite-horizon optimum).
+- Not done: the same sweep with four components and trained agents (the scenarios `f4_<six digits>` are defined).
+
+### E12. When the machine degrades differently from the model (13:58–15:27)
+
+A policy obtained on a base scenario is used, unchanged, on a machine whose degradation differs. Nothing is retrained or retuned. Reference ("oracle"): the two-level rule retuned on the changed machine. Regret = (cost rate of the transferred policy − cost rate of the oracle rule) ÷ cost rate of the oracle rule, paired on the test episodes.
+
+- Changed machines (`cbm/variants.py`, `PERTURBATIONS`): degradation speed ×0.70, ×0.85, ×1.15, ×1.30, ×1.50 (own and shared part); shared process ×0.5 and ×2; variance ×2 at the same mean; component 1 alone ×2.
+- Rules on the base and on every changed machine: `python -m scripts.run_batch results/jobs_e12.txt --workers 6 --prefix e12 --module scripts.headroom` (19 tunings, `--tune-episodes 200`).
+- Transfer: `python -m scripts.eval_cross --base gp_K4` and `--base gp_K6s`. Transferred policies: the rule tuned on the base, and the five DDQN-v2 networks trained on the base.
+
+Regret in percent; DDQN is the mean over five seeds with the range over seeds:
+
+| Change | `gp_K4`: rule | `gp_K4`: DDQN-v2 | `gp_K6s`: rule | `gp_K6s`: DDQN-v2 |
+|---|---:|---:|---:|---:|
+| none (base) | 0.00 | +0.04 (−0.04 to +0.13) | 0.00 | +0.51 (+0.19 to +1.10) |
+| speed ×0.70 | +0.03 | +0.31 (+0.25 to +0.37) | +0.14 | +0.67 (+0.49 to +0.89) |
+| speed ×0.85 | +0.10 | +0.19 (+0.10 to +0.25) | +0.27 | +0.46 (+0.14 to +0.89) |
+| speed ×1.15 | +0.10 | +0.12 (+0.06 to +0.17) | +0.45 | +0.63 (+0.20 to +1.11) |
+| speed ×1.30 | +0.45 | +0.39 (+0.34 to +0.45) | +0.92 | +1.01 (+0.40 to +1.61) |
+| speed ×1.50 | +1.37 | +1.26 (+1.20 to +1.36) | +1.61 | +1.85 (+1.27 to +2.52) |
+| shared ×0.5 | −0.05 | +0.10 (+0.04 to +0.15) | −0.06 | +0.39 (+0.04 to +0.72) |
+| shared ×2 | +0.36 | +0.29 (+0.22 to +0.32) | +0.27 | +0.32 (−0.15 to +0.63) |
+| variance ×2 | +0.04 | +0.29 (+0.14 to +0.76) | +1.33 | +2.50 (+1.68 to +3.97) |
+| component 1 ×2 | +0.60 | +0.50 (+0.43 to +0.64) | +1.80 | +3.44 (+2.38 to +5.69) |
+
+- **Q5 (no hypothesis).** Both kinds of policy lose little when the model is wrong: at most 1.4% with four components, and at most 1.8% (rule) and 3.4% (DDQN) with six.
+- **Four components: no clear difference.** The rule loses less in five of the nine changes, DDQN in four, and the two are never more than 0.3 percentage points apart.
+- **Six components: the rule is safer.** Its regret is smaller in all nine changes. The gap is largest when the variance doubles (1.33% against 2.50%) and when one component alone degrades twice as fast (1.80% against 3.44%). For changes of the overall speed the two grow alike.
+- Part of the six-component DDQN's regret is not caused by the change: it is already 0.51% behind the rule on the base machine. With that subtracted, DDQN's added loss is smaller than the rule's in six of the nine changes (four of the five speed changes and both changes of the shared process), about equal for speed ×0.70, and clearly larger for variance ×2 and component 1 ×2.
+- Why the loss stays small (inference): both policies decide from the ratio d/δ, so "replace when close to the limit" stays right when degradation is faster or slower. A change in variance or in a single component moves the machine to states the network saw rarely in training (inference).
+
+### E17. Q-value overestimation: DQN against DDQN (15:54)
+
+`python -m scripts.q_overestimation`. No new training: the base `dqn` and `ddqn` runs of 2026-11-17 (5 seeds each, no reward centering) are compared. "Logged" is the mean Q(s, a) of the replay batches over the last 10% of training, in cost units. "Realised" is what the final greedy policy earns: its mean reward per step on the test episodes divided by (1 − γ) with γ = 0.99. The agents always bootstrap at the horizon, so this is the average value of the endless problem over the states the policy visits. Bias = (logged − realised) ÷ |realised|; positive means the network expects less cost than it gets.
+
+| Scenario | Method | Logged Q | Realised | Bias (mean ± SD over seeds) | Cost rate |
+|---|---|---:|---:|---:|---:|
+| `cpp_A` | DQN | −3709 | −3925 | +5.50% ± 1.31 | 5.125 |
+| `cpp_A` | DDQN | −4043 | −4017 | −0.83% ± 5.42 | 5.217 |
+| `cpp_B` | DQN | −5374 | −5948 | +9.42% ± 5.29 | 7.147 |
+| `cpp_B` | DDQN | −5845 | −5813 | −0.65% ± 3.24 | 7.013 |
+| `gp_K2` | DQN | −5505 | −5748 | +4.23% ± 1.03 | 6.948 |
+| `gp_K2` | DDQN | −5774 | −5822 | +0.79% ± 2.10 | 7.022 |
+
+- **DQN overestimates and DDQN does not.** DQN's Q-values are 4–9% more optimistic than what its policy earns, in all three scenarios. DDQN's are within 1%. DQN − DDQN: +6.3 (standard error 2.5), +10.1 (2.8) and +3.4 (1.1) percentage points.
+- **The overestimation did not cost anything measurable here.** The cost rates of base DQN and base DDQN do not differ consistently (E4), and with the refinements the two are equal (E7). With four actions and a bias that is similar across actions, the ranking of actions survives (inference).
+- The comparison is rough: the replay batches also contain exploratory actions and older policies, which pushes the logged value down. It supports the difference between the two methods, not the size of the absolute bias.
+
+### E18. Tabular agents: bin count and seeds (15:55–15:58)
+
+`python -m scripts.run_batch results/jobs_tabular.txt --workers 15 --prefix tab --module scripts.train_tabular`. `cpp_A`; Monte Carlo control, SARSA and Q-learning; 5, 10 or 20 bins per component (36, 121 or 441 states); 5000 training episodes; seeds 1–5; 1000 test episodes. This replaces the single-seed trial E3 (seed 0, 300 test episodes), whose result folders are left as they were.
+
+Cost rate, mean ± SD over five seeds:
+
+| Algorithm | 5 bins | 10 bins | 20 bins |
+|---|---:|---:|---:|
+| SARSA | 5.274 ± 0.043 | 5.858 ± 0.213 | 7.547 ± 1.604 |
+| Q-learning | 5.258 ± 0.097 | 7.330 ± 1.963 | 6.385 ± 0.374 |
+| Monte Carlo control | 6.741 ± 0.597 | 6.720 ± 0.231 | 6.978 ± 0.370 |
+
+For comparison on the same test episodes: optimum 5.061, tuned rule 5.066, DDQN-v2 5.072 ± 0.005.
+
+- **The coarsest table is the best at this training budget.** With 5 bins Q-learning is 3.9% and SARSA 4.2% above the optimum. DDQN-v2, which needs no discretisation, is 0.2% above it.
+- **Finer tables are worse and unstable.** In part of the test episodes the greedy policy leaves the machine down (cost rate above 10): Q-learning in 17.9% of the episodes with 10 bins and 5.9% with 20, SARSA in 2.9% and 20.7%; never with 5 bins. Table entries that were never updated keep their initial value 0, which is better than any real value because all rewards are negative, so the greedy policy picks actions it has not tried (inference).
+- Monte Carlo control is the worst at every bin count (6.7–7.0).
+- Not tested: more training episodes for the finer tables, or a pessimistic initial value.
+
+---
+
 ## Open issues
 
-- **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected.
+- **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected. E10 shows that 6.31 is below the optimum of our simulator (6.799), so the cause is a difference in the model, not in training.
 - **`gp_K12` "replace failed"** gives 18.69 against 19.12.
-- **No clear RL advantage yet.** A scenario where threshold rules stop being near-optimal is needed, for example a limit on replacements per visit or a downtime cost that changes over time.
-- **Tabular agents**: one seed only. Repeats and bin-count sensitivity are pending.
-- **Not yet run**: sensitivity to the inspection interval and to shared degradation; Q-value overestimation of DQN against DDQN; a smaller discretisation step for the gamma process (currently 0.1).
+- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. The open question is whether any condition of practical interest gives one, for example replacements that take time, partial repairs or partial observability.
+- **The optimum is known for two components only.** For four and six components rules and DDQN are compared with each other.
+- **Rule tuning is noisy.** With 300 episodes per candidate one of 64 conditions in E11 was mistuned by 1.8 percentage points; conditions with rare, costly failures need more episodes.
+- **Not yet run**: the condition sweep with four components and trained agents (`f4_*` scenarios).
+- **Not yet run**: sensitivity to the inspection interval (shared degradation was varied in E11); a smaller discretisation step for the gamma process (currently 0.1); tabular agents with more training for fine tables (E18).
 - **`r_bar`** (the average reward learned by centering) is saved in `config.json` only for runs made after 2026-11-17 20:23. Earlier v2 runs do not have it.
 
 ## Entry template

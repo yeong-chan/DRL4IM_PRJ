@@ -1,0 +1,30 @@
+{
+ "scenario": "gp_K2s_cap1",
+ "multicritic": false,
+ "w": null,
+ "cfg": {
+  "double": true,
+  "hidden": 64,
+  "gamma": 0.99,
+  "lr": 0.001,
+  "batch_size": 64,
+  "buffer_size": 100000,
+  "learning_starts": 1000,
+  "target_update": 500,
+  "eps_start": 1.0,
+  "eps_end": 0.05,
+  "eps_fraction": 0.3,
+  "total_steps": 200000,
+  "seed": 1,
+  "dueling": true,
+  "center": true,
+  "center_rate": 0.001,
+  "lr_end_frac": 0.05,
+  "eval_every": 5000,
+  "eval_start_frac": 0.5,
+  "eval_episodes": 100
+ },
+ "r_bar": [
+  -0.07507026940584183
+ ]
+}

@@ -1,0 +1,11 @@
+base gp_K4: rule two-level (0.7, 0.675, 0.65, 0.675, 0.725, 0.7, 0.725, 0.725), 5 ddqn-v2 runs
+none       oracle 11.4511 | rule (base)  +0.00% | ddqn-v2  +0.04% (seeds -0.04 to +0.13)
+rate70     oracle  8.5020 | rule (base)  +0.03% | ddqn-v2  +0.31% (seeds +0.25 to +0.37)
+rate85     oracle 10.0249 | rule (base)  +0.10% | ddqn-v2  +0.19% (seeds +0.10 to +0.25)
+rate115    oracle 12.6911 | rule (base)  +0.10% | ddqn-v2  +0.12% (seeds +0.06 to +0.17)
+rate130    oracle 13.7506 | rule (base)  +0.45% | ddqn-v2  +0.39% (seeds +0.34 to +0.45)
+rate150    oracle 14.8625 | rule (base)  +1.37% | ddqn-v2  +1.26% (seeds +1.20 to +1.36)
+shared50   oracle 10.1711 | rule (base)  -0.05% | ddqn-v2  +0.10% (seeds +0.04 to +0.15)
+shared200  oracle 13.5973 | rule (base)  +0.36% | ddqn-v2  +0.29% (seeds +0.22 to +0.32)
+vol200     oracle 11.4692 | rule (base)  +0.04% | ddqn-v2  +0.29% (seeds +0.14 to +0.76)
+one200     oracle 12.0682 | rule (base)  +0.60% | ddqn-v2  +0.50% (seeds +0.43 to +0.64)

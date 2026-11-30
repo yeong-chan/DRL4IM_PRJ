@@ -15,11 +15,20 @@ class Constant:
 
 
 class ReplaceFailed:
-    """Baseline e: replace every component that has reached its threshold."""
+    """Baseline e: replace every component that has reached its threshold (up to the cap, if there is one)."""
+
+    K = None
+    cap = None
+
+    def bind(self, sc):
+        self.K, self.cap = sc.K, sc.max_replacements
 
     def act(self, obs):
-        K = len(obs) // 2
-        return vec_to_action(obs[:K] == 0)
+        K = self.K or len(obs) // 2
+        failed = obs[:K] == 0
+        if self.cap is not None and failed.sum() > self.cap:
+            failed = failed & (failed.cumsum() <= self.cap)
+        return vec_to_action(failed)
 
 
 def paper_baselines(K: int) -> dict:

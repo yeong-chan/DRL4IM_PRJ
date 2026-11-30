@@ -29,7 +29,7 @@ class MultiCriticAgent(DQNAgent):
         # Weights are in natural units: cost per unit of each objective.
         self.w = np.array(self._w_arg if self._w_arg is not None else (sc.c_D, 1.0, 0.0, 0.0), dtype=float)
         # Per-step maximum of each objective, so every critic sees rewards in [-1, 0].
-        self.scales = np.array([sc.tau, sum(sc.c_R), 1.0, sc.K], dtype=float)
+        self.scales = np.array([sc.tau * sc.cd_peak, sum(sc.c_R), 1.0, sc.K], dtype=float)
         self.w_t = torch.tensor(self.w * self.scales, dtype=torch.float32)
         self.reward_scale = 1.0  # the weighted sum of critics is already in cost units
 

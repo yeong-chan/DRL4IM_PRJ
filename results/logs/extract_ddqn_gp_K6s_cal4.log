@@ -1,0 +1,147 @@
+== gp_K6s_cal4, source ddqn-v2_gp_K6s_cal4_s0 (5.2243); 30000 states; replace share [0.222 0.256 0.243 0.246 0.251 0.232]
+
+-- depth 2: same action in 71.3% of states (per component [0.882 0.892 0.892 0.898 0.895 0.886]); cost 7.1062, +1.8820 ± 0.0211 (+36.02%) vs source
+
+-- depth 3: same action in 75.3% of states (per component [0.903 0.894 0.913 0.907 0.91  0.915]); cost 6.9778, +1.7536 ± 0.0186 (+33.57%) vs source
+   component 1:
+      |--- others_mean <= 0.591
+      |   |--- others_max <= 0.749
+      |   |   |--- own <= 0.804
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.804
+      |   |   |   |--- class: 1
+      |   |--- others_max >  0.749
+      |   |   |--- own <= 0.390
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.390
+      |   |   |   |--- class: 0
+      |--- others_mean >  0.591
+      |   |--- others_max <= 0.852
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |   |--- others_max >  0.852
+      |   |   |--- own <= 0.363
+      |   |   |   |--- class: 1
+      |   |   |--- own >  0.363
+      |   |   |   |--- class: 1
+   component 2:
+      |--- others_mean <= 0.531
+      |   |--- own <= 0.746
+      |   |   |--- others_max <= 0.725
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.725
+      |   |   |   |--- class: 0
+      |   |--- own >  0.746
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 1
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |--- others_mean >  0.531
+      |   |--- own <= 0.452
+      |   |   |--- others_mean <= 0.658
+      |   |   |   |--- class: 0
+      |   |   |--- others_mean >  0.658
+      |   |   |   |--- class: 1
+      |   |--- own >  0.452
+      |   |   |--- others_max <= 0.852
+      |   |   |   |--- class: 1
+      |   |   |--- others_max >  0.852
+      |   |   |   |--- class: 1
+   component 3:
+      |--- others_max <= 0.778
+      |   |--- own <= 0.712
+      |   |   |--- others_max <= 0.702
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.702
+      |   |   |   |--- class: 0
+      |   |--- own >  0.712
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |--- others_max >  0.778
+      |   |--- own <= 0.442
+      |   |   |--- others_mean <= 0.612
+      |   |   |   |--- class: 0
+      |   |   |--- others_mean >  0.612
+      |   |   |   |--- class: 1
+      |   |--- own >  0.442
+      |   |   |--- others_max <= 0.851
+      |   |   |   |--- class: 1
+      |   |   |--- others_max >  0.851
+      |   |   |   |--- class: 1
+   component 4:
+      |--- others_mean <= 0.535
+      |   |--- own <= 0.715
+      |   |   |--- others_max <= 0.738
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.738
+      |   |   |   |--- class: 0
+      |   |--- own >  0.715
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |--- others_mean >  0.535
+      |   |--- own <= 0.519
+      |   |   |--- others_mean <= 0.649
+      |   |   |   |--- class: 0
+      |   |   |--- others_mean >  0.649
+      |   |   |   |--- class: 1
+      |   |--- own >  0.519
+      |   |   |--- others_max <= 0.842
+      |   |   |   |--- class: 1
+      |   |   |--- others_max >  0.842
+      |   |   |   |--- class: 1
+   component 5:
+      |--- others_max <= 0.764
+      |   |--- own <= 0.716
+      |   |   |--- others_max <= 0.698
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.698
+      |   |   |   |--- class: 0
+      |   |--- own >  0.716
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |--- others_max >  0.764
+      |   |--- own <= 0.483
+      |   |   |--- others_mean <= 0.613
+      |   |   |   |--- class: 0
+      |   |   |--- others_mean >  0.613
+      |   |   |   |--- class: 1
+      |   |--- own >  0.483
+      |   |   |--- others_max <= 0.872
+      |   |   |   |--- class: 1
+      |   |   |--- others_max >  0.872
+      |   |   |   |--- class: 1
+   component 6:
+      |--- others_mean <= 0.570
+      |   |--- others_max <= 0.735
+      |   |   |--- own <= 0.750
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.750
+      |   |   |   |--- class: 0
+      |   |--- others_max >  0.735
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 0
+      |--- others_mean >  0.570
+      |   |--- others_max <= 0.849
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |   |--- others_max >  0.849
+      |   |   |--- own <= 0.344
+      |   |   |   |--- class: 1
+      |   |   |--- own >  0.344
+      |   |   |   |--- class: 1
+
+-- depth 4: same action in 77.6% of states (per component [0.925 0.921 0.93  0.927 0.927 0.932]); cost 5.6676, +0.4433 ± 0.0093 (+8.49%) vs source
+
+-- depth 5: same action in 82.0% of states (per component [0.93  0.943 0.94  0.948 0.943 0.933]); cost 5.4083, +0.1840 ± 0.0083 (+3.52%) vs source

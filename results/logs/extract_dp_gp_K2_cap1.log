@@ -1,0 +1,50 @@
+== gp_K2_cap1, source dp-finite_gp_K2_cap1_s0 (7.5159); 30000 states; replace share [0.386 0.593]
+   rule-blind   same action as the source in  94.2% of its states | cost 7.5521 (+0.48% vs source)
+   rule-two     same action as the source in  94.2% of its states | cost 7.5521 (+0.48% vs source)
+   rule-single  same action as the source in  94.0% of its states | cost 7.5558 (+0.53% vs source)
+   rule-advance same action as the source in  94.2% of its states | cost 7.5521 (+0.48% vs source)
+
+-- depth 1: same action in 97.2% of states (per component [0.989 0.992]); cost 7.5275, +0.0117 ± 0.0027 (+0.16%) vs source
+
+-- depth 2: same action in 97.2% of states (per component [0.989 0.992]); cost 7.5275, +0.0117 ± 0.0027 (+0.16%) vs source
+
+-- depth 3: same action in 97.3% of states (per component [0.99  0.995]); cost 7.5281, +0.0123 ± 0.0028 (+0.16%) vs source
+   component 1:
+      |--- own <= 0.314
+      |   |--- own <= 0.308
+      |   |   |--- own <= 0.239
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.239
+      |   |   |   |--- class: 0
+      |   |--- own >  0.308
+      |   |   |--- class: 0
+      |--- own >  0.314
+      |   |--- own <= 0.330
+      |   |   |--- others_max <= 0.442
+      |   |   |   |--- class: 1
+      |   |   |--- others_max >  0.442
+      |   |   |   |--- class: 0
+      |   |--- own >  0.330
+      |   |   |--- others_max <= 0.899
+      |   |   |   |--- class: 1
+      |   |   |--- others_max >  0.899
+      |   |   |   |--- class: 1
+   component 2:
+      |--- own <= 0.558
+      |   |--- own <= 0.547
+      |   |   |--- class: 0
+      |   |--- own >  0.547
+      |   |   |--- class: 0
+      |--- own >  0.558
+      |   |--- own <= 0.571
+      |   |   |--- others_max <= 0.307
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.307
+      |   |   |   |--- class: 1
+      |   |--- own >  0.571
+      |   |   |--- others_higher <= 0.500
+      |   |   |   |--- class: 1
+      |   |   |--- others_higher >  0.500
+      |   |   |   |--- class: 1
+
+-- depth 4: same action in 97.3% of states (per component [0.99  0.995]); cost 7.5281, +0.0123 ± 0.0028 (+0.16%) vs source

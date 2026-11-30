@@ -1,0 +1,12 @@
+--scenario cpp_A --algo mc --bins 20 --seed 1 --episodes 5000 --eval-episodes 1000
+mc_b20_cpp_A_s1: greedy policy over 1000 episodes
+                        mean     sd
+cost_rate               6.64   0.32
+tc_I                 1200.00   0.00
+tc_D                 1549.47 284.02
+tc_R                 3886.71 228.99
+downtime              103.30  18.93
+n_system_failures      23.67   3.36
+n_component_failures   23.67   3.36
+n_replacements        106.29   6.49
+downtime_raw          103.30  18.93

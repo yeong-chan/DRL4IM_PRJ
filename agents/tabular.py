@@ -36,13 +36,14 @@ class TabularAgent:
         assert cfg.algo in ALGOS
         self.sc, self.cfg, self.K = scenario, cfg, scenario.K
         self.rng = np.random.default_rng(cfg.seed)
+        assert scenario.max_replacements is None and not scenario.c_D_profile, "tabular agents: plain scenarios only"
         self.n_actions = 2 ** self.K
         self.levels = cfg.n_bins + 1
         self.Q = np.zeros((self.levels ** self.K, self.n_actions))
         self.reward_scale = scenario.c_D * scenario.tau
 
     def state(self, obs) -> int:
-        ok, ratio = obs[:self.K] == 1, obs[self.K:]
+        ok, ratio = obs[:self.K] == 1, obs[self.K:2 * self.K]
         level = np.where(ok, np.minimum((ratio * self.cfg.n_bins).astype(int), self.cfg.n_bins - 1),
                          self.cfg.n_bins)
         return int(level @ (self.levels ** np.arange(self.K)))

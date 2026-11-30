@@ -1,0 +1,40 @@
+{
+ "scenario": "gp_K6s",
+ "grid": 40,
+ "paths": 20000,
+ "policies": {
+  "rule-blind": {
+   "cost_rate": 5.252406,
+   "se": 0.0085687873868641,
+   "failures": 5.816,
+   "replacements": 144.227,
+   "rule": "two-level (0.4, 0.275, 0.325, 0.4, 0.35, 0.375, 0.8, 0.775, 0.8, 0.8, 0.8, 0.8)",
+   "simulations_100ep": 1464,
+   "seconds": 1550.8,
+   "gap": 0.0,
+   "gap_se": 0.0,
+   "gap_pct": 0.0
+  },
+  "rule-two": {
+   "cost_rate": 5.252406,
+   "se": 0.0085687873868641,
+   "failures": 5.816,
+   "replacements": 144.227,
+   "rule": "two-level (0.4, 0.275, 0.325, 0.4, 0.35, 0.375, 0.8, 0.775, 0.8, 0.8, 0.8, 0.8)",
+   "gap": 0.0,
+   "gap_se": 0.0,
+   "gap_pct": 0.0
+  },
+  "rule-single": {
+   "cost_rate": 6.129703999999999,
+   "se": 0.008065879170356496,
+   "failures": 6.121,
+   "replacements": 120.174,
+   "rule": "single (0.7, 0.7, 0.65, 0.7, 0.7, 0.7)",
+   "gap": 0.877298,
+   "gap_se": 0.008754607263855093,
+   "gap_pct": 16.70278344819498
+  }
+ },
+ "reference": "rule-blind"
+}

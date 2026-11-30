@@ -1,0 +1,13 @@
+  dp-finite    7.2850 {'in_model_cost_rate': 7.324810777978265, 'seconds': 19.8}
+  dp-stationary 7.2877 {}
+  rule-blind   7.3008 {'rule': 'single (0.4, 0.55)', 'by_level': True, 'simulations_100ep': 1240, 'seconds': 1649.9}
+  rule-single  7.3008 {'rule': 'single (0.4, 0.55)', 'by_level': True}
+  rule-two     7.3185 {'rule': 'two-level (0.1, 0.1, 0.5, 0.55)', 'by_level': True}
+  rule-advance 7.3079 {'rule': '[0.4, 0.5, 0.4, 0.55, 0.075, 0.0, 0.45, 0.5]', 'by_level': True, 'simulations_100ep': 921, 'seconds': 1126.2}
+== cpp_B_cap1: reference dp-finite 7.2850
+   dp-finite    7.2850  gap +0.0000 ± 0.0000 (+0.00%)
+   dp-stationary 7.2877  gap +0.0027 ± 0.0007 (+0.04%)
+   rule-blind   7.3008  gap +0.0159 ± 0.0035 (+0.22%)
+   rule-single  7.3008  gap +0.0159 ± 0.0035 (+0.22%)
+   rule-two     7.3185  gap +0.0335 ± 0.0047 (+0.46%)
+   rule-advance 7.3079  gap +0.0229 ± 0.0041 (+0.31%)

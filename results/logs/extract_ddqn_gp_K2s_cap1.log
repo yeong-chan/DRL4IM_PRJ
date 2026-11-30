@@ -1,0 +1,59 @@
+== gp_K2s_cap1, source ddqn-v2_gp_K2s_cap1_s0 (3.3308); 30000 states; replace share [0.16  0.231]
+   rule-blind   same action as the source in  95.1% of its states | cost 3.3518 (+0.63% vs source)
+   rule-two     same action as the source in  92.5% of its states | cost 3.3506 (+0.59% vs source)
+   rule-single  same action as the source in  95.1% of its states | cost 3.3518 (+0.63% vs source)
+   rule-advance same action as the source in  95.7% of its states | cost 3.3355 (+0.14% vs source)
+
+-- depth 1: same action in 95.4% of states (per component [0.96  0.985]); cost 3.3522, +0.0213 ± 0.0050 (+0.64%) vs source
+
+-- depth 2: same action in 95.4% of states (per component [0.96  0.985]); cost 3.3522, +0.0213 ± 0.0050 (+0.64%) vs source
+
+-- depth 3: same action in 98.0% of states (per component [0.988 0.993]); cost 3.3342, +0.0034 ± 0.0036 (+0.10%) vs source
+   component 1:
+      |--- own <= 0.713
+      |   |--- own <= 0.637
+      |   |   |--- own <= 0.615
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.615
+      |   |   |   |--- class: 0
+      |   |--- own >  0.637
+      |   |   |--- others_max <= 0.497
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.497
+      |   |   |   |--- class: 1
+      |--- own >  0.713
+      |   |--- own <= 0.742
+      |   |   |--- others_max <= 0.262
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.262
+      |   |   |   |--- class: 1
+      |   |--- own >  0.742
+      |   |   |--- others_max <= 0.091
+      |   |   |   |--- class: 1
+      |   |   |--- others_max >  0.091
+      |   |   |   |--- class: 1
+   component 2:
+      |--- own <= 0.700
+      |   |--- own <= 0.662
+      |   |   |--- own <= 0.655
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.655
+      |   |   |   |--- class: 0
+      |   |--- own >  0.662
+      |   |   |--- others_max <= 0.564
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.564
+      |   |   |   |--- class: 1
+      |--- own >  0.700
+      |   |--- own <= 0.702
+      |   |   |--- others_max <= 0.332
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.332
+      |   |   |   |--- class: 1
+      |   |--- own >  0.702
+      |   |   |--- own <= 0.703
+      |   |   |   |--- class: 1
+      |   |   |--- own >  0.703
+      |   |   |   |--- class: 1
+
+-- depth 4: same action in 98.3% of states (per component [0.989 0.994]); cost 3.3341, +0.0032 ± 0.0035 (+0.10%) vs source

@@ -140,3 +140,95 @@ def make_policy(row):
 def load_grid(path) -> pd.DataFrame:
     """Read a saved grid_search table, restoring the threshold tuples."""
     return pd.read_csv(path, converters={"params": ast.literal_eval})
+
+
+# ---------------------------------------------------------------- tuning for any rule family
+def descend(score, x0, grids, valid=None, sweeps=4):
+    """Coordinate descent: for each coordinate in turn try every value of grids[i], keep an improvement.
+
+    score(x) -> cost to minimise. Returns (best x, its score, number of score calls).
+    """
+    valid = valid or (lambda x: True)
+    x, best, n = list(x0), score(list(x0)), 1
+    for _ in range(sweeps):
+        improved = False
+        for i, values in enumerate(grids):
+            for v in values:
+                cand = x[:i] + [v] + x[i + 1:]
+                if v == x[i] or not valid(cand):
+                    continue
+                s = score(cand)
+                n += 1
+                if s < best:
+                    x, best, improved = cand, s, True
+        if not improved:
+            break
+    return x, best, n
+
+
+def objective(scenario: Scenario, policy, w, n_episodes: int, seed: int) -> float:
+    """Weighted cost per episode on the given episodes (seed .. seed + n_episodes - 1)."""
+    m = evaluate(scenario, policy, n_episodes=n_episodes, seed=seed).mean()
+    return float(m[OBJECTIVE_COLS].to_numpy() @ np.asarray(w, dtype=float))
+
+
+def tune_two_level(scenario: Scenario, w, n_episodes: int = 300, seed: int = 0, x0=None, by_level: bool = False):
+    """Per-component two-level rule, tuned harder than `coordinate_descent`:
+    more tuning episodes, then a refinement on a grid twice as fine around the result.
+    Returns (x = theta_L + theta_U, tuning score, simulations used)."""
+    K = scenario.K
+    x0 = list(x0) if x0 is not None else [0.6] * K + [0.8] * K
+    build = lambda x: Opportunistic(x[:K], x[K:], by_level)
+    valid = lambda x: all(lo <= hi for lo, hi in zip(x[:K], x[K:]))
+    score = lambda x: objective(scenario, build(x), w, n_episodes, seed)
+    x, best, n = descend(score, x0, [GRID] * (2 * K), valid)
+    fine = [[round(v + d, 3) for d in (-0.05, -0.025, 0.025, 0.05) if 0.05 <= v + d <= 1.0] for v in x]
+    x, best, n2 = descend(score, x, fine, valid, sweeps=2)
+    return x, best, n + n2
+
+
+def phased(x, K, groups):
+    """Calendar-aware rule from a flat parameter list: for each group, theta_L (K values) then theta_U (K values)."""
+    from .threshold import Phased
+    x = np.asarray(x, dtype=float).reshape(max(groups) + 1, 2, K)
+    return Phased(x[:, 0], x[:, 1], groups)
+
+
+def tune_phased(scenario: Scenario, w, x_base, groups, n_episodes: int = 300, seed: int = 0):
+    """Calendar-aware two-level rule with separate thresholds for every group of calendar positions.
+
+    Every group starts from the calendar-blind rule x_base = theta_L + theta_U; then coordinate descent on the
+    grid and a finer refinement, as in tune_two_level. (A shared shift per group was tried first and got stuck:
+    lowering the peak thresholds only pays once the off-peak ones have been raised.)
+    Returns (x, tuning score, simulations used, function x -> policy)."""
+    K, G = scenario.K, max(groups) + 1
+    build = lambda x: phased(x, K, groups)
+
+    def valid(x):
+        t = np.asarray(x).reshape(G, 2, K)
+        return bool((t[:, 0] <= t[:, 1]).all())
+
+    score = lambda x: objective(scenario, build(x), w, n_episodes, seed)
+    x, best, n = descend(score, list(x_base) * G, [GRID] * (2 * K * G), valid)
+    fine = [[round(v + d, 3) for d in (-0.05, -0.025, 0.025, 0.05) if 0.05 <= v + d <= 1.0] for v in x]
+    x, best, n2 = descend(score, x, fine, valid, sweeps=2)
+    return x, best, n + n2, build
+
+
+ADVANCES = [round(0.025 * i, 3) for i in range(13)]  # 0 .. 0.3
+
+
+def tune_advance(scenario: Scenario, w, x_base, n_episodes: int = 300, seed: int = 0, by_level: bool = False):
+    """Two-level rule with an advance under a replacement cap (policies.threshold.Advance).
+    x = theta_L + theta_U + advance + level (K values each). Starts from the two-level rule x_base with no advance.
+    Returns (x, tuning score, simulations used, function x -> policy)."""
+    from .threshold import Advance
+    K = scenario.K
+    build = lambda x: Advance(x[:K], x[K:2 * K], x[2 * K:3 * K], x[3 * K:], by_level)
+    valid = lambda x: all(lo <= hi for lo, hi in zip(x[:K], x[K:2 * K]))
+    score = lambda x: objective(scenario, build(x), w, n_episodes, seed)
+    x0 = list(x_base) + [0.0] * K + [0.5] * K
+    x, best, n = descend(score, x0, [GRID] * (2 * K) + [ADVANCES] * K + [GRID] * K, valid)
+    fine = [[round(v + d, 3) for d in (-0.05, -0.025, 0.025, 0.05) if 0.05 <= v + d <= 1.0] for v in x[:2 * K]]
+    x, best, n2 = descend(score, x, fine + [[v] for v in x[2 * K:]], valid, sweeps=2)
+    return x, best, n + n2, build

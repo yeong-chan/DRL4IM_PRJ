@@ -1,0 +1,1930 @@
+{
+ "scenario": "gp_K6s_cal4",
+ "source": "ddqn-v2_gp_K6s_cal4_s0",
+ "features": [
+  "own",
+  "own_failed",
+  "others_max",
+  "others_failed",
+  "others_higher",
+  "others_mean",
+  "peak",
+  "to_switch"
+ ],
+ "fit_states": 30000,
+ "holdout_states": 10000,
+ "source_cost_rate": 5.2242948,
+ "replace_share": [
+  0.2216,
+  0.2563666666666667,
+  0.24346666666666666,
+  0.24626666666666666,
+  0.2512666666666667,
+  0.23173333333333335
+ ],
+ "trees": {
+  "2": {
+   "agreement": 0.7131,
+   "agreement_per_component": [
+    0.8815379981929525,
+    0.8922998470168282,
+    0.8924242424242425,
+    0.8983793700947915,
+    0.895099928984478,
+    0.8860784904145338
+   ],
+   "cost_rate": 7.1062478,
+   "vs_source": 1.881953,
+   "vs_source_se": 0.021139013510644324,
+   "vs_source_pct": 36.0231011465892,
+   "leaves": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "text": [
+    "|--- others_mean <= 0.591\n|   |--- others_max <= 0.749\n|   |   |--- class: 0\n|   |--- others_max >  0.749\n|   |   |--- class: 0\n|--- others_mean >  0.591\n|   |--- others_max <= 0.852\n|   |   |--- class: 1\n|   |--- others_max >  0.852\n|   |   |--- class: 1\n",
+    "|--- others_mean <= 0.531\n|   |--- own <= 0.746\n|   |   |--- class: 0\n|   |--- own >  0.746\n|   |   |--- class: 1\n|--- others_mean >  0.531\n|   |--- own <= 0.452\n|   |   |--- class: 0\n|   |--- own >  0.452\n|   |   |--- class: 1\n",
+    "|--- others_max <= 0.778\n|   |--- own <= 0.712\n|   |   |--- class: 0\n|   |--- own >  0.712\n|   |   |--- class: 1\n|--- others_max >  0.778\n|   |--- own <= 0.442\n|   |   |--- class: 0\n|   |--- own >  0.442\n|   |   |--- class: 1\n",
+    "|--- others_mean <= 0.535\n|   |--- own <= 0.715\n|   |   |--- class: 0\n|   |--- own >  0.715\n|   |   |--- class: 1\n|--- others_mean >  0.535\n|   |--- own <= 0.519\n|   |   |--- class: 0\n|   |--- own >  0.519\n|   |   |--- class: 1\n",
+    "|--- others_max <= 0.764\n|   |--- own <= 0.716\n|   |   |--- class: 0\n|   |--- own >  0.716\n|   |   |--- class: 1\n|--- others_max >  0.764\n|   |--- own <= 0.483\n|   |   |--- class: 0\n|   |--- own >  0.483\n|   |   |--- class: 1\n",
+    "|--- others_mean <= 0.570\n|   |--- others_max <= 0.735\n|   |   |--- class: 0\n|   |--- others_max >  0.735\n|   |   |--- class: 0\n|--- others_mean >  0.570\n|   |--- others_max <= 0.849\n|   |   |--- class: 1\n|   |--- others_max >  0.849\n|   |   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "others_mean": [
+       0.5912297964096069,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7460577189922333,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ]
+     },
+     {
+      "own": [
+       0.4521021246910095,
+       null
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7121756970882416,
+       null
+      ],
+      "others_max": [
+       null,
+       0.777771919965744
+      ]
+     },
+     {
+      "own": [
+       0.4421241879463196,
+       null
+      ],
+      "others_max": [
+       0.777771919965744,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7149669528007507,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ]
+     },
+     {
+      "own": [
+       0.519477903842926,
+       null
+      ],
+      "others_mean": [
+       0.535274863243103,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7161911725997925,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7636897265911102
+      ]
+     },
+     {
+      "own": [
+       0.48264262080192566,
+       null
+      ],
+      "others_max": [
+       0.7636897265911102,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "others_mean": [
+       0.570116251707077,
+       null
+      ]
+     }
+    ]
+   ]
+  },
+  "3": {
+   "agreement": 0.7526,
+   "agreement_per_component": [
+    0.9033229595422146,
+    0.8941356450790413,
+    0.9133333333333333,
+    0.907043114871063,
+    0.9099117378512732,
+    0.9145839606544214
+   ],
+   "cost_rate": 6.977849600000001,
+   "vs_source": 1.7535547999999999,
+   "vs_source_se": 0.01862687705080016,
+   "vs_source_pct": 33.56538761939697,
+   "leaves": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "text": [
+    "|--- others_mean <= 0.591\n|   |--- others_max <= 0.749\n|   |   |--- own <= 0.804\n|   |   |   |--- class: 0\n|   |   |--- own >  0.804\n|   |   |   |--- class: 1\n|   |--- others_max >  0.749\n|   |   |--- own <= 0.390\n|   |   |   |--- class: 0\n|   |   |--- own >  0.390\n|   |   |   |--- class: 0\n|--- others_mean >  0.591\n|   |--- others_max <= 0.852\n|   |   |--- peak <= 0.500\n|   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- class: 1\n|   |--- others_max >  0.852\n|   |   |--- own <= 0.363\n|   |   |   |--- class: 1\n|   |   |--- own >  0.363\n|   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.531\n|   |--- own <= 0.746\n|   |   |--- others_max <= 0.725\n|   |   |   |--- class: 0\n|   |   |--- others_max >  0.725\n|   |   |   |--- class: 0\n|   |--- own >  0.746\n|   |   |--- peak <= 0.500\n|   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- class: 1\n|--- others_mean >  0.531\n|   |--- own <= 0.452\n|   |   |--- others_mean <= 0.658\n|   |   |   |--- class: 0\n|   |   |--- others_mean >  0.658\n|   |   |   |--- class: 1\n|   |--- own >  0.452\n|   |   |--- others_max <= 0.852\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.852\n|   |   |   |--- class: 1\n",
+    "|--- others_max <= 0.778\n|   |--- own <= 0.712\n|   |   |--- others_max <= 0.702\n|   |   |   |--- class: 0\n|   |   |--- others_max >  0.702\n|   |   |   |--- class: 0\n|   |--- own >  0.712\n|   |   |--- peak <= 0.500\n|   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- class: 1\n|--- others_max >  0.778\n|   |--- own <= 0.442\n|   |   |--- others_mean <= 0.612\n|   |   |   |--- class: 0\n|   |   |--- others_mean >  0.612\n|   |   |   |--- class: 1\n|   |--- own >  0.442\n|   |   |--- others_max <= 0.851\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.851\n|   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.535\n|   |--- own <= 0.715\n|   |   |--- others_max <= 0.738\n|   |   |   |--- class: 0\n|   |   |--- others_max >  0.738\n|   |   |   |--- class: 0\n|   |--- own >  0.715\n|   |   |--- peak <= 0.500\n|   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- class: 1\n|--- others_mean >  0.535\n|   |--- own <= 0.519\n|   |   |--- others_mean <= 0.649\n|   |   |   |--- class: 0\n|   |   |--- others_mean >  0.649\n|   |   |   |--- class: 1\n|   |--- own >  0.519\n|   |   |--- others_max <= 0.842\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.842\n|   |   |   |--- class: 1\n",
+    "|--- others_max <= 0.764\n|   |--- own <= 0.716\n|   |   |--- others_max <= 0.698\n|   |   |   |--- class: 0\n|   |   |--- others_max >  0.698\n|   |   |   |--- class: 0\n|   |--- own >  0.716\n|   |   |--- peak <= 0.500\n|   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- class: 1\n|--- others_max >  0.764\n|   |--- own <= 0.483\n|   |   |--- others_mean <= 0.613\n|   |   |   |--- class: 0\n|   |   |--- others_mean >  0.613\n|   |   |   |--- class: 1\n|   |--- own >  0.483\n|   |   |--- others_max <= 0.872\n|   |   |   |--- class: 1\n|   |   |--- others_max >  0.872\n|   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.570\n|   |--- others_max <= 0.735\n|   |   |--- own <= 0.750\n|   |   |   |--- class: 0\n|   |   |--- own >  0.750\n|   |   |   |--- class: 0\n|   |--- others_max >  0.735\n|   |   |--- peak <= 0.500\n|   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- class: 0\n|--- others_mean >  0.570\n|   |--- others_max <= 0.849\n|   |   |--- peak <= 0.500\n|   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- class: 1\n|   |--- others_max >  0.849\n|   |   |--- own <= 0.344\n|   |   |   |--- class: 1\n|   |   |--- own >  0.344\n|   |   |   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "own": [
+       0.8039734363555908,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7487533688545227
+      ],
+      "others_mean": [
+       null,
+       0.5912297964096069
+      ]
+     },
+     {
+      "others_max": [
+       null,
+       0.8518373072147369
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "others_max": [
+       0.8518373072147369,
+       null
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7460577189922333,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.4521021246910095
+      ],
+      "others_mean": [
+       0.6581498682498932,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4521021246910095,
+       null
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7121756970882416,
+       null
+      ],
+      "others_max": [
+       null,
+       0.777771919965744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.4421241879463196
+      ],
+      "others_max": [
+       0.777771919965744,
+       null
+      ],
+      "others_mean": [
+       0.6118423938751221,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4421241879463196,
+       null
+      ],
+      "others_max": [
+       0.777771919965744,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7149669528007507,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.519477903842926
+      ],
+      "others_mean": [
+       0.6485135555267334,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.519477903842926,
+       null
+      ],
+      "others_mean": [
+       0.535274863243103,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7161911725997925,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7636897265911102
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.48264262080192566
+      ],
+      "others_max": [
+       0.7636897265911102,
+       null
+      ],
+      "others_mean": [
+       0.6129802465438843,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.48264262080192566,
+       null
+      ],
+      "others_max": [
+       0.7636897265911102,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "others_max": [
+       null,
+       0.8494431674480438
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "others_max": [
+       0.8494431674480438,
+       null
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ]
+     }
+    ]
+   ]
+  },
+  "4": {
+   "agreement": 0.776,
+   "agreement_per_component": [
+    0.9254090954723422,
+    0.9209586945436002,
+    0.9298989898989899,
+    0.9266129854245235,
+    0.9271583646139799,
+    0.9319482083709726
+   ],
+   "cost_rate": 5.667582599999999,
+   "vs_source": 0.44328779999999995,
+   "vs_source_se": 0.00933513638585439,
+   "vs_source_pct": 8.485122240804634,
+   "leaves": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "text": [
+    "|--- others_mean <= 0.591\n|   |--- others_max <= 0.749\n|   |   |--- own <= 0.804\n|   |   |   |--- others_max <= 0.671\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.671\n|   |   |   |   |--- class: 0\n|   |   |--- own >  0.804\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 1\n|   |--- others_max >  0.749\n|   |   |--- own <= 0.390\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 0\n|   |   |--- own >  0.390\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 1\n|--- others_mean >  0.591\n|   |--- others_max <= 0.852\n|   |   |--- peak <= 0.500\n|   |   |   |--- others_mean <= 0.693\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_mean >  0.693\n|   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.342\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.342\n|   |   |   |   |--- class: 1\n|   |--- others_max >  0.852\n|   |   |--- own <= 0.363\n|   |   |   |--- others_mean <= 0.665\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_mean >  0.665\n|   |   |   |   |--- class: 1\n|   |   |--- own >  0.363\n|   |   |   |--- others_mean <= 0.675\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.675\n|   |   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.531\n|   |--- own <= 0.746\n|   |   |--- others_max <= 0.725\n|   |   |   |--- own <= 0.670\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.670\n|   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.725\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 0\n|   |--- own >  0.746\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.855\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.855\n|   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.774\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.774\n|   |   |   |   |--- class: 1\n|--- others_mean >  0.531\n|   |--- own <= 0.452\n|   |   |--- others_mean <= 0.658\n|   |   |   |--- own <= 0.366\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.366\n|   |   |   |   |--- class: 0\n|   |   |--- others_mean >  0.658\n|   |   |   |--- others_max <= 0.853\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.853\n|   |   |   |   |--- class: 1\n|   |--- own >  0.452\n|   |   |--- others_max <= 0.852\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.852\n|   |   |   |--- others_mean <= 0.631\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.631\n|   |   |   |   |--- class: 1\n",
+    "|--- others_max <= 0.778\n|   |--- own <= 0.712\n|   |   |--- others_max <= 0.702\n|   |   |   |--- own <= 0.618\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.618\n|   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.702\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 0\n|   |--- own >  0.712\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.902\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.902\n|   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.734\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.734\n|   |   |   |   |--- class: 1\n|--- others_max >  0.778\n|   |--- own <= 0.442\n|   |   |--- others_mean <= 0.612\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 0\n|   |   |--- others_mean >  0.612\n|   |   |   |--- others_mean <= 0.661\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.661\n|   |   |   |   |--- class: 1\n|   |--- own >  0.442\n|   |   |--- others_max <= 0.851\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.851\n|   |   |   |--- others_mean <= 0.610\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.610\n|   |   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.535\n|   |--- own <= 0.715\n|   |   |--- others_max <= 0.738\n|   |   |   |--- own <= 0.625\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.625\n|   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.738\n|   |   |   |--- own <= 0.513\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.513\n|   |   |   |   |--- class: 1\n|   |--- own >  0.715\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.854\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.854\n|   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.750\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.750\n|   |   |   |   |--- class: 1\n|--- others_mean >  0.535\n|   |--- own <= 0.519\n|   |   |--- others_mean <= 0.649\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 0\n|   |   |--- others_mean >  0.649\n|   |   |   |--- own <= 0.398\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.398\n|   |   |   |   |--- class: 1\n|   |--- own >  0.519\n|   |   |--- others_max <= 0.842\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.842\n|   |   |   |--- others_max <= 0.893\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_max >  0.893\n|   |   |   |   |--- class: 1\n",
+    "|--- others_max <= 0.764\n|   |--- own <= 0.716\n|   |   |--- others_max <= 0.698\n|   |   |   |--- own <= 0.654\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.654\n|   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.698\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 0\n|   |--- own >  0.716\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.843\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.843\n|   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.749\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.749\n|   |   |   |   |--- class: 1\n|--- others_max >  0.764\n|   |--- own <= 0.483\n|   |   |--- others_mean <= 0.613\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 0\n|   |   |--- others_mean >  0.613\n|   |   |   |--- others_max <= 0.861\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.861\n|   |   |   |   |--- class: 1\n|   |--- own >  0.483\n|   |   |--- others_max <= 0.872\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.872\n|   |   |   |--- others_mean <= 0.623\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.623\n|   |   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.570\n|   |--- others_max <= 0.735\n|   |   |--- own <= 0.750\n|   |   |   |--- others_max <= 0.675\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.675\n|   |   |   |   |--- class: 0\n|   |   |--- own >  0.750\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- class: 1\n|   |--- others_max >  0.735\n|   |   |--- peak <= 0.500\n|   |   |   |--- others_max <= 0.853\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.853\n|   |   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.385\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.385\n|   |   |   |   |--- class: 1\n|--- others_mean >  0.570\n|   |--- others_max <= 0.849\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.806\n|   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.806\n|   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.332\n|   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.332\n|   |   |   |   |--- class: 1\n|   |--- others_max >  0.849\n|   |   |--- own <= 0.344\n|   |   |   |--- others_mean <= 0.675\n|   |   |   |   |--- class: 0\n|   |   |   |--- others_mean >  0.675\n|   |   |   |   |--- class: 1\n|   |   |--- own >  0.344\n|   |   |   |--- others_mean <= 0.649\n|   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.649\n|   |   |   |   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "own": [
+       0.8039734363555908,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7487533688545227
+      ],
+      "others_mean": [
+       null,
+       0.5912297964096069
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.39025405049324036,
+       null
+      ],
+      "others_max": [
+       0.7487533688545227,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5912297964096069
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "others_max": [
+       null,
+       0.8518373072147369
+      ],
+      "others_mean": [
+       0.6925406157970428,
+       null
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.3416537195444107,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8518373072147369
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.36344993114471436
+      ],
+      "others_max": [
+       0.8518373072147369,
+       null
+      ],
+      "others_mean": [
+       0.6651928126811981,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.36344993114471436,
+       null
+      ],
+      "others_max": [
+       0.8518373072147369,
+       null
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.8546022474765778,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7460577189922333,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.4521021246910095
+      ],
+      "others_max": [
+       0.8525020480155945,
+       null
+      ],
+      "others_mean": [
+       0.6581498682498932,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4521021246910095,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8516559898853302
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4521021246910095,
+       null
+      ],
+      "others_max": [
+       0.8516559898853302,
+       null
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.9020998477935791,
+       null
+      ],
+      "others_max": [
+       null,
+       0.777771919965744
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7121756970882416,
+       null
+      ],
+      "others_max": [
+       null,
+       0.777771919965744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.4421241879463196
+      ],
+      "others_max": [
+       0.777771919965744,
+       null
+      ],
+      "others_mean": [
+       0.6118423938751221,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4421241879463196,
+       null
+      ],
+      "others_max": [
+       0.777771919965744,
+       0.8508438169956207
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4421241879463196,
+       null
+      ],
+      "others_max": [
+       0.8508438169956207,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.5127573311328888,
+       0.7149669528007507
+      ],
+      "others_max": [
+       0.7379768788814545,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ]
+     },
+     {
+      "own": [
+       0.8535788953304291,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7149669528007507,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.39849306643009186,
+       0.519477903842926
+      ],
+      "others_mean": [
+       0.6485135555267334,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.519477903842926,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8421549797058105
+      ],
+      "others_mean": [
+       0.535274863243103,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.519477903842926,
+       null
+      ],
+      "others_max": [
+       0.8421549797058105,
+       null
+      ],
+      "others_mean": [
+       0.535274863243103,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.8430420458316803,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7636897265911102
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7161911725997925,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7636897265911102
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.48264262080192566
+      ],
+      "others_max": [
+       0.8612954914569855,
+       null
+      ],
+      "others_mean": [
+       0.6129802465438843,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.48264262080192566,
+       null
+      ],
+      "others_max": [
+       0.7636897265911102,
+       0.8715028762817383
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.48264262080192566,
+       null
+      ],
+      "others_max": [
+       0.8715028762817383,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.7503125071525574,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7354163825511932
+      ],
+      "others_mean": [
+       null,
+       0.570116251707077
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.38497892022132874,
+       null
+      ],
+      "others_max": [
+       0.7354163825511932,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.570116251707077
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.8055426180362701,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8494431674480438
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "others_max": [
+       null,
+       0.8494431674480438
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.3435671925544739
+      ],
+      "others_max": [
+       0.8494431674480438,
+       null
+      ],
+      "others_mean": [
+       0.6753473281860352,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3435671925544739,
+       null
+      ],
+      "others_max": [
+       0.8494431674480438,
+       null
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ]
+     }
+    ]
+   ]
+  },
+  "5": {
+   "agreement": 0.8199,
+   "agreement_per_component": [
+    0.9295251480775023,
+    0.942988271290158,
+    0.94,
+    0.9475078992967078,
+    0.9425788779547529,
+    0.9330522934858978
+   ],
+   "cost_rate": 5.408271,
+   "vs_source": 0.1839762,
+   "vs_source_se": 0.008326360347125878,
+   "vs_source_pct": 3.5215508895095278,
+   "leaves": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32
+   ],
+   "text": [
+    "|--- others_mean <= 0.591\n|   |--- others_max <= 0.749\n|   |   |--- own <= 0.804\n|   |   |   |--- others_max <= 0.671\n|   |   |   |   |--- own <= 0.730\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.730\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.671\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 0\n|   |   |--- own >  0.804\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- own <= 0.897\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.897\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.836\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.836\n|   |   |   |   |   |--- class: 1\n|   |--- others_max >  0.749\n|   |   |--- own <= 0.390\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_max <= 0.992\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.992\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.308\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.308\n|   |   |   |   |   |--- class: 0\n|   |   |--- own >  0.390\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_max <= 0.876\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.876\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.521\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.521\n|   |   |   |   |   |--- class: 1\n|--- others_mean >  0.591\n|   |--- others_max <= 0.852\n|   |   |--- peak <= 0.500\n|   |   |   |--- others_mean <= 0.693\n|   |   |   |   |--- own <= 0.852\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.852\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.693\n|   |   |   |   |--- others_mean <= 0.720\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.720\n|   |   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.342\n|   |   |   |   |--- others_mean <= 0.640\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.640\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.342\n|   |   |   |   |--- others_max <= 0.708\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.708\n|   |   |   |   |   |--- class: 1\n|   |--- others_max >  0.852\n|   |   |--- own <= 0.363\n|   |   |   |--- others_mean <= 0.665\n|   |   |   |   |--- own <= 0.327\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.327\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.665\n|   |   |   |   |--- own <= 0.245\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.245\n|   |   |   |   |   |--- class: 1\n|   |   |--- own >  0.363\n|   |   |   |--- others_mean <= 0.675\n|   |   |   |   |--- own <= 0.538\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.538\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.675\n|   |   |   |   |--- own <= 0.476\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.476\n|   |   |   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.531\n|   |--- own <= 0.746\n|   |   |--- others_max <= 0.725\n|   |   |   |--- own <= 0.670\n|   |   |   |   |--- others_max <= 0.697\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.697\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.670\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.725\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_max <= 0.856\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.856\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.471\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.471\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.746\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.855\n|   |   |   |   |--- others_max <= 0.815\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.815\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.855\n|   |   |   |   |--- own <= 0.880\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.880\n|   |   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.774\n|   |   |   |   |--- others_max <= 0.679\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.679\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.774\n|   |   |   |   |--- own <= 0.791\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.791\n|   |   |   |   |   |--- class: 1\n|--- others_mean >  0.531\n|   |--- own <= 0.452\n|   |   |--- others_mean <= 0.658\n|   |   |   |--- own <= 0.366\n|   |   |   |   |--- others_mean <= 0.597\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.597\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.366\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 1\n|   |   |--- others_mean >  0.658\n|   |   |   |--- others_max <= 0.853\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_max >  0.853\n|   |   |   |   |--- own <= 0.282\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.282\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.452\n|   |   |--- others_max <= 0.852\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- own <= 0.819\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.819\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- others_max <= 0.712\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.712\n|   |   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.852\n|   |   |   |--- others_mean <= 0.631\n|   |   |   |   |--- own <= 0.544\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.544\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.631\n|   |   |   |   |--- own <= 0.642\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.642\n|   |   |   |   |   |--- class: 1\n",
+    "|--- others_max <= 0.778\n|   |--- own <= 0.712\n|   |   |--- others_max <= 0.702\n|   |   |   |--- own <= 0.618\n|   |   |   |   |--- others_max <= 0.664\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.664\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.618\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.702\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_mean <= 0.305\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.305\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.460\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.460\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.712\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.902\n|   |   |   |   |--- own <= 0.864\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.864\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.902\n|   |   |   |   |--- own <= 0.928\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.928\n|   |   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.734\n|   |   |   |   |--- others_max <= 0.658\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.658\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.734\n|   |   |   |   |--- own <= 0.767\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.767\n|   |   |   |   |   |--- class: 1\n|--- others_max >  0.778\n|   |--- own <= 0.442\n|   |   |--- others_mean <= 0.612\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_max <= 1.000\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  1.000\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.288\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.288\n|   |   |   |   |   |--- class: 0\n|   |   |--- others_mean >  0.612\n|   |   |   |--- others_mean <= 0.661\n|   |   |   |   |--- own <= 0.326\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.326\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.661\n|   |   |   |   |--- others_max <= 0.840\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.840\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.442\n|   |   |--- others_max <= 0.851\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- own <= 0.845\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.845\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- others_mean <= 0.509\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_mean >  0.509\n|   |   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.851\n|   |   |   |--- others_mean <= 0.610\n|   |   |   |   |--- own <= 0.586\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.586\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.610\n|   |   |   |   |--- others_max <= 0.899\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.899\n|   |   |   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.535\n|   |--- own <= 0.715\n|   |   |--- others_max <= 0.738\n|   |   |   |--- own <= 0.625\n|   |   |   |   |--- others_max <= 0.675\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.675\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.625\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.738\n|   |   |   |--- own <= 0.513\n|   |   |   |   |--- own <= 0.442\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.442\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.513\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.715\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.854\n|   |   |   |   |--- others_max <= 0.804\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.804\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.854\n|   |   |   |   |--- own <= 0.870\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.870\n|   |   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.750\n|   |   |   |   |--- others_max <= 0.643\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.643\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.750\n|   |   |   |   |--- own <= 0.788\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.788\n|   |   |   |   |   |--- class: 1\n|--- others_mean >  0.535\n|   |--- own <= 0.519\n|   |   |--- others_mean <= 0.649\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_max <= 0.879\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.879\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.465\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.465\n|   |   |   |   |   |--- class: 1\n|   |   |--- others_mean >  0.649\n|   |   |   |--- own <= 0.398\n|   |   |   |   |--- others_mean <= 0.702\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.702\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.398\n|   |   |   |   |--- others_mean <= 0.695\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_mean >  0.695\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.519\n|   |   |--- others_max <= 0.842\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- own <= 0.848\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.848\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- others_max <= 0.712\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.712\n|   |   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.842\n|   |   |   |--- others_max <= 0.893\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_max >  0.893\n|   |   |   |   |--- own <= 0.619\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.619\n|   |   |   |   |   |--- class: 1\n",
+    "|--- others_max <= 0.764\n|   |--- own <= 0.716\n|   |   |--- others_max <= 0.698\n|   |   |   |--- own <= 0.654\n|   |   |   |   |--- others_max <= 0.663\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.663\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.654\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 0\n|   |   |--- others_max >  0.698\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_mean <= 0.300\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.300\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.501\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.501\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.716\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.843\n|   |   |   |   |--- own <= 0.810\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.810\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- own >  0.843\n|   |   |   |   |--- own <= 0.890\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.890\n|   |   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.749\n|   |   |   |   |--- others_max <= 0.675\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.675\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.749\n|   |   |   |   |--- own <= 0.763\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.763\n|   |   |   |   |   |--- class: 1\n|--- others_max >  0.764\n|   |--- own <= 0.483\n|   |   |--- others_mean <= 0.613\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- others_max <= 0.891\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.891\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.365\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.365\n|   |   |   |   |   |--- class: 1\n|   |   |--- others_mean >  0.613\n|   |   |   |--- others_max <= 0.861\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_max >  0.861\n|   |   |   |   |--- own <= 0.310\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.310\n|   |   |   |   |   |--- class: 1\n|   |--- own >  0.483\n|   |   |--- others_max <= 0.872\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- own <= 0.778\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.778\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.549\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.549\n|   |   |   |   |   |--- class: 1\n|   |   |--- others_max >  0.872\n|   |   |   |--- others_mean <= 0.623\n|   |   |   |   |--- own <= 0.534\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.534\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.623\n|   |   |   |   |--- own <= 0.511\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.511\n|   |   |   |   |   |--- class: 1\n",
+    "|--- others_mean <= 0.570\n|   |--- others_max <= 0.735\n|   |   |--- own <= 0.750\n|   |   |   |--- others_max <= 0.675\n|   |   |   |   |--- own <= 0.672\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.672\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.675\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 0\n|   |   |--- own >  0.750\n|   |   |   |--- peak <= 0.500\n|   |   |   |   |--- own <= 0.914\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.914\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- peak >  0.500\n|   |   |   |   |--- own <= 0.843\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.843\n|   |   |   |   |   |--- class: 1\n|   |--- others_max >  0.735\n|   |   |--- peak <= 0.500\n|   |   |   |--- others_max <= 0.853\n|   |   |   |   |--- own <= 0.818\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.818\n|   |   |   |   |   |--- class: 0\n|   |   |   |--- others_max >  0.853\n|   |   |   |   |--- own <= 0.360\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.360\n|   |   |   |   |   |--- class: 0\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.385\n|   |   |   |   |--- others_max <= 0.991\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.991\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.385\n|   |   |   |   |--- own <= 0.560\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- own >  0.560\n|   |   |   |   |   |--- class: 1\n|--- others_mean >  0.570\n|   |--- others_max <= 0.849\n|   |   |--- peak <= 0.500\n|   |   |   |--- own <= 0.806\n|   |   |   |   |--- others_mean <= 0.698\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.698\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.806\n|   |   |   |   |--- others_max <= 0.782\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_max >  0.782\n|   |   |   |   |   |--- class: 1\n|   |   |--- peak >  0.500\n|   |   |   |--- own <= 0.332\n|   |   |   |   |--- others_mean <= 0.622\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- others_mean >  0.622\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- own >  0.332\n|   |   |   |   |--- others_max <= 0.724\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.724\n|   |   |   |   |   |--- class: 1\n|   |--- others_max >  0.849\n|   |   |--- own <= 0.344\n|   |   |   |--- others_mean <= 0.675\n|   |   |   |   |--- own <= 0.231\n|   |   |   |   |   |--- class: 0\n|   |   |   |   |--- own >  0.231\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.675\n|   |   |   |   |--- others_mean <= 0.754\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_mean >  0.754\n|   |   |   |   |   |--- class: 1\n|   |   |--- own >  0.344\n|   |   |   |--- others_mean <= 0.649\n|   |   |   |   |--- peak <= 0.500\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- peak >  0.500\n|   |   |   |   |   |--- class: 1\n|   |   |   |--- others_mean >  0.649\n|   |   |   |   |--- others_max <= 0.874\n|   |   |   |   |   |--- class: 1\n|   |   |   |   |--- others_max >  0.874\n|   |   |   |   |   |--- class: 1\n"
+   ],
+   "replace_when": [
+    [
+     {
+      "own": [
+       0.897053986787796,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7487533688545227
+      ],
+      "others_mean": [
+       null,
+       0.5912297964096069
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.8039734363555908,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7487533688545227
+      ],
+      "others_mean": [
+       null,
+       0.5912297964096069
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.39025405049324036,
+       null
+      ],
+      "others_max": [
+       0.8762606978416443,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5912297964096069
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.39025405049324036,
+       null
+      ],
+      "others_max": [
+       0.7487533688545227,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5912297964096069
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.8515738844871521,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8518373072147369
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       0.6925406157970428
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "others_max": [
+       null,
+       0.8518373072147369
+      ],
+      "others_mean": [
+       0.7196865677833557,
+       null
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.3416537195444107
+      ],
+      "others_max": [
+       null,
+       0.8518373072147369
+      ],
+      "others_mean": [
+       0.6397055089473724,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3416537195444107,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8518373072147369
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3267025202512741,
+       0.36344993114471436
+      ],
+      "others_max": [
+       0.8518373072147369,
+       null
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       0.6651928126811981
+      ]
+     },
+     {
+      "own": [
+       0.2452930435538292,
+       0.36344993114471436
+      ],
+      "others_max": [
+       0.8518373072147369,
+       null
+      ],
+      "others_mean": [
+       0.6651928126811981,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.36344993114471436,
+       null
+      ],
+      "others_max": [
+       0.8518373072147369,
+       null
+      ],
+      "others_mean": [
+       0.5912297964096069,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.470990389585495,
+       0.7460577189922333
+      ],
+      "others_max": [
+       0.7246139347553253,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.7460577189922333,
+       0.8546022474765778
+      ],
+      "others_max": [
+       0.8148682415485382,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.8546022474765778,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7460577189922333,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.5309011936187744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3657303601503372,
+       0.4521021246910095
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       0.6581498682498932
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.4521021246910095
+      ],
+      "others_max": [
+       null,
+       0.8525020480155945
+      ],
+      "others_mean": [
+       0.6581498682498932,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.28249844908714294,
+       0.4521021246910095
+      ],
+      "others_max": [
+       0.8525020480155945,
+       null
+      ],
+      "others_mean": [
+       0.6581498682498932,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.8191713392734528,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8516559898853302
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       null
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.4521021246910095,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8516559898853302
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4521021246910095,
+       null
+      ],
+      "others_max": [
+       0.8516559898853302,
+       null
+      ],
+      "others_mean": [
+       0.5309011936187744,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.4595703184604645,
+       0.7121756970882416
+      ],
+      "others_max": [
+       0.7022879123687744,
+       0.777771919965744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.9020998477935791,
+       null
+      ],
+      "others_max": [
+       null,
+       0.777771919965744
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7121756970882416,
+       0.7336249351501465
+      ],
+      "others_max": [
+       0.6578944623470306,
+       0.777771919965744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.7336249351501465,
+       null
+      ],
+      "others_max": [
+       null,
+       0.777771919965744
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3261619955301285,
+       0.4421241879463196
+      ],
+      "others_max": [
+       0.777771919965744,
+       null
+      ],
+      "others_mean": [
+       0.6118423938751221,
+       0.6613612174987793
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.4421241879463196
+      ],
+      "others_max": [
+       0.777771919965744,
+       null
+      ],
+      "others_mean": [
+       0.6613612174987793,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.8452816605567932,
+       null
+      ],
+      "others_max": [
+       0.777771919965744,
+       0.8508438169956207
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.4421241879463196,
+       null
+      ],
+      "others_max": [
+       0.777771919965744,
+       0.8508438169956207
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.4421241879463196,
+       null
+      ],
+      "others_max": [
+       0.8508438169956207,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.5127573311328888,
+       0.7149669528007507
+      ],
+      "others_max": [
+       0.7379768788814545,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.7149669528007507,
+       0.8535788953304291
+      ],
+      "others_max": [
+       0.8043864965438843,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.8535788953304291,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7149669528007507,
+       0.7499659955501556
+      ],
+      "others_max": [
+       0.6434370577335358,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.7499659955501556,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.535274863243103
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.46481581032276154,
+       0.519477903842926
+      ],
+      "others_mean": [
+       0.535274863243103,
+       0.6485135555267334
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.39849306643009186
+      ],
+      "others_mean": [
+       0.7023207247257233,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.39849306643009186,
+       0.519477903842926
+      ],
+      "others_mean": [
+       0.6485135555267334,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.8480131328105927,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8421549797058105
+      ],
+      "others_mean": [
+       0.535274863243103,
+       null
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.519477903842926,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8421549797058105
+      ],
+      "others_mean": [
+       0.535274863243103,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.519477903842926,
+       null
+      ],
+      "others_max": [
+       0.8421549797058105,
+       null
+      ],
+      "others_mean": [
+       0.535274863243103,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.5006573796272278,
+       0.7161911725997925
+      ],
+      "others_max": [
+       0.6980258822441101,
+       0.7636897265911102
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.8430420458316803,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7636897265911102
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7161911725997925,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7636897265911102
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3652942627668381,
+       0.48264262080192566
+      ],
+      "others_max": [
+       0.7636897265911102,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.6129802465438843
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.48264262080192566
+      ],
+      "others_max": [
+       0.7636897265911102,
+       0.8612954914569855
+      ],
+      "others_mean": [
+       0.6129802465438843,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3096005618572235,
+       0.48264262080192566
+      ],
+      "others_max": [
+       0.8612954914569855,
+       null
+      ],
+      "others_mean": [
+       0.6129802465438843,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.7777203917503357,
+       null
+      ],
+      "others_max": [
+       0.7636897265911102,
+       0.8715028762817383
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.48264262080192566,
+       null
+      ],
+      "others_max": [
+       0.7636897265911102,
+       0.8715028762817383
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.48264262080192566,
+       null
+      ],
+      "others_max": [
+       0.8715028762817383,
+       null
+      ]
+     }
+    ],
+    [
+     {
+      "own": [
+       0.9138518273830414,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7354163825511932
+      ],
+      "others_mean": [
+       null,
+       0.570116251707077
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.7503125071525574,
+       null
+      ],
+      "others_max": [
+       null,
+       0.7354163825511932
+      ],
+      "others_mean": [
+       null,
+       0.570116251707077
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.38497892022132874
+      ],
+      "others_max": [
+       0.9905565679073334,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.570116251707077
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.38497892022132874,
+       null
+      ],
+      "others_max": [
+       0.7354163825511932,
+       null
+      ],
+      "others_mean": [
+       null,
+       0.570116251707077
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.8055426180362701
+      ],
+      "others_max": [
+       null,
+       0.8494431674480438
+      ],
+      "others_mean": [
+       0.6983073949813843,
+       null
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       0.8055426180362701,
+       null
+      ],
+      "others_max": [
+       0.7815373539924622,
+       0.8494431674480438
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ],
+      "peak": [
+       null,
+       0.5
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.33223529160022736
+      ],
+      "others_max": [
+       null,
+       0.8494431674480438
+      ],
+      "others_mean": [
+       0.6216190755367279,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.33223529160022736,
+       null
+      ],
+      "others_max": [
+       null,
+       0.8494431674480438
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ],
+      "peak": [
+       0.5,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.2312128022313118,
+       0.3435671925544739
+      ],
+      "others_max": [
+       0.8494431674480438,
+       null
+      ],
+      "others_mean": [
+       0.570116251707077,
+       0.6753473281860352
+      ]
+     },
+     {
+      "own": [
+       null,
+       0.3435671925544739
+      ],
+      "others_max": [
+       0.8494431674480438,
+       null
+      ],
+      "others_mean": [
+       0.6753473281860352,
+       null
+      ]
+     },
+     {
+      "own": [
+       0.3435671925544739,
+       null
+      ],
+      "others_max": [
+       0.8494431674480438,
+       null
+      ],
+      "others_mean": [
+       0.570116251707077,
+       null
+      ]
+     }
+    ]
+   ]
+  }
+ },
+ "rules": {}
+}

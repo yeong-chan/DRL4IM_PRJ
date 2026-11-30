@@ -1,0 +1,9 @@
+  rule-blind   5.5632 {'rule': 'two-level (0.35, 0.525, 0.4, 0.4, 0.375, 0.275, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75)', 'by_level': True, 'simulations_100ep': 2380, 'seconds': 2819.6}
+  rule-single  6.1926 {'rule': 'single (0.7, 0.7, 0.65, 0.7, 0.7, 0.7)', 'by_level': True}
+  rule-two     5.5632 {'rule': 'two-level (0.35, 0.525, 0.4, 0.4, 0.375, 0.275, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75)', 'by_level': True}
+  rule-advance 5.5688 {'rule': '[0.35, 0.525, 0.4, 0.35, 0.375, 0.275, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.0, 0.0, 0.05, 0.0, 0.0, 0.025, 0.5, 0.5, 0.45, 0.5, 0.5, 0.5]', 'by_level': True, 'simulations_100ep': 2106, 'seconds': 1638.8}
+== gp_K6s_cap3: reference rule-blind 5.5632
+   rule-blind   5.5632  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-single  6.1926  gap +0.6294 ± 0.0084 (+11.31%)
+   rule-two     5.5632  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-advance 5.5688  gap +0.0056 ± 0.0046 (+0.10%)

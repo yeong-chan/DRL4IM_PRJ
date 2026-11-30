@@ -1,0 +1,60 @@
+== gp_K2s_cal4, source ddqn-v2_gp_K2s_cal4_s0 (2.8360); 30000 states; replace share [0.211 0.229]
+   rule-blind   same action as the source in  91.7% of its states | cost 2.8770 (+1.45% vs source)
+   rule-two     same action as the source in  91.7% of its states | cost 2.8770 (+1.45% vs source)
+   rule-single  same action as the source in  77.9% of its states | cost 3.1673 (+11.68% vs source)
+   rule-phase2  same action as the source in  95.8% of its states | cost 2.8484 (+0.44% vs source)
+   rule-phase3  same action as the source in  95.2% of its states | cost 2.8535 (+0.62% vs source)
+
+-- depth 1: same action in 90.0% of states (per component [0.909 0.917]); cost 3.0110, +0.1751 ± 0.0074 (+6.17%) vs source
+
+-- depth 2: same action in 87.1% of states (per component [0.924 0.921]); cost 3.1533, +0.3174 ± 0.0072 (+11.19%) vs source
+
+-- depth 3: same action in 95.0% of states (per component [0.958 0.963]); cost 2.8773, +0.0413 ± 0.0046 (+1.46%) vs source
+   component 1:
+      |--- others_max <= 0.692
+      |   |--- own <= 0.766
+      |   |   |--- others_max <= 0.656
+      |   |   |   |--- class: 0
+      |   |   |--- others_max >  0.656
+      |   |   |   |--- class: 0
+      |   |--- own >  0.766
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |--- others_max >  0.692
+      |   |--- others_max <= 0.788
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |   |--- others_max >  0.788
+      |   |   |--- own <= 0.294
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.294
+      |   |   |   |--- class: 1
+   component 2:
+      |--- own <= 0.687
+      |   |--- others_max <= 0.766
+      |   |   |--- own <= 0.639
+      |   |   |   |--- class: 0
+      |   |   |--- own >  0.639
+      |   |   |   |--- class: 0
+      |   |--- others_max >  0.766
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |--- own >  0.687
+      |   |--- own <= 0.788
+      |   |   |--- peak <= 0.500
+      |   |   |   |--- class: 0
+      |   |   |--- peak >  0.500
+      |   |   |   |--- class: 1
+      |   |--- own >  0.788
+      |   |   |--- own <= 0.820
+      |   |   |   |--- class: 1
+      |   |   |--- own >  0.820
+      |   |   |   |--- class: 1
+
+-- depth 4: same action in 96.4% of states (per component [0.97  0.972]); cost 2.8459, +0.0100 ± 0.0040 (+0.35%) vs source

@@ -1,0 +1,8 @@
+--scenario gp_K4 --tune-episodes 200 --families
+  rule-blind   11.4511 {'rule': 'two-level (0.7, 0.675, 0.65, 0.675, 0.725, 0.7, 0.725, 0.725)', 'simulations_100ep': 896, 'seconds': 1016.6}
+  rule-two     11.4511 {'rule': 'two-level (0.7, 0.675, 0.65, 0.675, 0.725, 0.7, 0.725, 0.725)'}
+  rule-single  11.4611 {'rule': 'single (0.7, 0.7, 0.7, 0.7)'}
+== gp_K4: reference rule-blind 11.4511
+   rule-blind   11.4511  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-two     11.4511  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-single  11.4611  gap +0.0101 ± 0.0042 (+0.09%)

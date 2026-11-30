@@ -1,0 +1,12 @@
+--scenario cpp_A --algo sarsa --bins 5 --seed 5 --episodes 5000 --eval-episodes 1000
+sarsa_b5_cpp_A_s5: greedy policy over 1000 episodes
+                        mean     sd
+cost_rate               5.32   0.29
+tc_I                 1200.00   0.00
+tc_D                  985.49 228.03
+tc_R                 3129.75 172.31
+downtime               65.70  15.20
+n_system_failures      19.56   3.53
+n_component_failures   19.56   3.53
+n_replacements         78.28   4.15
+downtime_raw           65.70  15.20

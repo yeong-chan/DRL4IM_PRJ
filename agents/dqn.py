@@ -98,7 +98,8 @@ class DQNAgent:
         self.sc, self.cfg = scenario, cfg
         torch.manual_seed(cfg.seed)
         self.rng = np.random.default_rng(cfg.seed)
-        self.n_actions = 2 ** scenario.K
+        self.actions = np.array(scenario.actions)  # network output i means integer action actions[i]
+        self.n_actions = len(self.actions)         # 2^K, fewer under a replacement cap
         self._setup_objectives()
         self.q = self._make_net()
         self.q_target = self._make_net()
@@ -112,10 +113,10 @@ class DQNAgent:
         # Cost per unit of (downtime, replacement cost, system failures, replacements).
         self.w = np.array([sc.c_D, 1.0, 0.0, 0.0])
         self.w_t = torch.ones(1)                 # how the critics are combined to choose actions
-        self.reward_scale = sc.c_D * sc.tau      # cost of one fully-down interval; keeps targets O(1)
+        self.reward_scale = sc.c_D * sc.cd_peak * sc.tau  # cost of one fully-down interval; keeps targets O(1)
 
     def _make_net(self):
-        return QNet(2 * self.sc.K, self.n_actions, self.cfg.hidden, self.r_dim, self.cfg.dueling)
+        return QNet(self.sc.obs_dim, self.n_actions, self.cfg.hidden, self.r_dim, self.cfg.dueling)
 
     def _stored_reward(self, r, info):
         return r / self.reward_scale
@@ -129,8 +130,12 @@ class DQNAgent:
         return q.gather(2, a.view(-1, 1, 1).expand(-1, self.r_dim, 1)).squeeze(2)
 
     @torch.no_grad()
-    def act(self, obs):
+    def greedy_index(self, obs) -> int:
+        """Index of the greedy action among the network outputs."""
         return int(self._scalarize(self.q(torch.as_tensor(obs).unsqueeze(0))).argmax(1))
+
+    def act(self, obs):
+        return int(self.actions[self.greedy_index(obs)])
 
     @torch.no_grad()
     def _target(self, r, s2):
@@ -167,7 +172,7 @@ class DQNAgent:
         """Returns a list of log rows (one per finished episode)."""
         cfg, sc = self.cfg, self.sc
         env = CBMEnv(sc)
-        buf = ReplayBuffer(cfg.buffer_size, 2 * sc.K, self.rng, self.r_dim)
+        buf = ReplayBuffer(cfg.buffer_size, sc.obs_dim, self.rng, self.r_dim)
         n_updates = max(1, cfg.total_steps - cfg.learning_starts)
         sched = torch.optim.lr_scheduler.LambdaLR(
             self.opt, lambda u: 1.0 - (1.0 - cfg.lr_end_frac) * min(1.0, u / n_updates))
@@ -177,8 +182,8 @@ class DQNAgent:
         anneal = cfg.eps_fraction * cfg.total_steps
         for t in range(1, cfg.total_steps + 1):
             eps = max(cfg.eps_end, cfg.eps_start - (cfg.eps_start - cfg.eps_end) * t / anneal)
-            a = int(self.rng.integers(self.n_actions)) if self.rng.random() < eps else self.act(obs)
-            obs2, r, _, trunc, info = env.step(a)
+            a = int(self.rng.integers(self.n_actions)) if self.rng.random() < eps else self.greedy_index(obs)
+            obs2, r, _, trunc, info = env.step(int(self.actions[a]))
             stored = self._stored_reward(r, info)
             if cfg.center:
                 self.r_bar += cfg.center_rate * (stored - self.r_bar)

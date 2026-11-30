@@ -1,0 +1,5 @@
+  dp-finite    2.8627 {'in_model_cost_rate': 2.858894808489999, 'seconds': 75.1}
+  rule-blind   2.8755 {'rule': 'two-level (0.3, 0.425, 0.775, 0.7)', 'simulations_100ep': 1207, 'seconds': 955.7}
+== gp_K2s: optimum 2.8627
+   dp-finite    2.8627  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-blind   2.8755  gap +0.0128 ± 0.0031 (+0.45%)
