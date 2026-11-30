@@ -1,0 +1,19 @@
+{
+ "scenario": "gp_K4",
+ "family": "opportunistic",
+ "fail_penalty": 0.0,
+ "params": [
+  0.7,
+  0.65,
+  0.65,
+  0.7,
+  0.7,
+  0.7,
+  0.7,
+  0.75
+ ],
+ "n_simulations": 304,
+ "test_cost_rate": 11.4605945,
+ "test_failures": 66.763,
+ "test_objective": 11.4605945
+}

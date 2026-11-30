@@ -173,3 +173,27 @@ def test_forced_repair_replaces_failed_component_even_if_agent_does_nothing():
     _, r, *_, info = env.step(0)     # agent does nothing; repair is forced
     assert info["cost_vec"][1] == 20.0 and info["cost_vec"][3] == 1.0
     assert info["cost_vec"][2] == 1.0  # the repaired system runs and fails again at t=5
+
+
+def test_refinements_run_and_old_checkpoints_load():
+    import io
+    import torch
+    from agents.dqn import DQNAgent, DQNConfig
+    from agents.multicritic import MultiCriticAgent
+    cfg = DQNConfig(total_steps=400, learning_starts=100, target_update=100, dueling=True, center=True,
+                    lr_end_frac=0.1, eval_every=200, eval_episodes=2)
+    for agent in (DQNAgent(CPP_B, cfg), MultiCriticAgent(CPP_B, cfg, w=(15, 1, 100, 0))):
+        agent.train(verbose=False)
+        assert len(agent.val_log) == 2 and (agent.r_bar < 0).all()
+        assert agent.opt.param_groups[0]["lr"] == pytest.approx(1e-4, rel=0.05)
+    # a state dict with the first version's layer names still loads
+    plain = DQNAgent(CPP_B, DQNConfig())
+    old = {k.replace("trunk.0.", "net.0.").replace("trunk.2.", "net.2.").replace("adv.", "net.4."): v
+           for k, v in plain.q.state_dict().items()}
+    buf = io.BytesIO()
+    torch.save(old, buf)
+    buf.seek(0)
+    other = DQNAgent(CPP_B, DQNConfig(seed=1))
+    other.load(buf)
+    obs = CBMEnv(CPP_B).reset(seed=0)[0]
+    assert torch.equal(other.q(torch.as_tensor(obs).unsqueeze(0)), plain.q(torch.as_tensor(obs).unsqueeze(0)))

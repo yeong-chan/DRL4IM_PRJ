@@ -1,0 +1,15 @@
+--scenario gp_K6s --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K6s --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --hidden 128 --steps 400000 --tag v2L
+--scenario gp_K6s --seed 0 --double --tag base
+--scenario gp_K6s --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K6s --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --hidden 128 --steps 400000 --tag v2L
+--scenario gp_K6s --seed 1 --double --tag base
+--scenario gp_K6s --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K6s --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --hidden 128 --steps 400000 --tag v2L
+--scenario gp_K6s --seed 2 --double --tag base
+--scenario gp_K6s --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K6s --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --hidden 128 --steps 400000 --tag v2L
+--scenario gp_K6s --seed 3 --double --tag base
+--scenario gp_K6s --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K6s --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --hidden 128 --steps 400000 --tag v2L
+--scenario gp_K6s --seed 4 --double --tag base

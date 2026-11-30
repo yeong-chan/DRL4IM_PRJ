@@ -1,0 +1,51 @@
+gp_K6s: 190 candidates, 100 episodes each
+
+best opportunistic for cost: thresholds (0.4, 0.8)
+                        mean     sd
+cost_rate               5.27   0.28
+tc_I                 1200.00   0.00
+tc_D                  551.21 245.55
+tc_R                 3522.97 144.93
+downtime               18.37   8.19
+n_system_failures       6.45   2.21
+n_component_failures    6.58   2.30
+n_replacements        140.19   5.40
+
+best single for cost: thresholds (0.7,)
+                        mean     sd
+cost_rate               6.14   0.27
+tc_I                 1200.00   0.00
+tc_D                  504.66 233.83
+tc_R                 4430.76 143.68
+downtime               16.82   7.79
+n_system_failures       6.56   2.30
+n_component_failures    6.62   2.33
+n_replacements        118.73   3.91
+
+Pareto front (cost rate vs system failures): 25 points
+       family       params  cost_rate  n_system_failures  downtime  n_replacements
+opportunistic   (0.4, 0.8)       5.25               6.25     17.63          140.15
+opportunistic  (0.35, 0.8)       5.25               6.03     17.68          144.36
+opportunistic  (0.4, 0.75)       5.27               4.17     11.44          145.65
+opportunistic  (0.2, 0.75)       5.29               4.08     10.41          160.77
+opportunistic (0.15, 0.75)       5.31               4.07     10.62          162.20
+opportunistic  (0.1, 0.75)       5.32               4.03     10.55          162.92
+opportunistic  (0.35, 0.7)       5.37               2.53      6.02          158.50
+opportunistic  (0.25, 0.7)       5.41               2.51      6.21          168.58
+opportunistic  (0.4, 0.65)       5.58               1.94      4.19          158.38
+opportunistic (0.35, 0.65)       5.58               1.68      3.78          166.21
+opportunistic (0.25, 0.65)       5.62               1.60      3.70          178.76
+opportunistic  (0.2, 0.65)       5.65               1.52      3.44          183.30
+opportunistic  (0.35, 0.6)       5.83               0.97      2.24          173.55
+opportunistic (0.35, 0.55)       6.17               0.63      1.12          181.56
+opportunistic   (0.3, 0.5)       6.53               0.40      0.66          200.89
+opportunistic  (0.25, 0.5)       6.60               0.35      0.65          213.34
+opportunistic  (0.3, 0.45)       7.00               0.21      0.36          211.09
+opportunistic (0.25, 0.45)       7.07               0.17      0.31          226.28
+opportunistic   (0.3, 0.4)       7.55               0.15      0.29          222.28
+opportunistic  (0.25, 0.4)       7.60               0.10      0.20          238.96
+opportunistic  (0.15, 0.4)       7.86               0.05      0.14          272.74
+opportunistic  (0.15, 0.3)       9.33               0.04      0.11          319.78
+opportunistic (0.15, 0.25)      10.29               0.02      0.06          347.66
+       single      (0.15,)      11.26               0.01      0.01          373.30
+opportunistic  (0.1, 0.15)      12.64               0.00      0.00          450.38

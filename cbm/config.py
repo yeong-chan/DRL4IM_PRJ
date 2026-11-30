@@ -73,4 +73,16 @@ GP_K4 = Scenario(
 # "fail once and stay down" minimises the failure count.
 GP_K4_FR = GP_K4.with_(name="gp_K4_fr", forced_repair=True)
 
-SCENARIOS = {s.name: s for s in (CPP_A, CPP_B, GP_K2, GP_K2_JOINT, GP_K12, GP_K4, GP_K4_FR)}
+# Harder scenario of our own: six heterogeneous components, slower degradation
+# (about six inspections per lifetime) and a set-up cost of 30 per maintenance visit.
+# A visit that replaces n components costs 30 + sum of (c_R,i - 30); with joint_discount
+# this is written as full prices c_R,i minus 30 for every component after the first.
+GP_K6S = Scenario(
+    "gp_K6s",
+    GammaProcess(alpha=(0.15, 0.22, 0.18, 0.25, 0.20, 0.15), beta=(1.0, 1.2, 1.0, 1.4, 1.1, 0.9),
+                 shared=(0.08, 1.5)),
+    delta=(15.0, 12.0, 14.0, 12.0, 13.0, 16.0), c_R=(40.0, 55.0, 45.0, 60.0, 50.0, 40.0),
+    c_I=12.0, c_D=30.0, tau=10.0, joint_discount=30.0,
+)
+
+SCENARIOS = {s.name: s for s in (CPP_A, CPP_B, GP_K2, GP_K2_JOINT, GP_K12, GP_K4, GP_K4_FR, GP_K6S)}

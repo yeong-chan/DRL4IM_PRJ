@@ -1,0 +1,31 @@
+step   10000  eps 0.84  train cost rate (last 20 ep) 8.38
+step   20000  eps 0.68  train cost rate (last 20 ep) 7.31
+step   30000  eps 0.53  train cost rate (last 20 ep) 6.76
+step   40000  eps 0.37  train cost rate (last 20 ep) 6.37
+step   50000  eps 0.21  train cost rate (last 20 ep) 6.04
+step   60000  eps 0.05  train cost rate (last 20 ep) 5.29
+step   70000  eps 0.05  train cost rate (last 20 ep) 5.27
+step   80000  eps 0.05  train cost rate (last 20 ep) 5.26
+step   90000  eps 0.05  train cost rate (last 20 ep) 5.23
+step  100000  eps 0.05  train cost rate (last 20 ep) 5.20
+step  110000  eps 0.05  train cost rate (last 20 ep) 5.32
+step  120000  eps 0.05  train cost rate (last 20 ep) 5.29
+step  130000  eps 0.05  train cost rate (last 20 ep) 5.24
+step  140000  eps 0.05  train cost rate (last 20 ep) 5.24
+step  150000  eps 0.05  train cost rate (last 20 ep) 5.13
+step  160000  eps 0.05  train cost rate (last 20 ep) 5.34
+step  170000  eps 0.05  train cost rate (last 20 ep) 5.24
+step  180000  eps 0.05  train cost rate (last 20 ep) 5.28
+step  190000  eps 0.05  train cost rate (last 20 ep) 5.12
+step  200000  eps 0.05  train cost rate (last 20 ep) 5.20
+
+ddqn-ab-ctr_cpp_A_s2: greedy policy over 1000 episodes
+                        mean     sd
+cost_rate               5.10   0.30
+tc_I                 1200.00   0.00
+tc_D                 1071.08 238.87
+tc_R                 2825.72 165.30
+downtime               71.41  15.92
+n_system_failures      20.92   3.66
+n_component_failures   20.92   3.66
+n_replacements         66.65   3.63

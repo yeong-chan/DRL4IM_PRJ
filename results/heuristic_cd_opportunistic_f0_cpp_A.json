@@ -1,0 +1,15 @@
+{
+ "scenario": "cpp_A",
+ "family": "opportunistic",
+ "fail_penalty": 0.0,
+ "params": [
+  0.7,
+  0.55,
+  0.7,
+  0.6
+ ],
+ "n_simulations": 116,
+ "test_cost_rate": 5.073827079001327,
+ "test_failures": 21.699,
+ "test_objective": 5.073827079001327
+}

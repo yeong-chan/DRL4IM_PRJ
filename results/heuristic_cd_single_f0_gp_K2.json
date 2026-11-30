@@ -1,0 +1,13 @@
+{
+ "scenario": "gp_K2",
+ "family": "single",
+ "fail_penalty": 0.0,
+ "params": [
+  0.6,
+  0.6
+ ],
+ "n_simulations": 37,
+ "test_cost_rate": 6.8967945,
+ "test_failures": 32.248,
+ "test_objective": 6.8967945
+}

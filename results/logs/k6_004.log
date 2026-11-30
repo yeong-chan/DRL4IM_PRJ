@@ -1,0 +1,53 @@
+--scenario gp_K6s --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --hidden 128 --steps 400000 --tag v2L
+step   10000  eps 0.92  train cost rate (last 20 ep) 12.62
+step   20000  eps 0.84  train cost rate (last 20 ep) 12.04
+step   30000  eps 0.76  train cost rate (last 20 ep) 11.03
+step   40000  eps 0.68  train cost rate (last 20 ep) 10.57
+step   50000  eps 0.60  train cost rate (last 20 ep) 10.40
+step   60000  eps 0.53  train cost rate (last 20 ep) 9.28
+step   70000  eps 0.45  train cost rate (last 20 ep) 9.14
+step   80000  eps 0.37  train cost rate (last 20 ep) 8.61
+step   90000  eps 0.29  train cost rate (last 20 ep) 7.61
+step  100000  eps 0.21  train cost rate (last 20 ep) 7.16
+step  110000  eps 0.13  train cost rate (last 20 ep) 6.45
+step  120000  eps 0.05  train cost rate (last 20 ep) 5.95
+step  130000  eps 0.05  train cost rate (last 20 ep) 5.88
+step  140000  eps 0.05  train cost rate (last 20 ep) 5.67
+step  150000  eps 0.05  train cost rate (last 20 ep) 5.93
+step  160000  eps 0.05  train cost rate (last 20 ep) 5.83
+step  170000  eps 0.05  train cost rate (last 20 ep) 5.73
+step  180000  eps 0.05  train cost rate (last 20 ep) 5.69
+step  190000  eps 0.05  train cost rate (last 20 ep) 5.76
+step  200000  eps 0.05  train cost rate (last 20 ep) 5.91
+step  210000  eps 0.05  train cost rate (last 20 ep) 5.59
+step  220000  eps 0.05  train cost rate (last 20 ep) 5.65
+step  230000  eps 0.05  train cost rate (last 20 ep) 5.73
+step  240000  eps 0.05  train cost rate (last 20 ep) 5.82
+step  250000  eps 0.05  train cost rate (last 20 ep) 5.64
+step  260000  eps 0.05  train cost rate (last 20 ep) 5.82
+step  270000  eps 0.05  train cost rate (last 20 ep) 5.84
+step  280000  eps 0.05  train cost rate (last 20 ep) 5.80
+step  290000  eps 0.05  train cost rate (last 20 ep) 5.83
+step  300000  eps 0.05  train cost rate (last 20 ep) 5.74
+step  310000  eps 0.05  train cost rate (last 20 ep) 5.73
+step  320000  eps 0.05  train cost rate (last 20 ep) 5.60
+step  330000  eps 0.05  train cost rate (last 20 ep) 5.65
+step  340000  eps 0.05  train cost rate (last 20 ep) 5.60
+step  350000  eps 0.05  train cost rate (last 20 ep) 5.48
+step  360000  eps 0.05  train cost rate (last 20 ep) 5.70
+step  370000  eps 0.05  train cost rate (last 20 ep) 5.63
+step  380000  eps 0.05  train cost rate (last 20 ep) 5.54
+step  390000  eps 0.05  train cost rate (last 20 ep) 5.67
+step  400000  eps 0.05  train cost rate (last 20 ep) 5.55
+
+ddqn-v2L_gp_K6s_s1: greedy policy over 1000 episodes
+                        mean     sd
+cost_rate               5.28   0.27
+tc_I                 1200.00   0.00
+tc_D                  468.74 230.71
+tc_R                 3610.61 151.40
+downtime               15.62   7.69
+n_system_failures       5.63   2.10
+n_component_failures    5.72   2.13
+n_replacements        144.15   5.63
+best validation objective: 5.223

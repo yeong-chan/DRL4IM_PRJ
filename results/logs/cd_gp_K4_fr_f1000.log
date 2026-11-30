@@ -1,0 +1,2 @@
+gp_K4_fr f=1000 single        x=[0.3, 0.15, 0.1, 0.2]  sims=147  test: cost rate 14.882, failures 14.3, objective 29.190
+gp_K4_fr f=1000 opportunistic x=[0.3, 0.15, 0.1, 0.2, 0.4, 0.4, 0.35, 0.3]  sims=170  test: cost rate 14.867, failures 14.4, objective 29.233

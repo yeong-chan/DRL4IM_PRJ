@@ -1,0 +1,2 @@
+cpp_B f=0 single        x=[0.6, 0.55]  sims=37  test: cost rate 6.805, failures 34.4, objective 6.805
+cpp_B f=0 opportunistic x=[0.6, 0.5, 0.7, 0.55]  sims=82  test: cost rate 6.810, failures 34.2, objective 6.810

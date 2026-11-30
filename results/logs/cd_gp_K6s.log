@@ -1,0 +1,2 @@
+gp_K6s f=0 single        x=[0.7, 0.7, 0.65, 0.7, 0.7, 0.7]  sims=218  test: cost rate 6.130, failures 6.1, objective 6.130
+gp_K6s f=0 opportunistic x=[0.4, 0.25, 0.4, 0.4, 0.4, 0.4, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8]  sims=320  test: cost rate 5.281, failures 6.3, objective 5.281

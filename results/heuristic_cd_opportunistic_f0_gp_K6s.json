@@ -1,0 +1,23 @@
+{
+ "scenario": "gp_K6s",
+ "family": "opportunistic",
+ "fail_penalty": 0.0,
+ "params": [
+  0.4,
+  0.25,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.8
+ ],
+ "n_simulations": 320,
+ "test_cost_rate": 5.2805740000000005,
+ "test_failures": 6.295,
+ "test_objective": 5.2805740000000005
+}

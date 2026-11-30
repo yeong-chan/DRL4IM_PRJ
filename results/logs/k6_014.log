@@ -1,0 +1,32 @@
+--scenario gp_K6s --seed 4 --double --tag base
+step   10000  eps 0.84  train cost rate (last 20 ep) 11.64
+step   20000  eps 0.68  train cost rate (last 20 ep) 10.75
+step   30000  eps 0.53  train cost rate (last 20 ep) 9.77
+step   40000  eps 0.37  train cost rate (last 20 ep) 8.87
+step   50000  eps 0.21  train cost rate (last 20 ep) 8.23
+step   60000  eps 0.05  train cost rate (last 20 ep) 7.18
+step   70000  eps 0.05  train cost rate (last 20 ep) 7.45
+step   80000  eps 0.05  train cost rate (last 20 ep) 7.81
+step   90000  eps 0.05  train cost rate (last 20 ep) 7.57
+step  100000  eps 0.05  train cost rate (last 20 ep) 7.51
+step  110000  eps 0.05  train cost rate (last 20 ep) 7.54
+step  120000  eps 0.05  train cost rate (last 20 ep) 7.67
+step  130000  eps 0.05  train cost rate (last 20 ep) 7.79
+step  140000  eps 0.05  train cost rate (last 20 ep) 7.44
+step  150000  eps 0.05  train cost rate (last 20 ep) 7.27
+step  160000  eps 0.05  train cost rate (last 20 ep) 7.60
+step  170000  eps 0.05  train cost rate (last 20 ep) 7.60
+step  180000  eps 0.05  train cost rate (last 20 ep) 7.23
+step  190000  eps 0.05  train cost rate (last 20 ep) 7.22
+step  200000  eps 0.05  train cost rate (last 20 ep) 7.35
+
+ddqn-base_gp_K6s_s4: greedy policy over 1000 episodes
+                        mean     sd
+cost_rate               6.44   0.27
+tc_I                 1200.00   0.00
+tc_D                  332.00 199.26
+tc_R                 4908.59 175.93
+downtime               11.07   6.64
+n_system_failures       4.10   1.86
+n_component_failures    4.12   1.87
+n_replacements        183.68   6.82

@@ -1,0 +1,92 @@
+--scenario cpp_A --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 1 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 2 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 3 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 4 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 1 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 2 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 3 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_B --seed 4 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 1 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 2 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 3 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 4 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 1 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 2 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 3 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 4 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 0 --double --multicritic --fail-penalty 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 1 --double --multicritic --fail-penalty 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 2 --double --multicritic --fail-penalty 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 3 --double --multicritic --fail-penalty 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 4 --double --multicritic --fail-penalty 0 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 0 --double --multicritic --fail-penalty 50 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 1 --double --multicritic --fail-penalty 50 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 2 --double --multicritic --fail-penalty 50 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 3 --double --multicritic --fail-penalty 50 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 4 --double --multicritic --fail-penalty 50 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 0 --double --multicritic --fail-penalty 150 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 1 --double --multicritic --fail-penalty 150 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 2 --double --multicritic --fail-penalty 150 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 3 --double --multicritic --fail-penalty 150 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 4 --double --multicritic --fail-penalty 150 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 0 --double --multicritic --fail-penalty 400 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 1 --double --multicritic --fail-penalty 400 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 2 --double --multicritic --fail-penalty 400 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 3 --double --multicritic --fail-penalty 400 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 4 --double --multicritic --fail-penalty 400 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 0 --double --multicritic --fail-penalty 1000 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 1 --double --multicritic --fail-penalty 1000 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 2 --double --multicritic --fail-penalty 1000 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 3 --double --multicritic --fail-penalty 1000 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4_fr --seed 4 --double --multicritic --fail-penalty 1000 --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 0 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 1 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 2 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 3 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario cpp_A --seed 4 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 0 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 1 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 2 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 3 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2 --seed 4 --double --multicritic --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K4 --seed 0 --double --center --lr-end 0.05 --eval-every 5000 --tag lo-dueling
+--scenario gp_K4 --seed 0 --double --dueling --lr-end 0.05 --eval-every 5000 --tag lo-center
+--scenario gp_K4 --seed 0 --double --dueling --center --eval-every 5000 --tag lo-lrdecay
+--scenario gp_K4 --seed 0 --double --dueling --center --lr-end 0.05 --tag lo-ckpt
+--scenario gp_K4 --seed 1 --double --center --lr-end 0.05 --eval-every 5000 --tag lo-dueling
+--scenario gp_K4 --seed 1 --double --dueling --lr-end 0.05 --eval-every 5000 --tag lo-center
+--scenario gp_K4 --seed 1 --double --dueling --center --eval-every 5000 --tag lo-lrdecay
+--scenario gp_K4 --seed 1 --double --dueling --center --lr-end 0.05 --tag lo-ckpt
+--scenario gp_K4 --seed 2 --double --center --lr-end 0.05 --eval-every 5000 --tag lo-dueling
+--scenario gp_K4 --seed 2 --double --dueling --lr-end 0.05 --eval-every 5000 --tag lo-center
+--scenario gp_K4 --seed 2 --double --dueling --center --eval-every 5000 --tag lo-lrdecay
+--scenario gp_K4 --seed 2 --double --dueling --center --lr-end 0.05 --tag lo-ckpt

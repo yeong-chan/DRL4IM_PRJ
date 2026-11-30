@@ -1,0 +1,15 @@
+{
+ "scenario": "gp_K4_fr",
+ "family": "single",
+ "fail_penalty": 150.0,
+ "params": [
+  0.4,
+  0.25,
+  0.3,
+  0.35
+ ],
+ "n_simulations": 147,
+ "test_cost_rate": 14.079227999999999,
+ "test_failures": 17.577,
+ "test_objective": 16.715778
+}
