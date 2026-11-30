@@ -337,14 +337,14 @@ Grid 40, cost rate on the test episodes:
 | Scenario | Replace failed | Reference rule | DDQN-v2 (5 seeds) | DP, γ = 0.99 | DP, finite horizon | DP finite − rule |
 |---|---:|---:|---:|---:|---:|---:|
 | `cpp_A` | 6.428 | 5.074 | 5.072 ± 0.005 | 5.064 | 5.061 | −0.013 ± 0.002 (−0.25%) |
-| `cpp_B` | 8.001 | 6.810 | 6.807 ± 0.004 | 6.801 | 6.799 | −0.011 ± 0.003 (−0.16%) |
+| `cpp_B` | 8.001 | 6.810 | 6.807 ± 0.004 | 6.801 | 6.798 | −0.011 ± 0.003 (−0.16%) |
 | `gp_K2` | 9.077 | 6.897 | 6.887 ± 0.002 | 6.885 | 6.884 | −0.013 ± 0.002 (−0.19%) |
 
 - **Q1 confirmed.** The tuned threshold rule is 0.16–0.25% above the optimum. The DDQN-v2 seed mean is 0.05–0.21% above it. Parity between the two was parity at the optimum: there was nothing left to gain.
 - **Grid convergence.** Grids 20, 40 and 60 give finite-horizon costs within 0.002 of each other in every scenario (for example `cpp_B`: 6.7997, 6.7985, 6.7981), which is the size of the paired standard error.
 - **Discounting costs nothing measurable.** The γ = 0.99 policy is 0.001–0.003 (0.01–0.05%) above the finite-horizon policy. The γ = 0.99 and average-cost policies choose the same action in at least 99.9% of grid states.
-- **Values inside the grid model are biased** by up to 0.5% (`cpp_B`: 6.835 in the model against 6.799 simulated), which is why the simulated value is used.
-- **`cpp_B` and the paper.** The paper's DDQN value (6.31) is 7.2% below the optimum of our simulator (6.799). No policy can reach 6.31 in our model, so the mismatch comes from the model definition, not from training.
+- **Values inside the grid model are biased** by up to 0.5% (`cpp_B`: 6.835 in the model against 6.798 simulated), which is why the simulated value is used.
+- **`cpp_B` and the paper.** The paper's DDQN value (6.31) is 7.2% below the optimum of our simulator (6.798). No policy can reach 6.31 in our model, so the mismatch comes from the model definition, not from training.
 
 ### E10b. Rules retuned with more episodes, and the stationary optimum (12:56–13:09)
 
@@ -556,7 +556,7 @@ For comparison on the same test episodes: optimum 5.061, tuned rule 5.066, DDQN-
 
 ## Open issues
 
-- **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected. E10 shows that 6.31 is below the optimum of our simulator (6.799), so the cause is a difference in the model, not in training.
+- **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected. E10 shows that 6.31 is below the optimum of our simulator (6.798), so the cause is a difference in the model, not in training.
 - **`gp_K12` "replace failed"** gives 18.69 against 19.12.
 - **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. The open question is whether any condition of practical interest gives one, for example replacements that take time, partial repairs or partial observability.
 - **The optimum is known for two components only.** For four and six components rules and DDQN are compared with each other.
