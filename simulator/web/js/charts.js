@@ -6,7 +6,7 @@ import { html } from "./html.js";
 import { t } from "./i18n.js";
 import { costsUpTo, DECISION } from "./player.js";
 import { actionLabel } from "./explain.js";
-import { boxStats, paretoFront, runningStats } from "./stats.js";
+import { boxStats, labelGroups, niceAxis, paretoFront, runningStats } from "./stats.js";
 
 // ------------------------------------------------------------------------------------------- tokens, formats
 const tokenCache = new Map();
@@ -57,10 +57,19 @@ function axisStyle(tk, top, extra = {}) {
     ...extra,
   };
 }
-/** Category axis whose labels carry the lane swatch: {s0|} 1 Optimum (DP). */
+let measureCtx = null;
+/** Widest of these strings in the UI font at 14 px (canvas measure; the fallback font if Inter is still loading). */
+function textWidth(tk, strs) {
+  measureCtx = measureCtx || document.createElement("canvas").getContext("2d");
+  measureCtx.font = `14px ${tk.fontUi}`;
+  return Math.ceil(Math.max(0, ...strs.map((x) => measureCtx.measureText(x).width)));
+}
+/** Category axis whose labels carry the lane swatch: {s0|} 1 Optimum (DP). Every text part gets the width of the
+ *  widest one, so the right-aligned labels all start at the same x and the swatches line up on the left. */
 function laneAxis(tk, names, extra = {}) {
-  const rich = { n: { color: tk.text2, fontSize: 14, fontFamily: tk.fontUi, padding: [0, 0, 0, 6] } };
-  names.forEach((_, i) => { rich[`s${i}`] = { width: 10, height: 10, borderRadius: 3, backgroundColor: laneColor(tk, i) }; });
+  const width = textWidth(tk, names.map((x) => clip(x, 24))) + 2;
+  const rich = { n: { color: tk.text2, fontSize: 14, fontFamily: tk.fontUi, padding: [0, 0, 0, 6], width, align: "left" } };
+  names.forEach((_, i) => { rich[`s${i}`] = { width: 10, height: 10, borderRadius: 3, backgroundColor: laneColor(tk, i), align: "left" }; });
   return {
     type: "category", inverse: true, data: names.map((n, i) => ({ value: String(i), label: n })),
     axisLine: { show: false }, axisTick: { show: false },
@@ -105,10 +114,14 @@ export function Chart({ option, onInit, label, cls = "chart-host" }) {
   return html`<div class=${cls} ref=${el} role="img" aria-label=${label} />`;
 }
 
-/** A legend in HTML (wraps, reads with the page font). keys: line | rect | dot | diamond | hollow | tri | square | band */
-export function Legend({ items, cls = "" }) {
-  return html`<div class=${`legend ${cls}`}>${items.map((x) => html`<span class="legend-item">
-    <span class=${`legend-key is-${x.key}`} style=${{ "--c": x.color }} />${x.text}</span>`)}</div>`;
+/** A legend in HTML (wraps, reads with the page font). keys: line | rect | dot | diamond | hollow | tri | square | band.
+ *  With onToggle the items are buttons that hide or show their series (item.off: hidden). */
+export function Legend({ items, cls = "", onToggle, hint }) {
+  const key = (x) => html`<span class=${`legend-key is-${x.key}`} style=${{ "--c": x.color }} />`;
+  return html`<div class=${`legend ${cls}`}>${items.map((x, i) => (onToggle
+    ? html`<button class=${`legend-item is-toggle ${x.off ? "is-off" : ""}`} aria-pressed=${!x.off} title=${hint}
+        onClick=${() => onToggle(i)}>${key(x)}<span class="legend-text">${x.text}</span></button>`
+    : html`<span class="legend-item">${key(x)}${x.text}</span>`))}</div>`;
 }
 
 // ------------------------------------------------------------------------------------------- live episode
@@ -133,45 +146,85 @@ export function cumulative(ep) {
   return res;
 }
 
-export function liveCostOption(ep, now, lang) {
+/** Cumulative cost of every line up to now. view "gap" draws each line minus line 1 (line 1 is the flat zero),
+ *  so lines that pay almost the same stop sitting on top of each other; "total" draws the plain totals. hidden: lane
+ *  indices left out (the axis then fits the rest). Lines that end up together share one label with their numbers. */
+export function liveCostOption(ep, now, lang, view = "gap", hidden = []) {
   const tk = tokens();
   const n = ep.steps.length;
-  const { cum, top } = cumulative(ep);
-  const max = niceCeil(top * 1.02);
+  const { cum } = cumulative(ep);
+  const gap = view === "gap";
+  const off = new Set(hidden);
+  const shown = ep.lanes.map((_, i) => i).filter((i) => !off.has(i));
+  const val = (i, k) => (gap ? cum[i][k] - cum[0][k] : cum[i][k]);
+  const ref = gap ? costsUpTo(ep, 0, now).total : 0;
+  const cur = ep.lanes.map((_, i) => (off.has(i) ? null : costsUpTo(ep, i, now).total - ref));
+  let lo = 0;
+  let hi = 0;
+  for (const i of shown) for (let k = 0; k <= n; k++) {
+    const v = val(i, k);
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  const y = niceAxis(lo, hi);
+  const span = y.max - y.min;
+  const signed = (v, d) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${d == null ? fmtTick(Math.abs(v), span) : fmt(Math.abs(v), d)}`;
+  const j = Math.min(n, Math.floor(now));
   const series = [];
-  ep.lanes.forEach((lane, i) => {
-    const j = Math.min(n, Math.floor(now));
-    const data = cum[i].slice(0, j + 1).map((v, k) => [k, v]);
-    const cur = costsUpTo(ep, i, now).total;
-    if (now > j) data.push([now, cur]);
+  for (const i of shown) {
+    const data = [];
+    for (let k = 0; k <= j; k++) data.push([k, val(i, k)]);
+    if (now > j) data.push([now, cur[i]]);
     series.push({
-      type: "line", name: lane.label, data, showSymbol: false, animation: false, z: 3 + i,
+      type: "line", id: `l${i}`, name: `${i + 1}  ${ep.lanes[i].label}`, data, showSymbol: false, animation: false, z: 3 + i,
       lineStyle: { width: 2, color: laneColor(tk, i), cap: "round", join: "round" }, itemStyle: { color: laneColor(tk, i) },
       emphasis: { disabled: true },
     });
     series.push({
-      type: "scatter", data: [[now, cur]], symbolSize: 9, animation: false, silent: true, z: 10 + i, tooltip: { show: false },
-      itemStyle: { color: laneColor(tk, i), borderColor: tk.panel, borderWidth: 2 },
+      type: "scatter", id: `d${i}`, data: [[now, cur[i]]], symbolSize: 9, animation: false, silent: true, z: 10 + i,
+      tooltip: { show: false }, itemStyle: { color: laneColor(tk, i), borderColor: tk.panel, borderWidth: 2 },
     });
+  }
+  // One label per bunch of lines that end up together (within 4 % of the axis), right of the dots (left near the end
+  // of the episode); labels that would still overlap on a short chart are pushed apart vertically.
+  const left = now > 0.82 * n;
+  series.push({
+    type: "scatter", id: "labels", silent: true, animation: false, z: 20, symbolSize: 0, tooltip: { show: false },
+    data: labelGroups(cur, 0.04 * span).map((g) => ({ value: [now, g.y], name: g.lanes.map((i) => i + 1).join(" ") })),
+    labelLayout: { moveOverlap: "shiftY" },
+    label: { show: true, position: left ? "left" : "right", distance: 10, formatter: (p) => p.name, color: tk.text2,
+             fontFamily: tk.fontMono, fontSize: 12.5, backgroundColor: tk.panel, borderColor: tk.border, borderWidth: 1,
+             borderRadius: 5, padding: [2, 5] },
   });
   series.push({
-    type: "line", data: [], silent: true, z: 1,
-    markLine: { symbol: "none", silent: true, animation: false, label: { show: false },
+    type: "line", id: "now", data: [], silent: true, z: 1,
+    markLine: { z: 2, symbol: "none", silent: true, animation: false, label: { show: false },  // markLine z defaults to 5: over the lines
                 lineStyle: { color: tk.text3, width: 1, type: "solid" }, data: [{ xAxis: now }] },
+  });
+  if (gap) series.push({
+    type: "line", id: "zero", data: [], silent: true, z: 2,
+    markLine: { z: 2, symbol: "none", silent: true, animation: false, label: { show: false },
+                lineStyle: { color: tk.axis, width: 1, type: "solid" }, data: [{ yAxis: 0 }] },
   });
   return {
     animation: false, textStyle: { fontFamily: tk.fontUi },
     grid: { left: 8, right: 18, top: 10, bottom: 8, containLabel: true },
     xAxis: { type: "value", min: 0, max: n, interval: n / 5, ...axisStyle(tk, n, { splitLine: { show: false } }) },
-    yAxis: { type: "value", min: 0, max, splitNumber: 4, ...axisStyle(tk, max) },
+    yAxis: { type: "value", ...y, ...axisStyle(tk, span),
+             axisLabel: { color: tk.text3, fontFamily: tk.fontMono, fontSize: 13, hideOverlap: true,
+                          formatter: (v) => (gap ? signed(v) : fmtTick(v, span)) } },
     tooltip: {
       ...tooltipBase(tk), trigger: "axis", axisPointer: { type: "line", lineStyle: { color: tk.axis, width: 1 } },
       formatter: (ps) => {
         const lines = ps.filter((p) => p.seriesType === "line" && p.value);
         if (!lines.length) return "";
         const x = lines[0].value[0];
-        return tipHtml(t(lang, "chart.interval", { j: fmt(x, Number.isInteger(x) ? 0 : 1) }),
-          lines.map((p) => ({ color: p.color, value: fmt(p.value[1], 1), name: `${(p.seriesIndex >> 1) + 1}  ${p.seriesName}` })));
+        const head = t(lang, "chart.interval", { j: fmt(x, Number.isInteger(x) ? 0 : 1) })
+          + (gap ? ` · ${t(lang, "cost.gapHead")}` : "");
+        return tipHtml(head, lines.map((p) => ({
+          color: p.color, name: p.seriesName,
+          value: !gap ? fmt(p.value[1], 1) : p.seriesId === "l0" ? t(lang, "kpi.ref") : signed(p.value[1], 1),
+        })));
       },
     },
     series,

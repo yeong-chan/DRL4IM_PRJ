@@ -6,7 +6,7 @@ import * as api from "./api.js";
 import { readState, writeState } from "./url.js";
 import { t } from "./i18n.js";
 import { Icon } from "./icons.js";
-import { FactorPills, Header, scenarioFacts } from "./components/Header.js";
+import { FactorPills, Header, scenarioFacts, Segmented } from "./components/Header.js";
 import { presetParts } from "./components/PresetMenu.js";
 import { MethodsDrawer } from "./components/MethodsDrawer.js";
 import { DpSheet, Toasts } from "./components/Toast.js";
@@ -52,6 +52,8 @@ function init() {
     playing: URL0.autoplay ?? true,
     speed: 2,
     explainOpen: URL0.explainOpen ?? false,
+    costView: URL0.costView || "gap",   // cumulative cost: gap to line 1, or the totals
+    costHidden: [],           // method keys whose line the cost chart leaves out
     pauseOnDecision: false,
     batch: null,
     dpWait: null,
@@ -103,7 +105,7 @@ function presetPatch(p, scenario) {
   return {
     presetId: p.id, scenario: scenario ?? p.scenario, methods: null, focusKey: null, focusLane: null,
     episode: null, t: 0, batch: null, mode: p.options.mode, explainOpen: p.options.explain,
-    pauseOnDecision: p.options.pause_on_decision,
+    pauseOnDecision: p.options.pause_on_decision, costHidden: [],
   };
 }
 
@@ -208,10 +210,10 @@ function App() {
     const q = writeState({
       preset: s.presetId, scenario: s.scenario || undefined, methods: s.methods || undefined,
       seed: s.seed !== SEED0 ? s.seed : undefined, theme: s.theme, lang: s.lang, mode: s.mode,
-      explainOpen: s.explainOpen || undefined,
+      explainOpen: s.explainOpen || undefined, costView: s.costView !== "gap" ? s.costView : undefined,
     });
     history.replaceState(null, "", location.pathname + q);
-  }, [s.ready, s.presetId, s.scenario, s.methods, s.seed, s.theme, s.lang, s.mode, s.explainOpen]);
+  }, [s.ready, s.presetId, s.scenario, s.methods, s.seed, s.theme, s.lang, s.mode, s.explainOpen, s.costView]);
 
   // Catalog and default methods for the current preset and scenario.
   useEffect(() => {
@@ -335,6 +337,8 @@ function App() {
     closeDrawer: () => set({ drawerOpen: false }),
     applyMethods: (methods) => dispatch({ type: "methods", methods }),
     toggleExplain: () => set({ explainOpen: !s.explainOpen }),
+    setCostView: (costView) => set({ costView }),
+    toggleCostLine: (key) => set({ costHidden: s.costHidden.includes(key) ? s.costHidden.filter((k) => k !== key) : [...s.costHidden, key] }),
     toggleHelp: () => set({ helpOpen: !s.helpOpen }),
     toggleFullscreen() {
       if (document.fullscreenElement) document.exitFullscreen?.();
@@ -430,6 +434,9 @@ function App() {
             </div>
             ${s.loading && html`<div class="stage-loading"><span class="spinner" />${t(s.lang, "episode.loading")}</div>`}
             ${s.episode && html`<div class="stage-bottom"><${Transport} s=${s} a=${a} n=${s.episode.steps.length} /></div>`}
+            ${s.episode && html`<button class="icon-btn stage-reset" title=${t(s.lang, "stage.resetView")}
+              aria-label=${t(s.lang, "stage.resetView")} onClick=${() => sceneRef.current?.resetView()}>
+              <${Icon} name="recenter" size=${16} /></button>`}
           </section>
           <${Side} s=${s} a=${a} />`}
     </main>
@@ -516,7 +523,10 @@ function QuestionCard({ preset, lang, children }) {
 function Side({ s, a }) {
   const ep = s.episode;
   const lang = s.lang;
-  const cost = useMemo(() => (ep ? liveCostOption(ep, s.t, lang) : null), [ep, s.t, lang, s.theme]);
+  const hidden = ep ? ep.lanes.map((l, i) => (s.costHidden.includes(l.key) ? i : -1)).filter((i) => i >= 0) : [];
+  const hiddenKey = hidden.join(",");
+  const cost = useMemo(() => (ep ? liveCostOption(ep, s.t, lang, s.costView, hidden) : null),
+                       [ep, s.t, lang, s.theme, s.costView, hiddenKey]);
   const parts = useMemo(() => (ep && !s.explainOpen ? breakdownOption(ep, s.t, lang) : null), [ep, s.t, lang, s.theme, s.explainOpen]);
   const tk = tokens();
   const explainBtn = html`<button class=${`chip-btn ${s.explainOpen ? "is-on" : ""}`} onClick=${a.toggleExplain}
@@ -529,8 +539,11 @@ function Side({ s, a }) {
     ${s.explainOpen && html`<${Panel} title=${t(lang, "panel.explain")} cls="panel-explain">
       ${ep ? html`<${ExplainPanel} ep=${ep} now=${s.t} lang=${lang} focusLane=${s.focusLane} />` : empty}
     </${Panel}>`}
-    <${Panel} title=${t(lang, "panel.cost")} cls="panel-cost">
-      ${ep && html`<${Legend} items=${ep.lanes.map((l, i) => ({ key: "line", color: tk.lanes[i % 6], text: `${i + 1}  ${l.label}` }))} />`}
+    <${Panel} title=${t(lang, "panel.cost")} cls="panel-cost" actions=${html`<${Segmented} cls="is-small" value=${s.costView}
+      label=${t(lang, "panel.cost")} onChange=${a.setCostView}
+      options=${["gap", "total"].map((v) => ({ value: v, label: t(lang, `cost.${v}`), title: t(lang, `cost.${v}Hint`) }))} />`}>
+      ${ep && html`<${Legend} onToggle=${(i) => a.toggleCostLine(ep.lanes[i].key)} hint=${t(lang, "cost.toggleHint")}
+        items=${ep.lanes.map((l, i) => ({ key: "line", color: tk.lanes[i % 6], text: `${i + 1}  ${l.label}`, off: hidden.includes(i) }))} />`}
       <div class="chart-wrap">${cost ? html`<${Chart} option=${cost} label=${t(lang, "panel.cost")} />` : empty}</div>
     </${Panel}>
     ${!s.explainOpen && html`<${Panel} title=${t(lang, "panel.breakdown")} cls="panel-breakdown"

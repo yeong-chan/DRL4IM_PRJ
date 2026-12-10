@@ -4,12 +4,12 @@ import { readState, writeState } from "../js/url.js";
 
 test("state round-trips through the URL", () => {
   const s = { preset: "scene2", scenario: "gp_K2s_cal8", methods: ["dp:finite", "rule:blind"], seed: 10003,
-              theme: "light", lang: "ko", mode: "live", explainOpen: true };
+              theme: "light", lang: "ko", mode: "live", explainOpen: true, costView: "total" };
   assert.deepEqual(readState(writeState(s)), s);
 });
 
 test("bad values are dropped, not guessed", () => {
-  assert.deepEqual(readState("?theme=pink&lang=fr&seed=abc&mode=x&explain=2"), {});
+  assert.deepEqual(readState("?theme=pink&lang=fr&seed=abc&mode=x&explain=2&cost=log"), {});
   assert.deepEqual(readState(""), {});
 });
 

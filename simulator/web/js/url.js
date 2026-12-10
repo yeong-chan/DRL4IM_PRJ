@@ -1,9 +1,10 @@
 // The view's state in the query string, so a presenter can bookmark a scene. Pure: no DOM access.
-// Keys: preset, sc, m (comma-separated method keys), seed, t, theme, lang, mode, explain, autoplay.
+// Keys: preset, sc, m (comma-separated method keys), seed, t, theme, lang, mode, explain, autoplay, cost (gap|total).
 
 const THEMES = ["dark", "light"];
 const LANGS = ["en", "ko"];
 const MODES = ["live", "batch"];
+export const COST_VIEWS = ["gap", "total"];
 const BOOL = { 0: false, 1: true };
 
 /** Partial state read from a query string; values that are not valid are dropped. */
@@ -27,6 +28,7 @@ export function readState(search) {
   if (MODES.includes(get("mode"))) s.mode = get("mode");
   if (get("explain") in BOOL) s.explainOpen = BOOL[get("explain")];
   if (get("autoplay") in BOOL) s.autoplay = BOOL[get("autoplay")];
+  if (COST_VIEWS.includes(get("cost"))) s.costView = get("cost");
   return s;
 }
 
@@ -46,5 +48,6 @@ export function writeState(s) {
   if (MODES.includes(s.mode)) put("mode", s.mode);
   if (typeof s.explainOpen === "boolean") put("explain", s.explainOpen ? "1" : "0");
   if (typeof s.autoplay === "boolean") put("autoplay", s.autoplay ? "1" : "0");
+  if (COST_VIEWS.includes(s.costView)) put("cost", s.costView);
   return parts.length ? `?${parts.join("&")}` : "";
 }

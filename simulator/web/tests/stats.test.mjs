@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { boxStats, pairedGap, paretoFront, runningStats } from "../js/stats.js";
+import { boxStats, labelGroups, niceAxis, pairedGap, paretoFront, runningStats } from "../js/stats.js";
 
 const close = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
 
@@ -36,4 +36,22 @@ test("paired gap uses only the episodes both methods have finished, matched by s
   const same = pairedGap(ref, ref);
   assert.deepEqual([same.gap_pct, same.ci95_pct, same.within_0_5], [0, 0, true]);
   assert.equal(pairedGap(x, [{ seed: 9, cost_rate: 1 }]), null);
+});
+
+test("a gap axis has round steps, zero on a tick and a little room past the data", () => {
+  assert.deepEqual(niceAxis(-90, 1300), { min: -500, max: 1500, interval: 500 });
+  assert.deepEqual(niceAxis(0, 37), { min: 0, max: 40, interval: 10 });
+  assert.deepEqual(niceAxis(-12, 0), { min: -15, max: 0, interval: 5 });
+  assert.deepEqual(niceAxis(-0.5, 0.9), { min: -1, max: 1, interval: 0.5 });
+  assert.deepEqual(niceAxis(-0.03, 0.31), { min: -0.1, max: 0.4, interval: 0.1 });
+  assert.deepEqual(niceAxis(0, 0), { min: -1, max: 1, interval: 1 });
+});
+
+test("lines that end up together share one label, numbered in line order", () => {
+  const g = labelGroups([0, 0, 0.1, 50, null, 49.5], 1);
+  assert.deepEqual(g.map((x) => x.lanes), [[0, 1, 2], [3, 5]]);
+  close(g[0].y, 0.1 / 3);
+  close(g[1].y, 49.75);
+  assert.deepEqual(labelGroups([3, null], 1), [{ lanes: [0], y: 3 }]);
+  assert.deepEqual(labelGroups([null], 1), []);
 });

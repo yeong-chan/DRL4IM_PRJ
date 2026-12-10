@@ -22,6 +22,7 @@ const P = {
   globe: "M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z",
   keyboard: "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
   bars: "M5 20V10M12 20V4M19 20v-7",
+  recenter: "M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
 };
 
 export function Icon({ name, size = 18, fill = false, cls = "" }) {

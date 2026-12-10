@@ -24,6 +24,18 @@ const CAM_DIR = new THREE.Vector3(-2.6, 10, 13).normalize();
 // Screen area the floor may use (NDC): the question card covers the top, the player bar the bottom.
 const SAFE = { x: 0.94, top: 0.5, bottom: -0.74 };
 const FOV = 28;
+// Lighting and materials per theme. On the light floor the dark theme's bloom and fog lay a white veil over
+// everything, so the light theme drops bloom, keeps only a faint fog far behind the lines, uses matte metal (shiny
+// metal with nothing to reflect renders near black), darker platforms, belts and glass edges, and dims the beacons
+// that bloom no longer softens.
+const LOOK = {
+  dark: { hemi: 1.0, hemiSky: 0xdfe8ff, hemiGround: 0x1a2230, sun: 1.6, bloom: 0.6, fogNear: 1.15, fogFar: 3.2,
+          metal: "#3B4554", metalness: 0.65, belt: "#0b0e13", chevron: "rgba(230,237,243,0.10)", shellOpacity: 0.07,
+          shellRough: 0.1, edgeOpacity: 0.5, glow: 0.22, lamp: 1 },
+  light: { hemi: 1.5, hemiSky: 0xffffff, hemiGround: 0xc4cbd5, sun: 1.8, bloom: 0, fogNear: 1.8, fogFar: 5,
+           metal: "#8E98A6", metalness: 0.2, belt: "#A7B0BB", chevron: "rgba(255,255,255,0.45)", shellOpacity: 0.05,
+           shellRough: 0.6, edgeOpacity: 0.7, glow: 0.05, lamp: 0.5, platform: "#D3D9E1", grid: 0.12 },
+};
 
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -68,9 +80,9 @@ function beltTexture(pal) {
   c.width = 128;
   c.height = 64;
   const g = c.getContext("2d");
-  g.fillStyle = pal.theme === "dark" ? "#0b0e13" : "#AEB6C1";
+  g.fillStyle = LOOK[pal.theme].belt;
   g.fillRect(0, 0, 128, 64);
-  g.strokeStyle = pal.theme === "dark" ? "rgba(230,237,243,0.10)" : "rgba(255,255,255,0.45)";
+  g.strokeStyle = LOOK[pal.theme].chevron;
   g.lineWidth = 6;
   for (let x = -32; x < 160; x += 32) {
     g.beginPath();
@@ -171,15 +183,17 @@ export function createFactory(host, { theme, safeArea } = {}) {
   const cFail = new THREE.Color();
 
   function applyPalette() {
+    const look = LOOK[pal.theme];
     scene.background = new THREE.Color(pal.bg);
     scene.fog = new THREE.Fog(pal.bg, 26, 70);
-    hemi.color.set(pal.theme === "dark" ? 0xdfe8ff : 0xffffff);
-    hemi.groundColor.set(pal.theme === "dark" ? 0x1a2230 : 0xd8dde5);
-    hemi.intensity = pal.theme === "dark" ? 1.0 : 1.6;
-    sun.intensity = pal.theme === "dark" ? 1.6 : 1.9;
+    hemi.color.set(look.hemiSky);
+    hemi.groundColor.set(look.hemiGround);
+    hemi.intensity = look.hemi;
+    sun.intensity = look.sun;
     grid.material.color.set(pal.grid);
-    grid.material.opacity = pal.theme === "dark" ? 0.55 : 0.8;
-    bloom.strength = pal.theme === "dark" ? 0.6 : 0.15;
+    grid.material.opacity = look.grid ?? 0.55;
+    bloom.strength = look.bloom;
+    bloom.enabled = look.bloom > 0;
     cOk.set(pal.ok);
     cWarn.set(pal.warn);
     cFail.set(pal.fail);
@@ -212,7 +226,8 @@ export function createFactory(host, { theme, safeArea } = {}) {
     const width = Math.max(K * MOD_GAP + 2.4, 7.4);    // short lines get a longer conveyor, not wider gaps
     const x0 = -width / 2;
     const modX = (k) => (k - (K - 1) / 2) * MOD_GAP - 0.25;
-    const metal = pal.theme === "dark" ? "#3B4554" : "#9AA3AF";
+    const look = LOOK[pal.theme];
+    const metal = look.metal;
     const z = (i - (n - 1) / 2) * LANE_GAP;
     const group = new THREE.Group();
     group.position.set(0, 0, z);
@@ -223,7 +238,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.002;
     const platform = new THREE.Mesh(new RoundedBoxGeometry(width, PLAT_TOP, 2.3, 3, 0.1),
-      new THREE.MeshStandardMaterial({ color: pal.theme === "dark" ? pal.panel2 : "#D5DBE3", roughness: 0.8, metalness: 0.15 }));
+      new THREE.MeshStandardMaterial({ color: look.platform || pal.panel2, roughness: 0.8, metalness: 0.15 }));
     platform.position.y = PLAT_TOP / 2;
     platform.userData.lane = i;
     const strip = new THREE.Mesh(new THREE.BoxGeometry(width - 0.3, 0.05, 0.07),
@@ -242,19 +257,19 @@ export function createFactory(host, { theme, safeArea } = {}) {
       const m = new THREE.Group();
       m.position.set(modX(k), PLAT_TOP, 0);
       const base = new THREE.Mesh(new RoundedBoxGeometry(MOD_W + 0.16, BASE_H, MOD_D + 0.16, 2, 0.03),
-        new THREE.MeshStandardMaterial({ color: metal, roughness: 0.5, metalness: 0.6 }));
+        new THREE.MeshStandardMaterial({ color: metal, roughness: 0.5, metalness: look.metalness - 0.05 }));
       base.position.y = BASE_H / 2;
       const body = new THREE.Group();
       body.position.y = BASE_H;
       const shell = new THREE.Mesh(new RoundedBoxGeometry(MOD_W, MOD_H, MOD_D, 3, 0.08),
-        new THREE.MeshStandardMaterial({ color: pal.text, transparent: true, opacity: pal.theme === "dark" ? 0.07 : 0.16,
-                                         roughness: 0.1, metalness: 0.1, depthWrite: false }));
+        new THREE.MeshStandardMaterial({ color: pal.text, transparent: true, opacity: look.shellOpacity,
+                                         roughness: look.shellRough, metalness: 0.1, depthWrite: false }));
       shell.position.y = MOD_H / 2;
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(MOD_W, MOD_H, MOD_D)),
-        new THREE.LineBasicMaterial({ color: pal.text2, transparent: true, opacity: pal.theme === "dark" ? 0.5 : 0.55 }));
+        new THREE.LineBasicMaterial({ color: pal.text2, transparent: true, opacity: look.edgeOpacity }));
       edges.position.y = MOD_H / 2;
       const cap = new THREE.Mesh(new RoundedBoxGeometry(MOD_W + 0.05, 0.08, MOD_D + 0.05, 2, 0.03),
-        new THREE.MeshStandardMaterial({ color: metal, roughness: 0.4, metalness: 0.7 }));
+        new THREE.MeshStandardMaterial({ color: metal, roughness: 0.4, metalness: look.metalness + 0.05 }));
       cap.position.y = MOD_H + 0.04;
       const fillGeo = new THREE.BoxGeometry(MOD_W - 2 * FILL_IN, 1, MOD_D - 2 * FILL_IN);
       fillGeo.translate(0, 0.5, 0);
@@ -288,7 +303,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
 
     const beaconX = -x0 - 0.55;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.9, 12),
-      new THREE.MeshStandardMaterial({ color: metal, roughness: 0.4, metalness: 0.7 }));
+      new THREE.MeshStandardMaterial({ color: metal, roughness: 0.4, metalness: look.metalness + 0.05 }));
     pole.position.set(beaconX, PLAT_TOP + 0.45, -0.75);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16),
       new THREE.MeshStandardMaterial({ color: pal.ok, emissive: pal.ok, emissiveIntensity: 2.2, toneMapped: false }));
@@ -370,8 +385,8 @@ export function createFactory(host, { theme, safeArea } = {}) {
     if (!lanes.length) return;
     const all = frame(0, ((lanes.length - 1) * LANE_GAP + 2.3) / 2);
     overview = { target: all.target, pos: all.pos };
-    scene.fog.near = all.dist * 1.15;
-    scene.fog.far = all.dist * 3.2;
+    scene.fog.near = all.dist * LOOK[pal.theme].fogNear;
+    scene.fog.far = all.dist * LOOK[pal.theme].fogFar;
     controls.minDistance = 3;
     controls.maxDistance = all.dist * 2.2;
     if (tween) return;
@@ -488,7 +503,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
           const dropRt = m.dropA < 1 ? Math.sin(Math.PI * m.dropA) : 0;
           const drop = Math.max(dropDet, dropRt);
           m.body.position.y = BASE_H - 0.55 * drop;
-          m.fill.material.emissiveIntensity = (pal.theme === "dark" ? 0.22 : 0.06) + 1.3 * m.pulse + failGlow + 1.2 * drop;
+          m.fill.material.emissiveIntensity = LOOK[pal.theme].glow + 1.3 * m.pulse + failGlow + 1.2 * drop;
           m.select.material.opacity = decide ? 0.9 : 0;
           const r = m.rippleA < 1 ? m.rippleA : 0;
           m.ripple.material.opacity = r ? (1 - r) * 0.7 : 0;
@@ -514,7 +529,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
         });
         ln.lamp.material.color.set(st.down ? pal.fail : pal.ok);
         ln.lamp.material.emissive.set(st.down ? pal.fail : pal.ok);
-        ln.lamp.material.emissiveIntensity = st.down ? 1.4 + 2.2 * pulseClock : 1.8;
+        ln.lamp.material.emissiveIntensity = (st.down ? 1.4 + 2.2 * pulseClock : 1.8) * LOOK[pal.theme].lamp;
         const c = costsUpTo(ep, i, t);
         const costText = t > 0 ? c.costRate.toFixed(3) : "—";
         if (costText !== ln.costText) {
@@ -579,6 +594,13 @@ export function createFactory(host, { theme, safeArea } = {}) {
     goTo(f.target, f.pos, ms);
   }
 
+  /** Back to the framed view after orbiting: the focused line's framing, else the overview. */
+  function resetView(ms = 650) {
+    if (!lanes.length) return;
+    const f = focused != null && lanes[focused] ? focusFrame(focused) : overview;
+    goTo(f.target.clone(), f.pos.clone(), ms);
+  }
+
   let down = null;
   const onDown = (e) => { down = { x: e.clientX, y: e.clientY }; };
   const onUp = (e) => {
@@ -614,6 +636,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
     render,
     setTheme,
     focusLane,
+    resetView,
     onLaneClick(cb) { clickCbs.push(cb); },
     resize,
     dispose() {
