@@ -1,0 +1,39 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { boxStats, pairedGap, paretoFront, runningStats } from "../js/stats.js";
+
+const close = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
+
+test("box statistics use numpy's linear percentiles and the worst-5% mean", () => {
+  const x = Array.from({ length: 20 }, (_, i) => 20 - i);      // unsorted on purpose
+  const b = boxStats(x);
+  for (const [k, v] of Object.entries({ min: 1, p5: 1.95, q1: 5.75, median: 10.5, q3: 15.25, p95: 19.05, p99: 19.81, max: 20, cvar5: 20, mean: 10.5 }))
+    close(b[k], v);
+  close(boxStats([3, 1, 2, 10]).cvar5, 10);
+});
+
+test("running mean with a 95% interval (sample SD)", () => {
+  const r = runningStats([2, 4, 6]);
+  assert.deepEqual(r.mean, [2, 3, 4]);
+  close(r.ci95[0], 0);
+  close(r.ci95[1], 1.96, 1e-12);
+  close(r.ci95[2], 1.96 * 2 / Math.sqrt(3), 1e-12);
+});
+
+test("Pareto front keeps the points nothing beats on both cost and failures", () => {
+  const pts = [{ x: 1, y: 5 }, { x: 2, y: 3 }, { x: 3, y: 4 }, { x: 4, y: 1 }, { x: 2.5, y: 3 }];
+  assert.deepEqual(paretoFront(pts), [{ x: 1, y: 5 }, { x: 2, y: 3 }, { x: 4, y: 1 }]);
+});
+
+test("paired gap uses only the episodes both methods have finished, matched by seed", () => {
+  const x = [{ seed: 1, cost_rate: 10 }, { seed: 2, cost_rate: 12 }];
+  const ref = [{ seed: 2, cost_rate: 10 }, { seed: 1, cost_rate: 10 }, { seed: 3, cost_rate: 9 }];
+  const g = pairedGap(x, ref);
+  assert.equal(g.n, 2);
+  close(g.gap_pct, 10);
+  close(g.ci95_pct, 1.96 * Math.SQRT2 / Math.SQRT2 / 10 * 100, 1e-9);
+  assert.equal(g.within_1, false);
+  const same = pairedGap(ref, ref);
+  assert.deepEqual([same.gap_pct, same.ci95_pct, same.within_0_5], [0, 0, true]);
+  assert.equal(pairedGap(x, [{ seed: 9, cost_rate: 1 }]), null);
+});

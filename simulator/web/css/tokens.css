@@ -1,0 +1,107 @@
+/* Design tokens. Colour carries data only: the chrome is monochrome, the six lane hues identify methods,
+   the status hues mean machine state (always with an icon or a word), the slate ramp splits cost into I/D/R.
+   Lane hues: the dataviz reference palette without green and red (kept for status), validated
+   (adjacent CVD dE >= 11.1, normal-vision dE >= 20.1 in both themes). */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../vendor/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../vendor/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("../vendor/fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Inter", "Pretendard", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --header-h: 64px;
+  --bottom-h: 180px;
+  --sheet-w: 420px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* status: fixed in both themes */
+  --ok: #0aac23;
+  --warn: #fbb315;
+  --serious: #f18a59;
+  --fail: #dc3c3d;
+}
+:root[lang="ko"] { --font-ui: "Pretendard", "Inter", system-ui, "Segoe UI", sans-serif; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E1116;
+  --panel: #161B22;
+  --panel-2: #1C2330;
+  --panel-3: #252E3C;
+  --border: rgba(240, 246, 252, 0.08);
+  --border-strong: rgba(240, 246, 252, 0.16);
+  --text: #E6EDF3;
+  --text-2: #9BA6B2;
+  --text-3: #6B7684;
+  --accent: #E6EDF3;
+  --accent-ink: #0E1116;
+  --focus: rgba(230, 237, 243, 0.55);
+  --grid: #262E3A;
+  --axis: #3A4452;
+  --scrim: rgba(5, 7, 10, 0.55);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --lane-1: #338ced;
+  --lane-2: #e76624;
+  --lane-3: #00a888;
+  --lane-4: #d28e05;
+  --lane-5: #e24d8b;
+  --lane-6: #9887ef;
+  --cost-I: #4A5A70;
+  --cost-D: #7A8DA6;
+  --cost-R: #B4C3D6;
+  --ok-ink: #53c556;
+  --fail-ink: #ff7b72;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8;
+  --panel: #FFFFFF;
+  --panel-2: #F1F3F6;
+  --panel-3: #E6EAF0;
+  --border: rgba(14, 17, 22, 0.10);
+  --border-strong: rgba(14, 17, 22, 0.20);
+  --text: #0E1116;
+  --text-2: #57606A;
+  --text-3: #8C959F;
+  --accent: #0E1116;
+  --accent-ink: #FFFFFF;
+  --focus: rgba(14, 17, 22, 0.45);
+  --grid: #E7E9ED;
+  --axis: #C2C7CF;
+  --scrim: rgba(14, 17, 22, 0.28);
+  --shadow: 0 18px 48px rgba(14, 17, 22, 0.16), 0 2px 6px rgba(14, 17, 22, 0.08);
+  --lane-1: #257de0;
+  --lane-2: #f47230;
+  --lane-3: #00b894;
+  --lane-4: #f2a600;
+  --lane-5: #ee7fac;
+  --lane-6: #6a4ce2;
+  --cost-I: #9AA9BD;
+  --cost-D: #66788F;
+  --cost-R: #36455C;
+  --ok-ink: #006c10;
+  --fail-ink: #b42324;
+}

@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DECISION, costsUpTo, eventsBetween, levelsAt, nextDecision } from "../js/player.js";
+
+// 1 lane, K = 1, tau = 10, two intervals. Interval 0 runs from post 0.2 with shocks at 5 and 9.5;
+// interval 1 replaces the component and fails at t_fail = 4.
+const ep = {
+  scenario: { name: "toy", K: 1, tau: 10, n_steps: 2, H: 20, c_I: 5, c_R: [40], process: "cpp" },
+  lanes: [{ key: "x", label: "x", kind: "rule", meta: {} }],
+  steps: [
+    { j: 0, path: { t: [5, 9.5], cum: [[0.1], [0.3]], shock: [0, 0] },
+      lanes: [{ level: [0.2], failed: [false], action: 0, replace: [0], post: [0.2], ran: true, t_fail: null,
+                end: [0.5], cost: { I: 5, D: 0, R: 0 }, failure: 0, n_rep: 0, explain: null }] },
+    { j: 1, path: { t: [4, 8], cum: [[1.2], [1.5]], shock: [0, 0] },
+      lanes: [{ level: [0.5], failed: [false], action: 1, replace: [1], post: [0], ran: true, t_fail: 4,
+                end: [1.2], cost: { I: 5, D: 30, R: 40 }, failure: 1, n_rep: 1, explain: null }] },
+  ],
+  totals: [{ cost_rate: 4, tc_I: 10, tc_D: 30, tc_R: 40, n_system_failures: 1, n_replacements: 1, downtime_raw: 6 }],
+};
+
+const at = (j, s) => j + DECISION + (1 - DECISION) * (s / 10);
+
+test("level follows post + cum and freezes at failure", () => {
+  assert.ok(Math.abs(levelsAt(ep, 0, 0.15 + 0.85 * 0.6).levels[0] - 0.3) < 1e-12);   // s = 6 -> after the event at 5
+  assert.equal(levelsAt(ep, 0, 1.15 + 0.85 * 0.9).down, true);                         // s = 9 > t_fail = 4
+  assert.ok(Math.abs(levelsAt(ep, 0, at(0, 4.9)).levels[0] - 0.2) < 1e-12);           // before the first shock
+  assert.deepEqual(levelsAt(ep, 0, at(1, 9)).levels, [1.2]);                           // frozen at `end`
+  assert.equal(levelsAt(ep, 0, at(1, 3)).down, false);
+});
+
+test("the decision phase moves the level from `level` to `post`", () => {
+  const mid = levelsAt(ep, 0, 1 + DECISION / 2);
+  assert.equal(mid.phase, "decide");
+  assert.ok(Math.abs(mid.levels[0] - 0.25) < 1e-12);
+  assert.equal(levelsAt(ep, 0, 0.5).phase, "run");
+});
+
+test("costs accrue: I and R at the decision, D linearly", () => {
+  const c = costsUpTo(ep, 0, 2);
+  assert.equal(c.total, ep.totals[0].tc_I + ep.totals[0].tc_D + ep.totals[0].tc_R);
+  assert.equal(c.failures, 1);
+  assert.equal(c.replacements, 1);
+  assert.ok(Math.abs(c.costRate - ep.totals[0].cost_rate) < 1e-12);
+  const half = costsUpTo(ep, 0, at(1, 7));                     // 3 of the 6 down hours
+  assert.ok(Math.abs(half.D - 15) < 1e-9 && half.I === 10 && half.R === 40);
+  assert.ok(Math.abs(half.downtimeH - 3) < 1e-9);
+  assert.equal(costsUpTo(ep, 0, 0).costRate, 0);
+});
+
+test("nextDecision finds the replacement", () => {
+  assert.equal(nextDecision(ep, 0.5), 1);
+  assert.equal(nextDecision(ep, 1), null);
+  assert.equal(nextDecision(ep, 0.5, [1]), null);              // filtered to a lane that does not exist
+});
+
+test("events: inspections, replacements, shocks and failures in time order", () => {
+  const ev = eventsBetween(ep, 0.99, 2);
+  assert.deepEqual(ev.map((e) => e.type), ["inspection", "replace", "shock", "fail", "shock"]);
+  assert.ok(ev.every((e, i) => i === 0 || ev[i - 1].at <= e.at));
+  assert.equal(ev.find((e) => e.type === "fail").at, at(1, 4));
+  assert.equal(eventsBetween(ep, 0.2, 0.3).length, 0);
+});
+
+import { readFileSync } from "node:fs";
+const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/episode_${name}.json`, import.meta.url)));
+
+for (const name of ["cpp_B", "gp_K2s_cal8"]) {
+  test(`the playback adds up to the engine's totals (${name})`, () => {
+    const real = fixture(name);
+    const n = real.scenario.n_steps;
+    real.totals.forEach((tot, i) => {
+      const c = costsUpTo(real, i, n);
+      assert.ok(Math.abs(c.total - (tot.tc_I + tot.tc_D + tot.tc_R)) < 1e-6, `${name} lane ${i} total`);
+      assert.ok(Math.abs(c.costRate - tot.cost_rate) < 1e-9);
+      assert.equal(c.failures, tot.n_system_failures);
+      assert.equal(c.replacements, tot.n_replacements);
+      assert.ok(Math.abs(c.downtimeH - tot.downtime_raw) < 1e-6);
+    });
+  });
+
+  test(`levels at the end of each interval match the engine (${name})`, () => {
+    const real = fixture(name);
+    real.steps.forEach((st, j) => st.lanes.forEach((L, i) => {
+      const got = levelsAt(real, i, j + 0.999999).levels;
+      got.forEach((x, k) => assert.ok(Math.abs(x - Math.min(L.end[k], L.end[k] >= 1 ? L.end[k] : 0.9999)) < 2e-3,
+        `${name} j=${j} lane ${i} comp ${k}: ${x} vs ${L.end[k]}`));
+    }));
+  });
+}
