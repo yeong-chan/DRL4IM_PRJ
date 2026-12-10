@@ -9,7 +9,8 @@ For every scenario that has trained agents (default method ddqn-v2, seeds 0-4) a
   gap_s     mean over episodes of (DDQN seed s - reference) / mean reference cost rate, in per cent, one number per seed
   TOST      two one-sided t-tests on the seed means against +-margin (replication unit = training seed, n = 5);
             equivalent if both p < 0.05, i.e. the 90% confidence interval of the mean gap lies inside +-margin
-  decision  the log's rule: "different" = |gap_s| >= 1% with the same sign in every seed, else "parity"
+  decision  the rule of scripts/analyze_gap.py: "different" = mean gap >= 1% in absolute value and the same sign in every seed, else "parity"
+            (best_rule marks the tuned rule with the lowest cost: the one the agent is judged against)
   tail      95th percentile, 99th percentile and mean of the worst 5% (CVaR 95) of the per-episode cost rate, DDQN
             (all seeds pooled) minus reference, in per cent of the reference value; also mean system failures per episode
 
@@ -73,7 +74,9 @@ def compare(scenario, method, ref, margins):
     pooled = pd.concat(runs.values())
     row = {"scenario": scenario, "reference": ref, "seeds": len(gaps), "gap_mean_%": gaps.mean(),
            "gap_sd_%": gaps.std(ddof=1) if len(gaps) > 1 else np.nan, "gap_min_%": gaps.min(), "gap_max_%": gaps.max(),
-           "different(>=1%, all seeds same sign)": bool((gaps >= 1).all() or (gaps <= -1).all())}
+           # the rule of scripts/analyze_gap.py: mean gap of at least 1% and the same sign in every seed
+           "different(mean>=1%, all seeds same sign)": bool(abs(gaps.mean()) >= 1.0 and (np.sign(gaps) == np.sign(gaps[0])).all()),
+           "ref_cost_rate": ref_mean}
     for m in margins:
         p, half = tost(gaps, m) if len(gaps) > 1 else (np.nan, np.nan)
         row[f"TOST_p(+-{m:g}%)"] = p
@@ -96,6 +99,8 @@ def main():
                         for d in RESULTS.glob(f"{args.method}_*_s*") if (d / "eval.csv").exists()})
     rows = [row for sc in scenarios for ref in REFS if (row := compare(sc, args.method, ref, args.margins))]
     df = pd.DataFrame(rows)
+    best = df[df["reference"] != "dp-finite"].groupby("scenario")["ref_cost_rate"].transform("min")
+    df["best_rule"] = (df["reference"] != "dp-finite") & (df["ref_cost_rate"] == best.reindex(df.index))
     df.to_csv(args.out, index=False)
     pd.set_option("display.width", 250, "display.max_columns", 30)
     print(df.round(3).to_string(index=False))

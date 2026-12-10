@@ -31,19 +31,21 @@ def test_noise_size_and_history_layout():
     env = CBMEnv(SCENARIOS["gp_K2_n20h3"])
     obs, _ = env.reset(seed=0)
     assert obs.shape == (2 + 2 * 3,) and (obs[4:] == 0).all()      # before the first visit the older readings are 0
-    resid, prev = [], [obs[2:4]]
+    resid, prev, quiet = [], [obs[2:4]], 0
     for _ in range(2000):
         if env.j >= env.sc.n_steps:
             obs, _ = env.reset(seed=env.j)
             prev = [obs[2:4]]
             continue
         # replace both components every other visit so that the state stays in the middle of the range
-        obs, *_ = env.step(3 if env.j % 2 else 0)
+        act = 3 if env.j % 2 else 0
+        obs, *_ = env.step(act)
+        quiet = 0 if act else quiet + 1               # visits since the last replacement
         truth = env.d / env.delta
         ok = (truth > 0.3) & (truth < 0.7)
         resid += list(obs[2:4][ok] - truth[ok])
         prev.insert(0, obs[2:4])
-        if len(prev) >= 3:
+        if len(prev) >= 3 and quiet >= 2:
             assert np.allclose(obs[4:6], prev[1]) and np.allclose(obs[6:8], prev[2])
             del prev[3:]
     assert 0.17 < np.std(resid) < 0.23                             # the 0.20 asked for
@@ -111,3 +113,13 @@ def test_equivalence_helpers():
     p_out, _ = tost([1.5, 1.6, 1.4, 1.7, 1.5], 1.0)
     assert p_in < 0.01 and p_out > 0.9
     assert cvar(np.arange(100.0), 0.95) == np.arange(95, 100).mean()
+
+
+def test_history_is_reset_for_replaced_component():
+    env = CBMEnv(SCENARIOS["gp_K2_n20h3"])
+    env.reset(seed=2)
+    for _ in range(3):
+        obs, *_ = env.step(0)
+    obs, *_ = env.step(1)                                         # replace component 0 only
+    assert obs[4] == 0.0 and obs[6] == 0.0                        # its older readings are reset to 0
+    assert obs[5] != 0.0                                          # component 1 keeps its history

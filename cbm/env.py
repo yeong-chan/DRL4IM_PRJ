@@ -90,6 +90,8 @@ class CBMEnv(gym.Env):
         if sc.max_replacements is not None and a.sum() > sc.max_replacements:
             raise ValueError(f"action {action} replaces {int(a.sum())} components; the cap is {sc.max_replacements}")
         self.d = np.where(a == 1, 0.0, self.d)  # perfect, instantaneous replacement
+        for r in self._readings:                  # readings of a replaced component describe the old one: after the
+            r[a == 1] = 0.0                       # replacement its state is known to be 0 (the same reset the filtered rule makes)
         n_rep = int(a.sum())
         repl_cost = float(a @ self.c_R) - sc.joint_discount * max(n_rep - 1, 0)
 
