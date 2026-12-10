@@ -5,6 +5,18 @@
 // phase; afterwards the process time is s = (u - DECISION) / (1 - DECISION) * tau.
 
 export const DECISION = 0.15;
+/** One animation frame for frame-by-frame stepping: 1/20 of an interval, so the inspection phase is exactly
+ *  3 frames and the run 17. */
+export const FRAME = 0.05;
+
+/** The next grid point (multiples of FRAME) after t in direction dir (+1 / -1), kept inside [0, n]. */
+export function fineStep(t, dir, n) {
+  const k = t / FRAME;
+  const near = Math.round(k);
+  const on = Math.abs(k - near) < 1e-6;
+  const next = dir > 0 ? (on ? near : Math.floor(k)) + 1 : (on ? near : Math.ceil(k)) - 1;
+  return Math.max(0, Math.min(n, Number((next * FRAME).toFixed(10))));
+}
 
 /** Interval index, position u in it, process time s and phase for playback time t. */
 export function locate(ep, t) {

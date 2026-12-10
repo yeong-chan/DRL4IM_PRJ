@@ -1,6 +1,6 @@
 // The 3D factory floor: one production line per method, K component modules in series on each line.
 // Everything shown is computed from the episode JSON at playback time t (player.js); events only add
-// short real-time effects (shock pulses, ripples, replacement drop, cost labels).
+// short real-time effects (shock pulses, ripples, shared-shock rings, replacement drop, cost labels).
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
@@ -20,7 +20,12 @@ const BASE_H = 0.09;
 const FILL_H = MOD_H - 0.2;
 const FILL_IN = 0.15;
 const PLAT_TOP = 0.32;
-const CAM_DIR = new THREE.Vector3(-2.6, 10, 13).normalize();
+// Default view: from the front right, 45 degrees round from the front and about 33 degrees up, so the lines run
+// diagonally down to the right and the beacons, cost labels and modules all face the camera.
+const CAM_DIR = new THREE.Vector3(10, 9.2, 10).normalize();
+// The overview frames at least this many lines' depth, so presets with fewer lines (scenes 2 and 3 have four)
+// keep the same scale as scene 1 (five).
+const MIN_FRAME_LANES = 5;
 // Screen area the floor may use (NDC): the question card covers the top, the player bar the bottom.
 const SAFE = { x: 0.94, top: 0.5, bottom: -0.74 };
 const FOV = 28;
@@ -98,6 +103,28 @@ function beltTexture(pal) {
   return tex;
 }
 
+/** A flat band of width band round a w x d rounded rectangle (corner radius r), in the xy plane. */
+function roundedRing(w, d, r, band) {
+  const rect = (rw, rd, rr) => {
+    const p = new THREE.Shape();
+    const x = -rw / 2;
+    const y = -rd / 2;
+    p.moveTo(x + rr, y);
+    p.lineTo(x + rw - rr, y);
+    p.quadraticCurveTo(x + rw, y, x + rw, y + rr);
+    p.lineTo(x + rw, y + rd - rr);
+    p.quadraticCurveTo(x + rw, y + rd, x + rw - rr, y + rd);
+    p.lineTo(x + rr, y + rd);
+    p.quadraticCurveTo(x, y + rd, x, y + rd - rr);
+    p.lineTo(x, y + rr);
+    p.quadraticCurveTo(x, y, x + rr, y);
+    return p;
+  };
+  const outer = rect(w, d, r);
+  outer.holes.push(new THREE.Path(rect(w - 2 * band, d - 2 * band, Math.max(0.02, r - band)).getPoints(8)));
+  return new THREE.ShapeGeometry(outer, 8);
+}
+
 function rectLoop(w, d, dashed, color) {
   const pts = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2], [-w / 2, -d / 2]]
     .map(([x, z]) => new THREE.Vector3(x, 0, z));
@@ -156,7 +183,8 @@ export function createFactory(host, { theme, safeArea } = {}) {
   const floor = new THREE.Group();
   scene.add(floor);
 
-  // Inspection sweep: a thin light blade that crosses every line at each inspection.
+  // Inspection sweep: a light blade that crosses every line at each inspection. Seen from the diagonal default view
+  // its side is a wall over the modules, so the wall stays faint and a bright bar along its top edge carries it.
   const sweep = new THREE.Mesh(
     new THREE.BoxGeometry(0.05, 2.2, 1),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
@@ -166,7 +194,11 @@ export function createFactory(host, { theme, safeArea } = {}) {
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
   );
   sweepGlow.rotation.y = Math.PI / 2;
-  scene.add(sweep, sweepGlow);
+  const sweepTop = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.06, 1),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+  );
+  scene.add(sweep, sweepGlow, sweepTop);
 
   let ep = null;
   let lanes = [];
@@ -175,6 +207,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
   let tween = null;
   let needsFit = false;
   let focused = null;
+  let zoomed = false;     // the camera frames the focused line (a click on it), or stays on the overview (a preset's focus)
   let lastT = 0;
   let lastNow = performance.now();
   let sweepAnim = 1;
@@ -201,6 +234,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
     cWarn.set(pal.warn);
     cFail.set(pal.fail);
     sweep.material.color.set(pal.theme === "dark" ? 0xffffff : 0x3b4a60);
+    sweepTop.material.color.set(pal.theme === "dark" ? 0xffffff : 0x3b4a60);
     sweepGlow.material.color.set(pal.theme === "dark" ? 0xcfe3ff : 0x7d8ca3);
   }
   applyPalette();
@@ -304,6 +338,24 @@ export function createFactory(host, { theme, safeArea } = {}) {
       mods.push({ group: m, body, fill, thU, thL, select, ripple, pop, pulse: 0, rippleA: 1, dropA: 1, popA: 1, popText: "" });
     }
 
+    // Shared shock: one ring round all the line's modules and a "shared shock" label just right of them, over the free
+    // belt (above them it would cover the name tag of the line behind). An own shock rings only the module it hits.
+    // The label's word comes from CSS, in the page's language.
+    const ringW = (K - 1) * MOD_GAP + MOD_W + 0.66;
+    const ringD = MOD_D + 0.66;
+    const ringX = (modX(0) + modX(K - 1)) / 2;
+    const ring = new THREE.Mesh(roundedRing(ringW, ringD, 0.32, 0.1),
+      new THREE.MeshBasicMaterial({ color: pal.text, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(ringX, PLAT_TOP + 0.012, 0);
+    ring.visible = false;
+    const sharedTag = new CSS2DObject(el("shock-pop"));
+    const tagX = modX(K - 1) + MOD_W / 2 + 0.45;
+    sharedTag.center.set(0, 1);
+    sharedTag.position.set(tagX, PLAT_TOP + MOD_H, 0);
+    sharedTag.visible = false;
+    group.add(ring, sharedTag);
+
     const beaconX = -x0 - 0.55;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.9, 12),
       new THREE.MeshStandardMaterial({ color: metal, roughness: 0.4, metalness: look.metalness + 0.05 }));
@@ -328,7 +380,8 @@ export function createFactory(host, { theme, safeArea } = {}) {
     group.add(tagL, tagR);
 
     return { group, platform, strip, belt, lamp, mods, left, right, cost: right.firstChild, state: right.lastChild,
-             costText: "", stateText: "", beltX: 0, width, x0, z, down: false };
+             costText: "", stateText: "", beltX: 0, width, x0, z, down: false,
+             ring, ringW, ringD, sharedTag, sharedA: 1 };
   }
 
   /** Camera framing the platforms within hz of depth zc: the closest distance along CAM_DIR at which they fit the
@@ -383,17 +436,24 @@ export function createFactory(host, { theme, safeArea } = {}) {
   /** A focused line: the same framing for its platform alone, so its labels stay on screen and below the card. */
   const focusFrame = (i) => frame(lanes[i].z, 1.15);
 
-  /** Overview camera over every platform; a focused line keeps its own framing. */
+  /** The framing to rest on: the zoomed-in line, else the overview. */
+  const view = () => (focused != null && zoomed && lanes[focused] ? focusFrame(focused) : overview);
+
+  /** Overview camera over every platform; a zoomed-in line keeps its own framing. */
   function fit() {
     if (!lanes.length) return;
-    const all = frame(0, ((lanes.length - 1) * LANE_GAP + 2.3) / 2);
+    const all = frame(0, ((Math.max(lanes.length, MIN_FRAME_LANES) - 1) * LANE_GAP + 2.3) / 2);
     overview = { target: all.target, pos: all.pos };
     scene.fog.near = all.dist * LOOK[pal.theme].fogNear;
     scene.fog.far = all.dist * LOOK[pal.theme].fogFar;
     controls.minDistance = 3;
     controls.maxDistance = all.dist * 2.2;
-    if (tween) return;
-    const f = focused != null && lanes[focused] ? focusFrame(focused) : overview;
+    const f = view();
+    if (tween) {          // a camera move is under way: send it to the fresh framing, not to the one it started with
+      tween.toT = f.target.clone();
+      tween.toP = f.pos.clone();
+      return;
+    }
     controls.target.copy(f.target);
     camera.position.copy(f.pos);
   }
@@ -421,12 +481,13 @@ export function createFactory(host, { theme, safeArea } = {}) {
       needsFit = true;
       fit();
       sweep.scale.z = (n - 1) * LANE_GAP + 2.6;
+      sweepTop.scale.z = sweep.scale.z;
       sweepGlow.scale.x = 1;
       sweepGlow.scale.y = 1;
       sweepGlow.geometry.dispose();
       sweepGlow.geometry = new THREE.PlaneGeometry((n - 1) * LANE_GAP + 2.6, 2.2);
       bounds = { x0: lanes[0].x0 + 0.6, x1: -lanes[0].x0 - 0.6 };
-      if (focused != null && focused < n) focusLane(focused, 0);
+      if (focused != null && focused < n) focusLane(focused, 0, zoomed);
       else focused = null;
     }
   }
@@ -443,11 +504,10 @@ export function createFactory(host, { theme, safeArea } = {}) {
     if (e.type === "shock") {
       lanes.forEach((ln, i) => {
         if (ln.down || (e.lane != null && e.lane !== i)) return;
+        if (e.shared) ln.sharedA = 0;                 // every module flashes inside one ring round the line
         ln.mods.forEach((m, k) => {
-          if (e.shared || e.comp === k) {
-            m.pulse = 1;
-            m.rippleA = 0;
-          }
+          if (e.shared || e.comp === k) m.pulse = 1;
+          if (!e.shared && e.comp === k) m.rippleA = 0;   // an own shock: a small ring under the module hit
         });
       });
     } else if (e.type === "replace") {
@@ -489,6 +549,16 @@ export function createFactory(host, { theme, safeArea } = {}) {
         ln.down = st.down;
         if (!st.down) ln.beltX -= dT * 3.2;
         ln.belt.material.map.offset.x = ln.beltX;
+        // Shared-shock ring: grows by 0.9 on each side and fades over about 1.2 s; the label holds, then fades.
+        ln.sharedA = Math.min(1, ln.sharedA + dt * 0.85);
+        const sa = ln.sharedA;
+        ln.ring.visible = ln.sharedTag.visible = sa < 1;
+        if (sa < 1) {
+          ln.ring.material.opacity = 0.9 * (1 - sa);
+          ln.ring.scale.set(1 + (1.8 * sa) / ln.ringW, 1 + (1.8 * sa) / ln.ringD, 1);
+          ln.sharedTag.position.y = PLAT_TOP + MOD_H + 0.35 * sa;
+          ln.sharedTag.element.style.opacity = String(Math.min(1, 3 * (1 - sa)));
+        }
         ln.mods.forEach((m, k) => {
           const lv = st.levels[k];
           m.fill.scale.y = Math.max(0.004, Math.min(lv, 1)) * FILL_H;
@@ -557,11 +627,14 @@ export function createFactory(host, { theme, safeArea } = {}) {
         const op = Math.sin(Math.PI * a);
         sweep.position.set(x, PLAT_TOP + 1.1, 0);
         sweepGlow.position.set(x, PLAT_TOP + 1.1, 0);
-        sweep.material.opacity = (pal.theme === "dark" ? 0.45 : 0.35) * op;
-        sweepGlow.material.opacity = (pal.theme === "dark" ? 0.05 : 0.07) * op;
+        sweepTop.position.set(x, PLAT_TOP + 2.2, 0);
+        sweep.material.opacity = (pal.theme === "dark" ? 0.1 : 0.08) * op;
+        sweepGlow.material.opacity = (pal.theme === "dark" ? 0.04 : 0.05) * op;
+        sweepTop.material.opacity = (pal.theme === "dark" ? 0.9 : 0.75) * op;
       } else {
         sweep.material.opacity = 0;
         sweepGlow.material.opacity = 0;
+        sweepTop.material.opacity = 0;
       }
     }
     composer.render();
@@ -582,25 +655,21 @@ export function createFactory(host, { theme, safeArea } = {}) {
     setEpisode(cur);
   }
 
-  function focusLane(i, ms = 650) {
-    if (i != null && !lanes.length) {   // no lines yet: setEpisode applies it once they are built
-      focused = i;
-      return;
-    }
+  /** Highlight line i (null: none). zoom moves the camera onto it; without zoom the overview stays. */
+  function focusLane(i, ms = 650, zoom = true) {
     focused = i;
-    if (i == null || !lanes[i]) {
-      focused = null;
-      goTo(overview.target.clone(), overview.pos.clone(), ms);
-      return;
-    }
-    const f = focusFrame(i);
-    goTo(f.target, f.pos, ms);
+    zoomed = i != null && zoom;
+    // No lines yet: nothing to frame (the overview is still a placeholder); setEpisode frames them and applies this.
+    if (!lanes.length) return;
+    if (i == null || !lanes[i]) focused = null;
+    const f = view();
+    goTo(f.target.clone(), f.pos.clone(), ms);
   }
 
-  /** Back to the framed view after orbiting: the focused line's framing, else the overview. */
+  /** Back to the framed view after orbiting: the zoomed-in line's framing, else the overview. */
   function resetView(ms = 650) {
     if (!lanes.length) return;
-    const f = focused != null && lanes[focused] ? focusFrame(focused) : overview;
+    const f = view();
     goTo(f.target.clone(), f.pos.clone(), ms);
   }
 

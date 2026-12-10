@@ -1,6 +1,6 @@
 // Presenter keys: which command a key press means. Pure, so node can test it; app.js runs the commands.
 
-const LETTERS = { e: "explain", b: "batch", t: "theme", l: "lang", f: "fullscreen", m: "methods" };
+const LETTERS = { e: "explain", b: "batch", t: "theme", l: "lang", f: "fullscreen", m: "methods", g: "guide" };
 
 /** The command for a keydown, or null to let the browser have it. e: {key, shiftKey, ctrlKey, metaKey, altKey, inField}. */
 const NOT_TEXT = ["range", "checkbox", "radio", "button", "submit", "reset", "color", "file"];
@@ -16,7 +16,9 @@ export function isTextField(el) {
 
 export function keyCommand(e) {
   if (e.key === "Escape") return { cmd: "close" };
-  if (e.ctrlKey || e.metaKey || e.altKey || e.inField) return null;
+  if (e.inField || e.metaKey || e.altKey) return null;
+  if (e.ctrlKey) return e.key === "ArrowRight" || e.key === "ArrowLeft" ? { cmd: "frame", arg: e.key === "ArrowRight" ? 1 : -1 } : null;
+  if (e.key === "." || e.key === ",") return { cmd: "frame", arg: e.key === "." ? 1 : -1 };
   if (e.key === " ") return { cmd: "play" };
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") return { cmd: "step", arg: (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 10 : 1) };
   if (e.key === "1" || e.key === "2" || e.key === "3") return { cmd: "scene", arg: e.key };
@@ -27,7 +29,8 @@ export function keyCommand(e) {
 
 /** Rows of the help overlay: keys, then the i18n key of what they do. */
 export const KEY_HELP = [
-  [["Space"], "keys.play"], [["←", "→"], "keys.step"], [["Shift", "← →"], "keys.step10"], [["1", "2", "3"], "keys.scenes"],
-  [["E"], "keys.explain"], [["B"], "keys.batch"], [["M"], "keys.methods"], [["T"], "keys.theme"], [["L"], "keys.lang"],
+  [["Space"], "keys.play"], [["←", "→"], "keys.step"], [["Shift", "← →"], "keys.step10"],
+  [["Ctrl", "← →"], "keys.frame"], [[",", "."], "keys.frame"], [["1", "2", "3"], "keys.scenes"],
+  [["E"], "keys.explain"], [["B"], "keys.batch"], [["M"], "keys.methods"], [["G"], "keys.guide"], [["T"], "keys.theme"], [["L"], "keys.lang"],
   [["F"], "keys.fullscreen"], [["?"], "keys.help"], [["Esc"], "keys.close"],
 ];

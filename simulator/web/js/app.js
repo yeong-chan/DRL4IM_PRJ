@@ -11,7 +11,7 @@ import { presetParts } from "./components/PresetMenu.js";
 import { MethodsDrawer } from "./components/MethodsDrawer.js";
 import { DpSheet, Toasts } from "./components/Toast.js";
 import { SPEEDS, Transport } from "./components/Transport.js";
-import { eventsBetween, nextDecision } from "./player.js";
+import { eventsBetween, fineStep, nextDecision } from "./player.js";
 import { breakdownOption, Chart, Legend, liveCostOption, tokens } from "./charts.js";
 import { KpiPanel } from "./components/KpiPanel.js";
 import { Timeline, timelineLegend } from "./components/Timeline.js";
@@ -19,10 +19,11 @@ import { ExplainPanel } from "./components/ExplainPanel.js";
 import { BatchView } from "./components/BatchView.js";
 import { InfoCard } from "./components/InfoCard.js";
 import { KeyHelp } from "./components/KeyHelp.js";
+import { FloorGuide } from "./components/FloorGuide.js";
 import { isTextField, keyCommand } from "./keys.js";
 
 const URL0 = readState(location.search);
-// ui=methods|presets opens that panel at load (for screenshots of the layout).
+// ui=methods|presets|keys|guide opens that panel at load (for screenshots of the layout).
 const DEBUG_UI = new URLSearchParams(location.search).get("ui");
 // run=1 starts a batch as soon as the methods are known (n=100|300|1000), for screenshots; not kept in the URL.
 const AUTORUN = new URLSearchParams(location.search).get("run") === "1";
@@ -43,6 +44,7 @@ function init() {
     methods: null,            // method keys, one line each; null until the preset's defaults arrive
     focusKey: null,
     focusLane: null,
+    focusZoom: false,         // the camera zooms onto the focused line only when the user clicked it
     mode: URL0.mode || "live",
     seed: URL0.seed ?? SEED0,
     episode: null,
@@ -50,7 +52,7 @@ function init() {
     retry: 0,
     t: URL0.t ?? 0,
     playing: URL0.autoplay ?? true,
-    speed: 2,
+    speed: 0.5,
     explainOpen: URL0.explainOpen ?? false,
     costView: URL0.costView || "gap",   // cumulative cost: gap to line 1, or the totals
     costHidden: [],           // method keys whose line the cost chart leaves out
@@ -59,6 +61,7 @@ function init() {
     dpWait: null,
     drawerOpen: DEBUG_UI === "methods",
     helpOpen: DEBUG_UI === "keys",
+    guideOpen: DEBUG_UI === "guide",
     debugUi: DEBUG_UI,
     toasts: [],
   };
@@ -76,10 +79,10 @@ function reducer(s, a) {
     case "presetMethods": {   // defaults for (preset, scenario) arrived; keep a selection the user already made
       if (a.presetId !== s.presetId || a.scenario !== s.scenario) return s;
       const methods = s.methods ?? a.methods;
-      return { ...s, methods, focusKey: a.focus, focusLane: focusIndex(methods, a.focus) };
+      return { ...s, methods, focusKey: a.focus, focusLane: focusIndex(methods, a.focus), focusZoom: false };
     }
     case "methods":
-      return { ...s, methods: a.methods, focusLane: focusIndex(a.methods, s.focusKey), drawerOpen: false, batch: null };
+      return { ...s, methods: a.methods, focusLane: focusIndex(a.methods, s.focusKey), focusZoom: false, drawerOpen: false, batch: null };
     case "batchMsg": {           // one server message of the running batch; stale ones are dropped
       const b = s.batch;
       const m = a.m;
@@ -103,7 +106,7 @@ function reducer(s, a) {
 
 function presetPatch(p, scenario) {
   return {
-    presetId: p.id, scenario: scenario ?? p.scenario, methods: null, focusKey: null, focusLane: null,
+    presetId: p.id, scenario: scenario ?? p.scenario, methods: null, focusKey: null, focusLane: null, focusZoom: false,
     episode: null, t: 0, batch: null, mode: p.options.mode, explainOpen: p.options.explain,
     pauseOnDecision: p.options.pause_on_decision, costHidden: [],
   };
@@ -300,7 +303,7 @@ function App() {
       if (p && id !== s.presetId) set(presetPatch(p));
     },
     chooseScenario(sc) {
-      if (sc !== s.scenario) set({ scenario: sc, methods: null, focusKey: null, focusLane: null, episode: null, t: 0, batch: null });
+      if (sc !== s.scenario) set({ scenario: sc, methods: null, focusKey: null, focusLane: null, focusZoom: false, episode: null, t: 0, batch: null });
     },
     setMode: (mode) => set({ mode }),
     setLang(lang) {
@@ -329,17 +332,25 @@ function App() {
       const x = dir > 0 ? Math.floor(c + 1e-6) + by : onTick ? Math.round(c) - by : Math.floor(c) - (by - 1);
       set({ playing: false, t: Math.max(0, Math.min(n, x)) });
     },
+    /** One animation frame (player.FRAME) back or ahead; pauses like the inspection steps. */
+    frame(dir) {
+      const n = s.episode ? s.episode.steps.length : 0;
+      if (n) set({ playing: false, t: fineStep(clock.current.t, dir, n) });
+    },
     toStart: () => set({ t: 0 }),
     cycleSpeed: () => set({ speed: SPEEDS[(SPEEDS.indexOf(s.speed) + 1) % SPEEDS.length] }),
     togglePauseOnDecision: () => set({ pauseOnDecision: !s.pauseOnDecision }),
-    clickLane: (i) => set({ focusLane: i == null || i === s.focusLane ? null : i }),
+    // A click zooms onto the line; a second click on it (or a click beside the lines) goes back to the overview.
+    clickLane: (i) => set(i == null || (i === s.focusLane && s.focusZoom) ? { focusLane: null, focusZoom: false }
+      : { focusLane: i, focusZoom: true }),
     openDrawer: () => set({ drawerOpen: true }),
     closeDrawer: () => set({ drawerOpen: false }),
     applyMethods: (methods) => dispatch({ type: "methods", methods }),
     toggleExplain: () => set({ explainOpen: !s.explainOpen }),
     setCostView: (costView) => set({ costView }),
     toggleCostLine: (key) => set({ costHidden: s.costHidden.includes(key) ? s.costHidden.filter((k) => k !== key) : [...s.costHidden, key] }),
-    toggleHelp: () => set({ helpOpen: !s.helpOpen }),
+    toggleHelp: () => set({ helpOpen: !s.helpOpen, guideOpen: false }),
+    toggleGuide: () => set({ guideOpen: !s.guideOpen, helpOpen: false }),
     toggleFullscreen() {
       if (document.fullscreenElement) document.exitFullscreen?.();
       else document.documentElement.requestFullscreen?.().catch(() => {});
@@ -375,6 +386,8 @@ function App() {
     const run = {
       play: () => live && a.togglePlay(),
       step: () => live && a.step(Math.sign(c.arg), Math.abs(c.arg)),
+      frame: () => live && a.frame(c.arg),
+      guide: () => live && a.toggleGuide(),
       scene: () => { const p = s.presets.find((x) => x.hotkey === c.arg); if (p) a.choosePreset(p.id); },
       explain: () => live && a.toggleExplain(),
       batch: () => preset?.group !== "info" && a.setMode(s.mode === "live" ? "batch" : "live"),
@@ -383,13 +396,13 @@ function App() {
       fullscreen: a.toggleFullscreen,
       methods: () => preset?.group !== "info" && set({ drawerOpen: !s.drawerOpen }),
       help: a.toggleHelp,
-      close: () => { if (s.helpOpen) set({ helpOpen: false }); else return false; return true; },
+      close: () => { if (s.helpOpen || s.guideOpen) set({ helpOpen: false, guideOpen: false }); else return false; return true; },
     }[c.cmd];
     if (c.cmd === "close") {
       if (run()) e.preventDefault();
       return;
     }
-    if (c.cmd === "play" || c.cmd === "step") e.preventDefault();      // no page scroll, no focused-button click
+    if (c.cmd === "play" || c.cmd === "step" || c.cmd === "frame") e.preventDefault();      // no page scroll, no focused-button click
     run();
   };
   useEffect(() => {
@@ -434,9 +447,14 @@ function App() {
             </div>
             ${s.loading && html`<div class="stage-loading"><span class="spinner" />${t(s.lang, "episode.loading")}</div>`}
             ${s.episode && html`<div class="stage-bottom"><${Transport} s=${s} a=${a} n=${s.episode.steps.length} /></div>`}
-            ${s.episode && html`<button class="icon-btn stage-reset" title=${t(s.lang, "stage.resetView")}
-              aria-label=${t(s.lang, "stage.resetView")} onClick=${() => sceneRef.current?.resetView()}>
-              <${Icon} name="recenter" size=${16} /></button>`}
+            ${s.episode && html`<div class="stage-tools">
+              <button class=${`icon-btn ${s.guideOpen ? "is-on" : ""}`} title=${`${t(s.lang, "keys.guide")} (G)`}
+                aria-label=${t(s.lang, "keys.guide")} aria-pressed=${s.guideOpen} onClick=${a.toggleGuide}>
+                <${Icon} name="cube" size=${16} /></button>
+              <button class="icon-btn" title=${t(s.lang, "stage.resetView")}
+                aria-label=${t(s.lang, "stage.resetView")} onClick=${() => sceneRef.current?.resetView()}>
+                <${Icon} name="recenter" size=${16} /></button>
+            </div>`}
           </section>
           <${Side} s=${s} a=${a} />`}
     </main>
@@ -452,6 +470,7 @@ function App() {
     ${s.dpWait && html`<${DpSheet} wait=${s.dpWait} lang=${s.lang} />`}
     <${Toasts} toasts=${s.toasts} onClose=${(id) => dispatch({ type: "untoast", id })} />
     ${s.helpOpen && html`<${KeyHelp} lang=${s.lang} onClose=${a.toggleHelp} />`}
+    ${s.guideOpen && !isInfo && s.mode === "live" && html`<${FloorGuide} lang=${s.lang} onClose=${a.toggleGuide} />`}
   </div>`;
 }
 
@@ -497,7 +516,7 @@ function Stage3D({ s, sceneRef, onLaneClick }) {
   }, []);
   useEffect(() => { if (ready) sceneRef.current.setTheme(s.theme); }, [ready, s.theme]);
   useEffect(() => { if (ready) sceneRef.current.setEpisode(s.episode); }, [ready, s.episode]);
-  useEffect(() => { if (ready) sceneRef.current.focusLane(s.focusLane); }, [ready, s.focusLane]);
+  useEffect(() => { if (ready) sceneRef.current.focusLane(s.focusLane, 650, s.focusZoom); }, [ready, s.focusLane, s.focusZoom]);
   return html`<div class="stage-canvas" ref=${host}>
     ${failed && html`<div class="stage-fail"><${Icon} name="alert" />${t(s.lang, "stage.noWebgl", { detail: failed })}</div>`}
   </div>`;

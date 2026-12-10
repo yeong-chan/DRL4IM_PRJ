@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DECISION, costsUpTo, eventsBetween, levelsAt, nextDecision } from "../js/player.js";
+import { DECISION, FRAME, costsUpTo, eventsBetween, fineStep, levelsAt, nextDecision } from "../js/player.js";
 
 // 1 lane, K = 1, tau = 10, two intervals. Interval 0 runs from post 0.2 with shocks at 5 and 9.5;
 // interval 1 replaces the component and fails at t_fail = 4.
@@ -87,3 +87,27 @@ for (const name of ["cpp_B", "gp_K2s_cal8"]) {
     }));
   });
 }
+
+test("frame steps walk a fixed grid of 1/20 interval that lands on the end of the inspection phase", () => {
+  assert.equal(FRAME, 0.05);
+  assert.ok(Math.abs(DECISION / FRAME - Math.round(DECISION / FRAME)) < 1e-9);   // 3 frames of inspection, then the run
+  let x = 0;
+  for (let i = 0; i < 3; i++) x = fineStep(x, 1, 2);
+  assert.equal(x, DECISION);
+  for (let i = 0; i < 17; i++) x = fineStep(x, 1, 2);
+  assert.equal(x, 1);                                                             // no drift after 20 steps
+});
+
+test("a frame step from between two grid points goes to the nearer one in that direction", () => {
+  assert.equal(fineStep(0.37, 1, 2), 0.4);
+  assert.equal(fineStep(0.37, -1, 2), 0.35);
+  assert.equal(fineStep(0.4, -1, 2), 0.35);
+  assert.equal(fineStep(0.15000000001, -1, 2), 0.1);   // float noise on a grid point counts as on it
+  assert.equal(fineStep(0.14999999999, 1, 2), 0.2);
+});
+
+test("frame steps stay inside the episode", () => {
+  assert.equal(fineStep(0, -1, 2), 0);
+  assert.equal(fineStep(2, 1, 2), 2);
+  assert.equal(fineStep(1.98, 1, 2), 2);
+});
