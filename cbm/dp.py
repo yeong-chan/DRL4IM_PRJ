@@ -26,6 +26,8 @@ from .env import action_to_vec
 
 
 class GridModel:
+    two = False   # default for models rebuilt without __init__ (simulator/dpcache.py): no replacement time
+
     def __init__(self, scenario: Scenario, n: int = 40, n_paths: int = 20_000, seed: int = 123):
         assert scenario.K <= 3, "the grid has (n + 2)^K states; meant for K = 2"
         assert scenario.noise_sd == 0 and scenario.history == 1, "the DP is for an exactly observed state"

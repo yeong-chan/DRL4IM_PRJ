@@ -78,8 +78,10 @@ class CBMEnv(gym.Env):
         self.d = np.zeros(self.K)
         self.j = 0
         self._readings = []
-        # own stream for the noise, so that the degradation paths of a seed do not depend on the noise level
-        self._noise_rng = np.random.default_rng(None if seed is None else seed + 7919)
+        # own stream for the noise, so that the degradation paths of a seed do not depend on the noise level;
+        # without a seed the stream continues, so a training run (only its first reset is seeded) is reproducible
+        if seed is not None:
+            self._noise_rng = np.random.default_rng(seed + 7919)
         return self._obs(), {}
 
     def step(self, action):

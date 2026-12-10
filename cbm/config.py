@@ -171,8 +171,9 @@ def _variants():
     for base in (GP_K2, GP_K2S, GP_K4):
         out += [base.with_(name=f"{base.name}_eta{tag}", process=replace(base.process, eta=eta))
                 for tag, eta in (("05", 0.05), ("02", 0.02))]
-    # E22: noisy inspection. _n<p>: reading = d / delta + N(0, (p/100)^2); _h<k>: the agent also sees the k - 1 previous readings
-    for base in (GP_K2, GP_K4):
+    # E22: noisy inspection. _n<p>: reading = d / delta + N(0, (p/100)^2); _h<k>: the agent also sees the k - 1 previous readings.
+    # The runs use gp_K2 and gp_K2s (amendment of 2026-12-10); the gp_K4 variants stay defined but are not run.
+    for base in (GP_K2, GP_K2S, GP_K4):
         for pct in (5, 10, 20):
             out.append(base.with_(name=f"{base.name}_n{pct}", noise_sd=pct / 100))
         for pct in (10, 20):

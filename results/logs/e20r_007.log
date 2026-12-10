@@ -1,0 +1,8 @@
+--scenario cpp_A_tau20
+  dp-finite    5.5311 {'in_model_cost_rate': 5.541682363946258, 'seconds': 24.6}
+  dp-stationary 5.5312 {}
+  rule-blind   5.5377 {'rule': 'two-level (0.5, 0.375, 0.525, 0.375)', 'by_level': False, 'simulations_100ep': 1159, 'seconds': 745.7}
+== cpp_A_tau20: reference dp-finite 5.5311
+   dp-finite    5.5311  gap +0.0000 ¡¾ 0.0000 (+0.00%)
+   dp-stationary 5.5312  gap +0.0000 ¡¾ 0.0004 (+0.00%)
+   rule-blind   5.5377  gap +0.0066 ¡¾ 0.0022 (+0.12%)

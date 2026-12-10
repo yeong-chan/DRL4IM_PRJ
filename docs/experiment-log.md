@@ -2,7 +2,7 @@
 
 Dated record of every experiment run in this project. New entries go at the end, under their date.
 
-**Last updated:** 2026-12-10 (E24–E31 run; E21 re-scoring and the calendar case of E23 run; E19 run 2026-12-07; E20 and E22 implemented and pre-registered, not yet run). Before that: 2026-11-30. Covers all runs up to 2026-11-30: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
+**Last updated:** 2026-12-10 (E24–E31 run; Marcel ran the E21 re-scoring and the calendar case of E23; E20 and E22 run by Yeongchan). Before that: 2026-12-07 (E19 run; E20–E23 implemented and pre-registered); 2026-11-30, which covered all runs up to that day: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
 
 ## Current status (2026-11-18)
 
@@ -573,6 +573,13 @@ Five further experiments from the open issues and from the question "what would 
 - **E23 (F):** the stop is **per visit** (one stop of `repl_time` if at least one component is replaced, whatever the number), and **degradation pauses during the stop** (components that stay do not age; replaced ones restart at 0 when it ends). Without a calendar this is a set-up cost, which E11 covers; the calendar scenarios `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4` are therefore the main case, and `gp_K2_rt*`, `gp_K4_rt*` are controls. The stop is costed with the downtime cost multiplier of the interval in which it happens (not resolved within the interval).
 - **E22 (E):** the filtered rule (i) resets its estimate of a replaced component to 0, (ii) predicts the next estimate as the estimate after the last visit plus the model's mean degradation per interval (in units of the threshold), and (iii) corrects it with the new reading by a fixed gain. Readings from before a replacement are not used for that component afterwards. The simulator now resets the stored older readings of a replaced component to 0 as well, so that DDQN with three readings sees the same fact; the first version of the code did not (the history held the old component's readings), which favoured the rule. Not modelled: the dependence between components through the shared degradation, and a gain that changes with the time since the replacement.
 
+**Amendment of 2026-12-10, 17:05 (before E22 was run; E20 unchanged):**
+
+- **E22 uses `gp_K2s` instead of `gp_K4`.** In the saved test results the machine fails in about 67 of 100 inspection intervals in `gp_K4` (tuned rule: 66.6 system failures per episode), 31 in `gp_K2` and 2 in `gp_K2s`. A failed component is seen exactly. Where most replacements follow a failure the reading decides little, so `gp_K4` would show a small price of noise by construction. In `gp_K2s` almost every replacement is preventive and is decided by the reading, and the exact optimum is available as a floor. `gp_K2` stays as the failure-dominated contrast. Time was the second reason: the noisy rule tuning (raw rule plus four gains) would take more than five hours per four-component scenario, against about 2–3 hours for two components.
+- **Hypotheses for the new pair:** (a) and (b) as before, for each scenario. (c) DDQN with three readings is at parity with the filtered rule in both scenarios. The hypothesis in favour of RL for four components is not tested. Added prediction: the price of the noise (rule on the raw reading against the rule without noise) is larger in `gp_K2s` than in `gp_K2` at every noise level.
+- **Reproducibility fix in `cbm/env.py`.** The noise stream was reseeded at every reset, also when no seed was given. Training seeds only its first reset, so the noise of later training episodes changed from run to run with the same seed. The stream is now reseeded only when a seed is given (test `test_noise_is_reproducible_from_the_first_seed`). Test scores were not affected, because every test episode is seeded.
+- Job files: `results/jobs_e22_rules.txt` and `results/jobs_e22.txt` name `gp_K2s_n*` instead of `gp_K4_n*`. Analysis: `python -m scripts.analyze_noisy --base gp_K2 gp_K2s --noise 5 10 20`.
+
 Details that fix the experiments:
 
 - **E19** uses only the saved `eval.csv` files: DDQN-v2 (5 seeds) against the optimum and against every tuned rule, including the rules given the calendar or the cap. Equivalence is tested on the seed means with two one-sided t-tests (margins ±0.5% and ±1%). With 5 seeds a margin below about 3 SD of the seed gaps cannot be shown, so the table also reports how wide the 90% interval is. Equivalence is claimed only at ±1% and only where both tests give p < 0.05. Tail gaps are DDQN (all seeds pooled) minus reference, per cent of the reference.
@@ -648,15 +655,64 @@ Only the main case was run: `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4` (2 rule tuni
 - **Not tested:** why. A plausible reading is that the rules cannot trade the stop (which cuts the working time of the interval and is costed at that interval's calendar rate) against the calendar phase, but no experiment here separates that from other causes. Cheap next steps: a rule family with more phases or per-phase two-level thresholds; the no-calendar controls `gp_K2_rt*` to confirm that the stop alone is harmless (Q11, first part).
 - The pre-registered part (stop acts like a set-up cost without calendar) is **untested**, because the controls were not run.
 
-### E20 and E22 (and the E21 retuning, E23 controls): code and commands ready, not yet run
+### E20 (B). Does the inspection interval change how much a rule loses? (Dec 10, 17:06–17:59)
 
-Everything below was implemented and tested with the test suite (`python -m pytest -q tests`, which passed on 2026-12-07) and with short trial runs; the full runs are not done. E21 (re-scoring) and the calendar case of E23 are done (entries above); the rest waits for runs.
+Run by Yeongchan. `python -m scripts.run_batch results/jobs_e20_rules.txt --workers 8 --prefix e20r --module scripts.headroom` (17:06–17:46) and `python -m scripts.run_batch results/jobs_e20.txt --workers 6 --prefix e20` (40 DDQN-v2 runs, 17:06–17:59, none failed), on 1000 test episodes each. τ = 10 is the existing scenario of each base. Rule = `rule-blind` (the better of the single and the two-level rule on validation episodes).
+
+| Base | τ | Inspections | Optimum | Rule (vs optimum) | DDQN-v2 | DDQN − rule (seeds) |
+|---|---:|---:|---:|---:|---:|---:|
+| `cpp_A` | 5 | 200 | 5.744 | 5.753 (+0.15%) | 5.753 | −0.00% (−0.04 to +0.04) |
+| | 10 | 100 | 5.061 | 5.066 (+0.09%) | 5.072 | +0.12% (+0.02 to +0.27) |
+| | 20 | 50 | 5.531 | 5.538 (+0.12%) | 5.538 | +0.01% (−0.01 to +0.03) |
+| `gp_K2` | 5 | 200 | 7.358 | 7.365 (+0.10%) | 7.365 | −0.00% (−0.03 to +0.05) |
+| | 10 | 100 | 6.884 | 6.892 (+0.12%) | 6.887 | −0.07% (−0.10 to −0.02) |
+| | 20 | 50 | 7.850 | 7.851 (+0.00%) | 7.851 | +0.01% (−0.01 to +0.03) |
+| `gp_K2s` | 5 | 200 | 3.913 | 3.932 (+0.49%) | 3.925 | −0.19% (−0.27 to +0.02) |
+| | 10 | 100 | 2.863 | 2.876 (+0.45%) | 2.871 | −0.17% (−0.27 to −0.08) |
+| | 20 | 50 | 2.552 | 2.562 (+0.39%) | 2.559 | −0.14% (−0.36 to −0.01) |
+| `gp_K4` | 5 | 200 | – | 11.684 | 11.700 | +0.14% (+0.05 to +0.20) |
+| | 10 | 100 | – | 11.451 | 11.456 | +0.04% (−0.04 to +0.13) |
+| | 20 | 50 | – | 12.148 | 12.136 | −0.10% (−0.13 to −0.08) |
+
+- **The first part of Q8 is not supported.** The rule's gap to the optimum does not grow with the interval: at τ = 20 it is +0.12%, +0.00% and +0.39%, and at no interval does it exceed 0.49%. The cost rate itself changes with τ (last point below), but the tuned rule follows the optimum at every interval.
+- **The second part holds.** DDQN is at parity with the rule in all 12 cells (largest mean gap −0.19%; no cell is "different").
+- **The tuned thresholds move in the expected direction.** For `gp_K2` the rule replaces later when inspections are frequent (two-level thresholds about 0.75–0.78 at τ = 5) and much earlier when they are rare (0.1–0.4 at τ = 20). For `cpp_A` at τ = 5 the single threshold was chosen over the two-level rule, as for `gp_K4` at τ = 5.
+- **Best interval of the three:** the optimum is cheapest at τ = 10 for `cpp_A` (5.061) and `gp_K2` (6.884) and at τ = 20 for `gp_K2s` (2.552), which fails rarely, so fewer inspections pay. Three points do not locate the cost-minimising interval; that would need a finer sweep of τ.
+
+### E22 (E). What does a noisy inspection do? (Dec 10, 17:06–18:05)
+
+Run by Yeongchan, with the scenarios as amended on 2026-12-10 (`gp_K2s` instead of `gp_K4`). `python -m scripts.run_batch results/jobs_e22_rules.txt --workers 6 --prefix e22r --module scripts.noisy_inspection` (17:06–18:05), `python -m scripts.run_batch results/jobs_e22.txt --workers 7 --prefix e22` (50 DDQN-v2 runs, 17:06–18:01, none failed), then `python -m scripts.analyze_noisy --base gp_K2 gp_K2s --noise 5 10 20` (`results/noisy_gap_table.csv`). Same 1000 test episodes and degradation paths for every policy. Cost rates; in brackets the gap to the rule tuned without noise. DDQN: mean of 5 seeds.
+
+| Base | Noise | Rule without noise | Rule on the reading | Smoothing rule | DDQN-v2, 1 reading | DDQN-v2, 3 readings |
+|---|---:|---:|---:|---:|---:|---:|
+| `gp_K2` | 5% | 6.892 | 6.926 (+0.50%) | 6.923 (+0.45%), gain 0.85 | 6.926 (+0.50%) | – |
+|  | 10% | 6.892 | 7.031 (+2.01%) | 7.022 (+1.88%), gain 0.85 | 7.031 (+2.02%) | 7.020 (+1.86%) |
+|  | 20% | 6.892 | 7.315 (+6.14%) | 7.231 (+4.91%), gain 0.5 | 7.314 (+6.12%) | 7.243 (+5.09%) |
+| `gp_K2s` | 5% | 2.876 | 2.896 (+0.71%) | 2.905 (+1.01%), gain 0.85 | 2.896 (+0.71%) | – |
+|  | 10% | 2.876 | 2.974 (+3.42%) | 2.957 (+2.85%), gain 0.7 | 2.966 (+3.15%) | 2.957 (+2.83%) |
+|  | 20% | 2.876 | 3.176 (+10.44%) | 3.071 (+6.78%), gain 0.5 | 3.164 (+10.02%) | 3.093 (+7.55%) |
+
+The optimum with exact readings (DP) is 6.884 (`gp_K2`) and 2.863 (`gp_K2s`); there is no exact optimum with noise.
+
+- **(a) holds on both machines.** The rule on the raw reading loses 0.50%, 2.01% and 6.14% (`gp_K2`) and 0.71%, 3.42% and 10.44% (`gp_K2s`) at noise 5%, 10% and 20%: below 1% at 5%, above 1% at 20%.
+- **(d) holds at every noise level.** The machine whose replacements are almost all preventive (`gp_K2s`) loses more than the failure-dominated one, as predicted when the scenario was changed.
+- **(b) holds at 10% and 20%, not at 5%.** Smoothing lowers the cost of the rule on the raw reading by 0.12% and 1.16% on `gp_K2` and by 0.55% and 3.31% on `gp_K2s`, which removes about a fifth (`gp_K2`) and a third (`gp_K2s`) of the loss at 20%. At 5% it gains nothing on `gp_K2` (−0.05%) and is 0.30% worse on `gp_K2s`, which is within the tuning noise seen in E28 (up to 0.4%). The chosen gain falls with the noise (0.85 at 5%, 0.5 at 20%).
+- **(c) holds.** DDQN with the last three readings is at parity with the smoothing rule: −0.02% and +0.17% on `gp_K2`, −0.02% and +0.72% on `gp_K2s` at noise 10% and 20%. At 20% every seed is behind the rule (+0.10 to +0.25% and +0.43 to +1.15%), so the rule keeps a small lead there, below the 1% of the decision rule.
+- **DDQN with one reading is at parity with the rule on the same reading** (|gap| at most 0.37%; no cell "different").
+- **A history helps the agent a little less than smoothing helps the rule.** At 20%, three readings against one: −0.98% (`gp_K2`) and −2.24% (`gp_K2s`, "different" by the decision rule); smoothing against the raw reading: −1.16% and −3.31%.
+- **No RL advantage from this kind of partial observability.** The smoothing rule uses the model's mean degradation per interval, which DDQN has to learn from data; with it a fixed-gain filter does as well as the agent with three readings. (Interpretation.)
+- **Value of exact readings:** at 20% noise the best policy is still 4.9% (`gp_K2`) and 6.8% (`gp_K2s`) above the rule without noise.
+- **Not tested:** a longer history, a filter whose gain changes with the time since the replacement (Kalman), noise on a six-component machine.
+
+### E20–E23: code and commands (the E21 retuning and the E23 controls were not run)
+
+Everything below was implemented and tested with the test suite (`python -m pytest -q tests`, which passed on 2026-12-07 and, with the 2026-12-10 changes, on 2026-12-10) and with short trial runs. E20, E21 (re-scoring), E22 and the calendar case of E23 are done (entries above); the E21 retuning and the E23 controls without calendar were not run.
 
 | Experiment | What was added | Commands (project root) |
 |---|---|---|
 | E20 inspection interval | scenarios `<base>_tau5`, `<base>_tau20` for `cpp_A`, `gp_K2`, `gp_K2s`, `gp_K4` | `python -m scripts.run_batch results/jobs_e20_rules.txt --workers 8 --prefix e20r --module scripts.headroom` and `python -m scripts.run_batch results/jobs_e20.txt --workers 14 --prefix e20`, then `python -m scripts.analyze_gap --scenario gp_K2_tau5 gp_K2_tau20 gp_K2s_tau5 gp_K2s_tau20 cpp_A_tau5 cpp_A_tau20 gp_K4_tau5 gp_K4_tau20` |
 | E21 gamma step | scenarios `<base>_eta05`, `<base>_eta02`; `scripts/eta_check.py` | `python -m scripts.eta_check --base gp_K2 gp_K2s gp_K4` first; the retuning and retraining jobs (`results/jobs_e21_rules.txt`, then `results/jobs_e21.txt`, same `run_batch` form as the others) only on the condition under the amendments |
-| E22 noisy inspection | `Scenario.noise_sd`, `Scenario.history`; scenarios `<base>_n5/n10/n20` and `_n10h3/_n20h3`; `policies/filtered.py`; `scripts/noisy_inspection.py`, `scripts/analyze_noisy.py` | `python -m scripts.run_batch results/jobs_e22_rules.txt --workers 6 --prefix e22r --module scripts.noisy_inspection` and `python -m scripts.run_batch results/jobs_e22.txt --workers 14 --prefix e22`, then `python -m scripts.analyze_noisy --base gp_K2 gp_K4 --noise 5 10 20` |
+| E22 noisy inspection | `Scenario.noise_sd`, `Scenario.history`; scenarios `<base>_n5/n10/n20` and `_n10h3/_n20h3`; `policies/filtered.py`; `scripts/noisy_inspection.py`, `scripts/analyze_noisy.py` | `python -m scripts.run_batch results/jobs_e22_rules.txt --workers 6 --prefix e22r --module scripts.noisy_inspection` and `python -m scripts.run_batch results/jobs_e22.txt --workers 14 --prefix e22`, then `python -m scripts.analyze_noisy --base gp_K2 gp_K2s --noise 5 10 20` (scenarios as amended on 2026-12-10) |
 | E23 replacement time | `Scenario.repl_time`; DP with a standstill interval (`cbm/dp.py`); scenarios `<base>_rt1/rt2/rt4`, `gp_K2s_cal4_rt2/rt4` | `python -m scripts.run_batch results/jobs_e23_rules.txt --workers 8 --prefix e23r --module scripts.headroom` and `python -m scripts.run_batch results/jobs_e23.txt --workers 14 --prefix e23`, then `python -m scripts.analyze_gap --scenario gp_K2_rt1 gp_K2_rt2 gp_K2_rt4 gp_K4_rt1 gp_K4_rt2 gp_K4_rt4 gp_K2s_cal4_rt2 gp_K2s_cal4_rt4` |
 
 Job files: `results/jobs_e20.txt` (40 DDQN runs), `jobs_e21.txt` (10), `jobs_e22.txt` (50), `jobs_e23.txt` (40); rule jobs `jobs_e20_rules.txt` (8 scenarios), `jobs_e21_rules.txt` (6), `jobs_e22_rules.txt` (6), `jobs_e23_rules.txt` (8). Estimated time: one DDQN run 5–10 minutes, so 140 runs on 14 workers about 1.5 hours; one rule tuning 15–30 minutes for two components and 1 hour or more for four (the noisy script tunes four filter gains on top of the raw rule, so about five times that).
@@ -840,11 +896,11 @@ This agrees with the teammate's experiment A (E19). `gp_K6s_cal4` is "different"
 
 - **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected. E10 shows that 6.31 is below the optimum of our simulator (6.798), so the cause is a difference in the model, not in training.
 - **`gp_K12` "replace failed"** gives 18.69 against 19.12.
-- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. Replacements that take time, combined with a production calendar, now give one (E23: DDQN is 1.3–3.0% below the best rule and within 0.3% of the optimum). Still open: partial repairs and partial observability (E22).
+- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. Replacements that take time, combined with a production calendar, now give one (E23: DDQN is 1.3–3.0% below the best rule and within 0.3% of the optimum). A noisy inspection (E22) gives none: DDQN with three readings is at parity with a smoothing rule. Still open: partial repairs.
 - **The optimum is known for two components only.** For four and six components rules and DDQN are compared with each other.
 - **Rule tuning is noisy.** With 300 episodes per candidate one of 64 conditions in E11 was mistuned by 1.8 percentage points; conditions with rare, costly failures need more episodes.
 - **Not yet run**: the condition sweep with four components and trained agents (`f4_*` scenarios).
-- **Not yet run**: tabular agents with more training for fine tables (E18). Inspection interval (E20) and noisy inspection (E22) are implemented and pre-registered (2026-12-07), results pending. The gamma step (E21) is checked by re-scoring; replacement time (E23) is run for the calendar case only, its no-calendar controls are pending.
+- **Not yet run**: tabular agents with more training for fine tables (E18). Inspection interval (E20) and noisy inspection (E22) were run on 2026-12-10. The gamma step (E21) is checked by re-scoring; replacement time (E23) is run for the calendar case only, its no-calendar controls are pending.
 - **`r_bar`** (the average reward learned by centering) is saved in `config.json` only for runs made after 2026-11-17 20:23. Earlier v2 runs do not have it.
 
 ## Entry template

@@ -1,0 +1,56 @@
+{
+ "scenario": "gp_K2_n10",
+ "noise_sd": 0.1,
+ "policies": {
+  "rule-exact": {
+   "cost_rate": 6.892002000000001,
+   "se": 0.006726111921279452,
+   "failures": 31.305,
+   "rule": [
+    0.6,
+    0.575,
+    0.6,
+    0.6
+   ],
+   "simulations_100ep": 438,
+   "seconds": 466.5,
+   "gap_to_rule_exact_pct": 0.0
+  },
+  "rule-raw": {
+   "cost_rate": 7.030590500000001,
+   "se": 0.00678619801827896,
+   "failures": 31.477,
+   "rule": [
+    0.575,
+    0.575,
+    0.625,
+    0.575
+   ],
+   "simulations_100ep": 309,
+   "seconds": 377.6,
+   "gap_to_rule_exact_pct": 2.010859834341313
+  },
+  "rule-filter": {
+   "cost_rate": 7.021860499999999,
+   "se": 0.006780670895091248,
+   "failures": 31.409,
+   "gain": 0.85,
+   "rule": [
+    0.6,
+    0.575,
+    0.6,
+    0.6
+   ],
+   "simulations_100ep": 1404,
+   "seconds": 1603.1,
+   "gap_to_rule_exact_pct": 1.8841912698226144
+  },
+  "dp-finite": {
+   "cost_rate": 6.8838029999999995,
+   "se": 0.0065549096509053065,
+   "failures": 30.043,
+   "in_model_cost_rate": 6.888210744143251,
+   "gap_to_rule_exact_pct": -0.11896398172838632
+  }
+ }
+}

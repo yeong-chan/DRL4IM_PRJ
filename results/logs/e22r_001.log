@@ -1,0 +1,9 @@
+--scenario gp_K2_n10
+  rule-exact   6.8920 {'rule': [0.6, 0.575, 0.6, 0.6], 'simulations_100ep': 438, 'seconds': 466.5}
+  rule-raw     7.0306 {'rule': [0.575, 0.575, 0.625, 0.575], 'simulations_100ep': 309, 'seconds': 377.6}
+  gain 0.85: validation 5804.74
+  gain 0.7: validation 5807.65
+  gain 0.5: validation 5841.91
+  gain 0.35: validation 5841.90
+  rule-filter  7.0219 {'gain': 0.85, 'rule': [0.6, 0.575, 0.6, 0.6], 'simulations_100ep': 1404, 'seconds': 1603.1}
+  dp-finite    6.8838 {'in_model_cost_rate': 6.888210744143251}

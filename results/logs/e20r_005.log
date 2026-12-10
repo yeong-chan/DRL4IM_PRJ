@@ -1,0 +1,4 @@
+--scenario gp_K4_tau20 --tune-episodes 200
+  rule-blind   12.1482 {'rule': 'two-level (0.45, 0.4, 0.375, 0.45, 0.45, 0.45, 0.45, 0.45)', 'by_level': False, 'simulations_100ep': 1178, 'seconds': 869.8}
+== gp_K4_tau20: reference rule-blind 12.1482
+   rule-blind   12.1482  gap +0.0000 ¡¾ 0.0000 (+0.00%)

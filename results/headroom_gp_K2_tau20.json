@@ -1,0 +1,41 @@
+{
+ "scenario": "gp_K2_tau20",
+ "grid": 40,
+ "paths": 20000,
+ "policies": {
+  "dp-finite": {
+   "cost_rate": 7.8504915,
+   "se": 0.011798708200177805,
+   "failures": 44.889,
+   "replacements": 91.185,
+   "in_model_cost_rate": 7.854381077620521,
+   "seconds": 194.0,
+   "gap": 0.0,
+   "gap_se": 0.0,
+   "gap_pct": 0.0
+  },
+  "dp-stationary": {
+   "cost_rate": 7.8506085,
+   "se": 0.011801557682843885,
+   "failures": 44.89,
+   "replacements": 91.194,
+   "gap": 0.000117,
+   "gap_se": 0.00011925196867151534,
+   "gap_pct": 0.0014903525467163425
+  },
+  "rule-blind": {
+   "cost_rate": 7.850648499999999,
+   "se": 0.011829611972383844,
+   "failures": 44.872,
+   "replacements": 91.427,
+   "rule": "two-level (0.375, 0.1, 0.4, 0.4)",
+   "by_level": false,
+   "simulations_100ep": 997,
+   "seconds": 679.4,
+   "gap": 0.00015700000000001157,
+   "gap_se": 0.0005923615815051177,
+   "gap_pct": 0.0019998747849101113
+  }
+ },
+ "reference": "dp-finite"
+}

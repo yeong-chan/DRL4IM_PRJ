@@ -123,3 +123,12 @@ def test_history_is_reset_for_replaced_component():
     obs, *_ = env.step(1)                                         # replace component 0 only
     assert obs[4] == 0.0 and obs[6] == 0.0                        # its older readings are reset to 0
     assert obs[5] != 0.0                                          # component 1 keeps its history
+
+
+def test_noise_is_reproducible_from_the_first_seed():
+    """Training seeds only the first episode (later resets pass no seed): the noise must still repeat run to run."""
+    def readings():
+        env = CBMEnv(SCENARIOS["gp_K2_n10"])
+        env.reset(seed=0)
+        return [env.reset()[0][2:4].tolist() for _ in range(3)]
+    assert readings() == readings()

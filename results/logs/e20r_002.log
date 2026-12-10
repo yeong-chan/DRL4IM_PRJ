@@ -1,0 +1,8 @@
+--scenario gp_K2s_tau5
+  dp-finite    3.9131 {'in_model_cost_rate': 3.9136043573406165, 'seconds': 54.4}
+  dp-stationary 3.9216 {}
+  rule-blind   3.9323 {'rule': 'two-level (0.325, 0.475, 0.9, 0.8)', 'by_level': False, 'simulations_100ep': 1384, 'seconds': 2285.0}
+== gp_K2s_tau5: reference dp-finite 3.9131
+   dp-finite    3.9131  gap +0.0000 ¡¾ 0.0000 (+0.00%)
+   dp-stationary 3.9216  gap +0.0085 ¡¾ 0.0008 (+0.22%)
+   rule-blind   3.9323  gap +0.0192 ¡¾ 0.0028 (+0.49%)
