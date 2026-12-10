@@ -1,0 +1,8 @@
+--scenario gp_K2_rt2
+  dp-finite    8.1338 {'in_model_cost_rate': 8.135675493871512, 'seconds': 155.6}
+  dp-stationary 8.1387 {}
+  rule-blind   8.1383 {'rule': 'two-level (0.5, 0.6, 0.75, 0.65)', 'by_level': False, 'simulations_100ep': 1195, 'seconds': 997.3}
+== gp_K2_rt2: reference dp-finite 8.1338
+   dp-finite    8.1338  gap +0.0000 ¡¾ 0.0000 (+0.00%)
+   dp-stationary 8.1387  gap +0.0050 ¡¾ 0.0010 (+0.06%)
+   rule-blind   8.1383  gap +0.0046 ¡¾ 0.0058 (+0.06%)

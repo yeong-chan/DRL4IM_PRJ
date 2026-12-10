@@ -1,0 +1,72 @@
+{
+ "scenario": "gp_K2s_cal4_rt4",
+ "run": "rule-phase3_gp_K2s_cal4_rt4",
+ "ref": "dp",
+ "episodes": 200,
+ "reps": 20,
+ "states": 20000,
+ "disagreements": 1406,
+ "ref_cost_rate": 4.818410999999999,
+ "gap_direct_pct": 3.7126554791610777,
+ "gap_direct_se_pct": 0.515532858020036,
+ "gap_lemma_pct": 3.391733655692994,
+ "gap_lemma_se_pct": 0.12490255366231992,
+ "by_type": {
+  "no visit (reference visits)": {
+   "count": 710,
+   "share_of_states": 0.0355,
+   "contribution_pct": 0.9309606389817789,
+   "loss_pct": 0.9309606389817789,
+   "gain_pct": 0.0,
+   "mean_adv": 12.635918263202344,
+   "contribution_se_pct": 0.0
+  },
+  "replaces fewer": {
+   "count": 22,
+   "share_of_states": 0.0011,
+   "contribution_pct": 0.014926539033116295,
+   "loss_pct": 0.014926539033116295,
+   "gain_pct": 0.0,
+   "mean_adv": 6.538381806281538,
+   "contribution_se_pct": 0.0
+  },
+  "replaces more": {
+   "count": 117,
+   "share_of_states": 0.00585,
+   "contribution_pct": 0.06970107499425776,
+   "loss_pct": 0.06970107499425776,
+   "gain_pct": 0.0,
+   "mean_adv": 5.740998742977035,
+   "contribution_se_pct": 0.0
+  },
+  "visit (reference does not)": {
+   "count": 557,
+   "share_of_states": 0.02785,
+   "contribution_pct": 2.376145402683841,
+   "loss_pct": 2.376145402683841,
+   "gain_pct": 0.0,
+   "mean_adv": 41.11039549691651,
+   "contribution_se_pct": 0.0
+  }
+ },
+ "seconds": 10.4,
+ "closure_ok": true,
+ "by_peak": {
+  "0": 0.9737389702455204,
+  "1": 2.4179946854474745
+ },
+ "by_position": {
+  "0": 0.18254543465168402,
+  "1": 0.13373425743210762,
+  "2": 0.02447955614682181,
+  "3": 0.4579177297568155,
+  "4": 0.17506199225809133,
+  "5": 0.001661945674348321,
+  "6": 0.09687603696654688,
+  "7": 0.26108501077432555,
+  "8": 0.19033236864288322,
+  "9": 1.86803932338937
+ },
+ "learned_better_pct": 0.0,
+ "learned_worse_pct": 3.391733655692995
+}

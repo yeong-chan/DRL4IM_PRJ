@@ -1,0 +1,4 @@
+--scenario gp_K2s_cal8_rt2
+--scenario gp_K2s_cal8_rt4
+--scenario gp_K2_cal4_rt2
+--scenario gp_K2_cal4_rt4

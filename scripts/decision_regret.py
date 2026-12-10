@@ -19,9 +19,13 @@ Reference policies:
 --check-grid (two components, rule reference): also evaluates the rule exactly on the DP grid and
 compares that A^mu with the rollout estimate at every disagreement, to validate the rollouts.
 
+The policy under test can also be a rule (E32): --run rule:<method>, e.g. where the best rule loses to the optimum.
+
 Run from the project root:
   python -m scripts.decision_regret --scenario gp_K6s_cal8 --ref rule-phase2 --run ddqn-v2_gp_K6s_cal8_s0
-Writes results/regret_<run>_vs_<ref>.csv (one row per disagreement) and .json (decomposition by type).
+  python -m scripts.decision_regret --scenario gp_K2s_cal4_rt2 --ref dp --run rule:rule-phase3 --episodes 200
+Writes results/regret_<run>_vs_<ref>.csv (one row per disagreement) and .json (decomposition by type);
+for a rule <run> is <method>_<scenario>.
 """
 import argparse
 import json
@@ -127,7 +131,7 @@ def believed_gap(agent, obs, a, b):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--scenario", required=True, choices=SCENARIOS)
-    p.add_argument("--run", required=True, help="folder in results/ of the learned policy")
+    p.add_argument("--run", required=True, help="folder in results/ of the learned policy, or rule:<method> for a tuned rule")
     p.add_argument("--ref", required=True, help="rule method in headroom_<scenario>.json, or 'dp' (two components)")
     p.add_argument("--episodes", type=int, default=100)
     p.add_argument("--reps", type=int, default=20)
@@ -139,7 +143,9 @@ def main():
     torch.set_num_threads(1)
     sc = SCENARIOS[args.scenario]
     K, L = sc.K, len(sc.c_D_profile)
-    agent = load_agent(Path("results") / args.run)
+    is_rule = args.run.startswith("rule:")
+    agent = load_rule(sc, args.run[5:]) if is_rule else load_agent(Path("results") / args.run)
+    label = f"{args.run[5:]}_{sc.name}" if is_rule else args.run
     grid = None
     if args.ref == "dp" or args.check_grid:
         from cbm.dp import DPPolicy, GridModel
@@ -164,6 +170,8 @@ def main():
         obs, _ = env.reset(seed=EP_SEED + ep)
         if hasattr(mu, "reset"):
             mu.reset()
+        if is_rule and hasattr(agent, "reset"):
+            agent.reset()
         total, adv_sum, done = 0.0, 0.0, False
         while not done:
             t = env.j
@@ -179,7 +187,8 @@ def main():
                        **{f"r{i + 1}": float(env.d[i] / sc.delta[i]) for i in range(K)},
                        "n_failed": int(failed.sum()), "a_learned": a, "a_ref": b,
                        "n_learned": int(av.sum()), "n_ref": int(bv.sum()),
-                       "type": decision_type(failed, av, bv), "believed": believed_gap(agent, obs, a, b)}
+                       "type": decision_type(failed, av, bv),
+                       "believed": float("nan") if is_rule else believed_gap(agent, obs, a, b)}
                 if grid is not None:
                     grid.t = t
                     q = grid.q_values(obs)
@@ -207,12 +216,12 @@ def main():
     adv = np.array(ep_adv)
     se = lambda x: float(np.std(x, ddof=1) / np.sqrt(len(x)))
     df = pd.DataFrame(rows)
-    out = Path("results") / f"regret_{args.run}_vs_{args.ref}"
+    out = Path("results") / f"regret_{label}_vs_{args.ref}"
     df.to_csv(f"{out}.csv", index=False)
     ref_rate = float(ref_cost.mean() / sc.H + sc.c_I * sc.n_steps / sc.H)
     pct = lambda total: 100 * total / args.episodes / sc.H / ref_rate      # a total over all episodes -> % of the reference cost rate
     summary = {
-        "scenario": sc.name, "run": args.run, "ref": args.ref, "episodes": args.episodes, "reps": args.reps,
+        "scenario": sc.name, "run": label, "ref": args.ref, "episodes": args.episodes, "reps": args.reps,
         "states": int(sc.n_steps * args.episodes), "disagreements": len(df),
         "ref_cost_rate": ref_rate,
         "gap_direct_pct": 100 * float(direct.mean()) / sc.H / ref_rate, "gap_direct_se_pct": 100 * se(direct) / sc.H / ref_rate,
@@ -242,7 +251,7 @@ def main():
             summary["grid_check"] = {"mean_diff": float(diff.mean()), "mean_diff_se": se(diff.to_numpy()),
                                      "share_abs_z_above_2": float((z.abs() > 2).mean())}
     Path(f"{out}.json").write_text(json.dumps(summary, indent=1))
-    print(f"== {args.run} vs {args.ref}: {len(df)} disagreements in {summary['states']} states")
+    print(f"== {label} vs {args.ref}: {len(df)} disagreements in {summary['states']} states")
     print(f"   gap measured {summary['gap_direct_pct']:+.2f}% ± {summary['gap_direct_se_pct']:.2f} | "
           f"sum of advantages {summary['gap_lemma_pct']:+.2f}% ± {summary['gap_lemma_se_pct']:.2f} | closure {'ok' if summary['closure_ok'] else 'FAILED'}")
     for typ, v in sorted(summary["by_type"].items(), key=lambda kv: -kv[1]["contribution_pct"]):

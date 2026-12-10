@@ -640,7 +640,7 @@ Details that fix the experiments:
 
 ### E23 (F). Replacement takes time, with a production calendar (Dec 10)
 
-Only the main case was run: `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4` (2 rule tunings plus the optimum, 10 DDQN-v2 runs, 1000 test episodes each). `python -m scripts.analyze_gap --scenario gp_K2s_cal4_rt2 gp_K2s_cal4_rt4`. The controls without calendar (`gp_K2_rt*`, `gp_K4_rt*`, `results/jobs_e23*.txt` lines without `cal4`) were **not run**.
+Only the main case was run: `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4` (2 rule tunings plus the optimum, 10 DDQN-v2 runs, 1000 test episodes each). `python -m scripts.analyze_gap --scenario gp_K2s_cal4_rt2 gp_K2s_cal4_rt4`. The controls without calendar (`gp_K2_rt*`, `gp_K4_rt*`, `results/jobs_e23*.txt` lines without `cal4`) were **not run** at first; they were run later the same day (entry "E23 controls").
 
 | Scenario | Optimum | Stationary | `rule-blind` | `rule-phase2` | `rule-phase3` (best rule) | DDQN-v2 (5 seeds) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -653,7 +653,7 @@ Only the main case was run: `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4` (2 rule tuni
 - **The gap comes from the stop.** Without a stop (`gp_K2s_cal4`, E19) DDQN is at parity with the best calendar rule (−0.20%). With a stop of 2 the gap is −1.29%, with 4 it is −3.00%. Here the exact optimum shows that the best tuned rule leaves 1.6% and 3.2% unused.
 - **The agent is not just lucky:** it sits within 0.7% of the optimum in every seed, and the best rule is 1.6–3.2% above it. So the loss is a limit of the rule family (thresholds per calendar phase, `rule-phase3`), not of the tuning.
 - **Not tested:** why. A plausible reading is that the rules cannot trade the stop (which cuts the working time of the interval and is costed at that interval's calendar rate) against the calendar phase, but no experiment here separates that from other causes. Cheap next steps: a rule family with more phases or per-phase two-level thresholds; the no-calendar controls `gp_K2_rt*` to confirm that the stop alone is harmless (Q11, first part).
-- The pre-registered part (stop acts like a set-up cost without calendar) is **untested**, because the controls were not run.
+- The pre-registered part (stop acts like a set-up cost without calendar) was untested when this entry was written; the controls were run later the same day and support it (see "E23 controls" below).
 
 ### E20 (B). Does the inspection interval change how much a rule loses? (Dec 10, 17:06–17:59)
 
@@ -704,9 +704,9 @@ The optimum with exact readings (DP) is 6.884 (`gp_K2`) and 2.863 (`gp_K2s`); th
 - **Value of exact readings:** at 20% noise the best policy is still 4.9% (`gp_K2`) and 6.8% (`gp_K2s`) above the rule without noise.
 - **Not tested:** a longer history, a filter whose gain changes with the time since the replacement (Kalman), noise on a six-component machine.
 
-### E20–E23: code and commands (the E21 retuning and the E23 controls were not run)
+### E20–E23: code and commands (the E21 retuning was not run; the E23 controls were run later, see "E23 controls")
 
-Everything below was implemented and tested with the test suite (`python -m pytest -q tests`, which passed on 2026-12-07 and, with the 2026-12-10 changes, on 2026-12-10) and with short trial runs. E20, E21 (re-scoring), E22 and the calendar case of E23 are done (entries above); the E21 retuning and the E23 controls without calendar were not run.
+Everything below was implemented and tested with the test suite (`python -m pytest -q tests`, which passed on 2026-12-07 and, with the 2026-12-10 changes, on 2026-12-10) and with short trial runs. E20, E21 (re-scoring), E22 and the calendar case of E23 are done (entries above); the E21 retuning was not run. The E23 controls without calendar were run at 18:49 (entry "E23 controls").
 
 | Experiment | What was added | Commands (project root) |
 |---|---|---|
@@ -863,6 +863,24 @@ Seed ranges of the gap: `cal8` +0.42 to +0.74 (800k) and +0.21 to +0.64 (2M); `c
 - **Budget comparison with E25.** At about 2.2M simulated steps (2M training + validation) DDQN reaches 5.099 with the calendar, while the rule tuned with 3.7M steps reaches 5.228 and needs 51M to reach 5.077. Under the cap the rule is ahead at every budget measured: 5.574 at 0.74M against DDQN's 5.595 at 2.2M.
 - Confounds stated before the run apply: the exploration period and the learning-rate decay stretch with the training length.
 
+### E27. Does the gap grow with the number of components? (13:18–14:19)
+
+`gp_K4s` = components 1–4 of `gp_K6s` (and `gp_K2s` = components 1–2), each with the calendar of ratio 8 and with a cap of half the components (1, 2, 3 replacements per visit). New runs: `results/jobs_e27_rules.txt` (three rule tunings with `scripts.headroom`, `--families`, 200 tuning episodes per candidate) and `results/jobs_e27.txt` (DDQN-v2, 5 seeds, 200k steps, for `gp_K4s`, `gp_K4s_cal8`, `gp_K4s_cap2`). Then `scripts.analyze_gap` on the nine scenarios into `results/gap_table_e27.csv`. 1000 test episodes. No hypothesis.
+
+DDQN-v2 − best tuned rule with the same information (%, mean over 5 seeds, range in brackets):
+
+| Components (joint actions) | Base | Calendar ratio 8 | Cap of half the components |
+|---|---:|---:|---:|
+| 2 (4) | −0.17 (−0.27 to −0.08) | +0.04 (−0.17 to +0.29) | −0.07 (−0.22 to +0.04) |
+| 4 (16) | −0.42 (−0.61 to −0.16) | +0.09 (−0.07 to +0.32) | +0.12 (−0.13 to +0.39) |
+| 6 (64) | +0.51 (+0.19 to +1.10) | +1.70 (+1.05 to +2.45), different | +1.46 (+1.24 to +1.76), different |
+
+Best rules for four components: two-level (base), `rule-phase2` (calendar), `rule-advance` (cap).
+
+- **Up to four components DDQN is at parity in all three conditions**, and every 90% interval lies inside ±1% (equivalent).
+- **The gap appears only at six components, and only with the calendar or the cap.** The base six-component machine stays at parity.
+- This fits E26 and E29, where DDQN loses on which components to replace: the number of joint actions grows as 2^K (inference; the number of components and the number of joint actions change together and are not separated here).
+
 ### E28. Is the single tuned rule a fair reference? (13:12–14:47)
 
 Two parts. (1) `python -m scripts.analyze_gap` on all 18 scenarios with the new secondary measures (90% t-interval over the five seeds, verdict at ±1%, tail of the episode costs). (2) `python -m scripts.run_batch results/jobs_e28.txt --workers 4 --prefix e28 --module scripts.headroom`: the full tuning procedure repeated on tuning episodes 1000–1199 and 2000–2199 (`--tune-seed`), validation and test episodes unchanged.
@@ -890,17 +908,114 @@ This agrees with the teammate's experiment A (E19). `gp_K6s_cal4` is "different"
 - In the repeat on episodes 2000–2199 under the cap, the priority by margin was chosen over the priority by level (both are tuned; E14), so the choice of priority is itself affected by tuning noise.
 - A bug was found on the way: `scripts/analyze_gap.py` matched result folders with a glob, so for `gp_K4` and `gp_K6s` it could read a rule of a perturbed machine (`gp_K4_shared50` matches `gp_K4_s*`). Fixed by matching the folder name exactly; `scripts/eval_cross.py` got the same guard. The page, the README and earlier log entries use other code and were not affected.
 
+### Plan for the E23 controls and E32, written before they were run (18:50)
+
+- **E23 controls (Q11, first part), as planned on 2026-12-07:** `gp_K2_rt1`, `gp_K2_rt2`, `gp_K2_rt4` (with the optimum) and `gp_K4_rt1`, `gp_K4_rt2`, `gp_K4_rt4`, without a calendar. Prediction as registered: the stop acts like a set-up cost per visit, the two-level rule stays within 1% of the optimum for two components at every stop length, and DDQN-v2 (5 seeds) is at parity with the rule by the decision rule of this log. Jobs: the lines of `results/jobs_e23_rules.txt` and `results/jobs_e23.txt` without `cal4`, copied to `results/jobs_e23c_rules.txt` and `results/jobs_e23c.txt`. If a control fails, the stop alone is enough to defeat the rule and the calendar is not needed for the E23 result.
+- **E32. Where does the best rule lose to the optimum in E23?** `scripts/decision_regret.py` with the rule as the policy under test (new option `--run rule:<method>`) and the exact optimum as reference (`--ref dp`). The gap of the rule is then the sum of A*(s, a_rule) over the states the rule visits, split by the type of disagreement and by calendar position. 200 episodes for `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4` with `rule-phase3` (the best rule), and DDQN-v2 seed 0 as a contrast.
+  - Sanity check: the sum of the advantages agrees with the measured gap within 2 SE, and the measured gap is near the +1.6% and +3.2% of E23.
+  - Prediction: more than half of the rule's loss is at off-peak positions where the optimum replaces and the rule does not, or replaces more components than the rule: the optimum moves replacements ahead of the peak so that the stop falls in cheap time, which the one extra threshold of `rule-phase3` captures only in part.
+  - Verdict: a type of disagreement or a group of calendar positions is named as the cause if it carries at least half of the summed advantage.
+
+### E32. Where does the best rule lose to the optimum in E23? (19:00–19:10)
+
+`python -m scripts.decision_regret --scenario gp_K2s_cal4_rt2 --ref dp --run rule:rule-phase3 --episodes 200`, the same for `rt4`, and both with `--run ddqn-v2_gp_K2s_cal4_rt<t>_s0`. 200 episodes (seeds 30000+), exact A* from the DP grid at every state where the action differs. Visits by calendar position on the same episodes: `results/e32_visits_by_position.json`. Contributions in % of the optimum's cost rate.
+
+| | `rule-phase3`, stop 2 | `rule-phase3`, stop 4 | DDQN-v2 seed 0, stop 2 | DDQN-v2 seed 0, stop 4 |
+|---|---:|---:|---:|---:|
+| Gap measured on these episodes (%) | +1.40 ± 0.42 | +3.71 ± 0.52 | +0.53 ± 0.28 | +0.85 ± 0.39 |
+| Sum of the advantages (%) | +1.61 ± 0.08 | +3.39 ± 0.12 | +0.35 ± 0.03 | +0.47 ± 0.03 |
+| States where the action differs from the optimum | 1086 (5.4%) | 1406 (7.0%) | 503 (2.5%) | 477 (2.4%) |
+| At peak positions 5–9 | +1.06 | +2.42 | +0.27 | +0.34 |
+| of which: replaces at position 9, the optimum waits | +0.67 | +1.85 | +0.08 | +0.03 |
+| At off-peak positions 0–4 | +0.55 | +0.97 | +0.08 | +0.13 |
+| of which: does less than the optimum (no visit, or fewer components) | +0.48 | +0.43 | +0.05 | +0.12 |
+
+Replacement visits per calendar cycle (stop 2 / stop 4):
+
+| Position | 0 (first off-peak) | 4 (last off-peak) | 9 (last peak) |
+|---|---:|---:|---:|
+| Optimum | 0.25 / 0.35 | 0.64 / 0.87 | 0.14 / 0.14 |
+| DDQN-v2 seed 0 | 0.27 / 0.38 | 0.67 / 0.84 | 0.13 / 0.12 |
+| `rule-phase3` | 0.09 / 0.13 | 0.49 / 0.69 | 0.25 / 0.30 |
+
+- **Sanity check passed.** In all four runs the sum of the advantages agrees with the measured gap within 2 SE. The rule's gap on these 200 episodes (+1.40% and +3.71%) is near the +1.58% and +3.21% of E23.
+- **Prediction rejected.** Off-peak states where the rule does less than the optimum carry about 30% (stop 2) and 12% (stop 4) of the rule's loss, not more than half.
+- **The loss is at the peak.** Peak positions carry two thirds (stop 2) and 71% (stop 4) of it. The largest single part is the last peak inspection: the rule replaces there and the optimum waits, 42% and 55% of the loss.
+- **What the optimum does:** it moves replacements from the last peak inspection to the next one, the first off-peak inspection, where the stop costs a quarter (multiplier 0.4 against 1.6), and it replaces more at the last off-peak inspection. DDQN does the same (rows above); it disagrees with the optimum in a half (stop 2) to a third (stop 4) as many states as the rule, and its small loss is spread over positions.
+- **Why the rule cannot (interpretation, tested in E33):** its thresholds depend on the phase only; position 9 shares the peak thresholds, so the rule has no way to wait one inspection for the cheap interval. DDQN sees the position in the cycle and learns a different action for position 9.
+
+### E23 controls. Replacement takes time, no calendar (18:49–19:11)
+
+`results/jobs_e23c_rules.txt` (6 rule tunings, `scripts.headroom`, plus the optimum for two components) and `results/jobs_e23c.txt` (30 DDQN-v2 runs, 5 seeds each), then `python -m scripts.analyze_gap --scenario gp_K2_rt1 gp_K2_rt2 gp_K2_rt4 gp_K4_rt1 gp_K4_rt2 gp_K4_rt4 --out results/gap_table_e23c.csv`. 1000 test episodes each.
+
+| Scenario | Optimum | Tuned rule (vs optimum) | DDQN-v2 (vs optimum) | DDQN − rule (seeds) | 90% interval, ±1% |
+|---|---:|---:|---:|---:|---|
+| `gp_K2_rt1` | 7.5825 | 7.5915 (+0.12%) | 7.5887 ± 0.0064 (+0.08%) | −0.04% (−0.12 to +0.07) | −0.12 to +0.04, equivalent |
+| `gp_K2_rt2` | 8.1338 | 8.1383 (+0.06%) | 8.1377 ± 0.0030 (+0.05%) | −0.01% (−0.06 to +0.04) | −0.04 to +0.03, equivalent |
+| `gp_K2_rt4` | 8.9194 | 8.9418 (+0.25%) | 8.9326 ± 0.0032 (+0.15%) | −0.10% (−0.14 to −0.05) | −0.14 to −0.07, equivalent |
+| `gp_K4_rt1` | – | 11.7310 | 11.7424 ± 0.0086 | +0.10% (−0.01 to +0.18) | +0.03 to +0.17, equivalent |
+| `gp_K4_rt2` | – | 12.0345 | 12.0453 ± 0.0070 | +0.09% (−0.00 to +0.15) | +0.03 to +0.15, equivalent |
+| `gp_K4_rt4` | – | 12.6726 | 12.6186 ± 0.0085 | −0.43% (−0.48 to −0.31) | −0.49 to −0.36, equivalent |
+
+The tuned rule is the better of the single-threshold and the two-level rule on the validation episodes: two-level for two components, single thresholds per component for four (for example `single (0.75, 0.8, 0.75, 0.75)` at stop 4).
+
+- **Q11, first part, supported.** Without a calendar the tuned rule stays within 0.25% of the optimum for two components at every stop length, and DDQN-v2 is at parity with the rule in all six scenarios (largest mean gap 0.43%, all 90% intervals inside ±1%).
+- **So the E23 result needs the calendar.** A stop alone acts like a set-up cost per visit, which the rule handles. The rule loses only when the stop meets a downtime cost that changes over time (E23: 1.3% and 3.0% behind DDQN); E32 located that loss at the last peak inspection.
+- **A small trend for four components:** at stop 4 DDQN is cheaper than the rule in all five seeds (−0.31% to −0.48%), within the parity band. Not followed up.
+
+### Plan for E33, written after E32 and before E33 was run (19:05)
+
+E32 (entry to follow) found that the best calendar rule loses most at the peak, and most of all at the last peak inspection (position 9), where it replaces and the optimum waits one inspection so that the stop falls in the cheap off-peak interval.
+
+- **E33. Does a threshold for the last peak inspection close the gap?** `rule-phase4` = `rule-phase3` with a fourth group of thresholds for position 9. Tuned by `scripts/phase_rule.py` with the grid, tuning episodes (300, seed 0) and weights of `scripts/headroom.py`, starting from the tuned `rule-phase3` with the peak thresholds copied to the new group (this start reproduces `rule-phase3` exactly; checked on 50 episodes). Scored on the usual 1000 test episodes. `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4`.
+- Prediction: the gap of the rule to the optimum falls to at most 60% of that of `rule-phase3` (from +1.58% and +3.21%) at both stop lengths, because position 9 carries 42% and 55% of the summed advantage in E32. DDQN-v2 may then be at parity with the rule at `rt2`.
+- Verdict: E32's reading (the rule lacks a threshold for the last peak inspection) is confirmed if the prediction holds at both stop lengths; if the gap falls by less than 20%, the rule family cannot express the deferral and the reading is wrong or incomplete.
+
+### E33. A threshold group for the last peak inspection (18:54–19:30)
+
+`python -m scripts.phase_rule --scenario gp_K2s_cal4_rt2` and the same for `rt4`, as planned above (300 tuning episodes, seed 0; 1000 test episodes). Groups of calendar positions: 0–3 off-peak, 4 last off-peak, 5–8 peak, 9 last peak. Outputs: `results/rule-phase4_<scenario>_s0/eval.csv`, `results/phase4_<scenario>.json`. Tuning took 27 and 35 minutes on one core.
+
+| Stop | `rule-phase3` − optimum | `rule-phase4` − optimum | Share of the gap removed | DDQN-v2 − `rule-phase4` (5 seeds) |
+|---|---:|---:|---:|---:|
+| 2 | +1.58% | +0.60% ± 0.17 | 62% | −0.32% (−0.49 to +0.05), parity |
+| 4 | +3.21% | +1.06% ± 0.19 | 67% | −0.93% (−0.99 to −0.84), parity |
+
+Tuned thresholds (component 1, component 2; lower then upper):
+
+| Stop | Peak (5–8), upper | Last peak (9), lower | Last peak (9), upper |
+|---|---|---|---|
+| 2 | 0.8, 0.725 | 0.5, 0.5 | 0.85, 0.85 |
+| 4 | 0.75, 0.75 | 0.275, 0.85 | 0.9, 0.9 |
+
+- **Prediction holds at both stop lengths; E32's reading is confirmed.** The new group removes 62% and 67% of the gap to the optimum (at least 40% was required). Measured directly on the same episodes, `rule-phase4` is 0.97% and 2.09% cheaper than `rule-phase3` (SE 0.17 and 0.20).
+- **The tuned rule waits at the last peak inspection:** its upper thresholds there (0.85–0.9) are above the peak ones (0.725–0.8), so it replaces at position 9 only when a component is close to failure.
+- **DDQN and the extended rule are at parity** by the decision rule at both stop lengths. At stop 4 DDQN is still cheaper in all five seeds (−0.84% to −0.99%), just under the 1% threshold; DDQN is 0.12% above the optimum there, the rule 1.06%.
+- So the only condition in which DDQN clearly beat a tuned rule with the same information (E23) came from a missing parameter group in the rule, not from information the rule lacked. DDQN found the deferral without any change to its set-up; the rule needed the exact decomposition with DP (E32) to show what was missing.
+- Caveat: the fourth group was designed after seeing E32 (the prediction and verdict were written before the run). It is checked on one two-component machine only.
+
 ---
+
+### Plan for E34, written before it was run (Dec 10, 20:45)
+
+E33 added a fourth threshold group (the last peak inspection) after seeing E32, and checked it on the machine it was designed on (`gp_K2s_cal4_rt2`, `rt4`). E34 checks it on conditions that played no part in the design.
+
+- **Question:** does `rule-phase4` close most of the gap of `rule-phase3` to the optimum on held-out conditions, and is DDQN then at parity with it?
+- **Held-out scenarios** (two components, so the exact optimum is known): `gp_K2s_cal8_rt2`, `gp_K2s_cal8_rt4` (same machine, peak/off-peak ratio 8 instead of 4) and `gp_K2_cal4_rt2`, `gp_K2_cal4_rt4` (the paper's two-component GP machine, ratio 4).
+- **Runs, unchanged protocol:** `scripts.headroom` (optimum, `rule-blind`, `rule-phase2`, `rule-phase3`; 300 tuning episodes, seed 0), then `scripts.phase_rule` (`rule-phase4` from the tuned `rule-phase3`), DDQN-v2 with 5 seeds and the E23 flags, 1000 test episodes. `results/jobs_e34_rules.txt`, `results/jobs_e34.txt`.
+- **Prediction:** in every scenario where `rule-phase3` is at least 1% above the optimum, `rule-phase4` removes at least 40% of that gap, and DDQN-v2 − `rule-phase4` is parity by the decision rule. A scenario where `rule-phase3` is within 1% of the optimum is reported but does not count.
+- **Verdict:** confirmed if the prediction holds in every scenario that counts; partly confirmed if in some; the fourth group does not generalise if it removes less than 20% of the gap in any scenario that counts.
+- **Sanity checks:** the optimum is not above any policy by more than 2 SE; `rule-phase4` is not worse than `rule-phase3` on the tuning episodes (it starts from it); DDQN-v2 is within 1% of the optimum, as in E23.
+- **Deadline:** all runs end before Dec 12.
 
 ## Open issues
 
 - **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected. E10 shows that 6.31 is below the optimum of our simulator (6.798), so the cause is a difference in the model, not in training.
 - **`gp_K12` "replace failed"** gives 18.69 against 19.12.
-- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. Replacements that take time, combined with a production calendar, now give one (E23: DDQN is 1.3–3.0% below the best rule and within 0.3% of the optimum). A noisy inspection (E22) gives none: DDQN with three readings is at parity with a smoothing rule. Still open: partial repairs.
+- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. Replacements that take time, combined with a production calendar, gave one (E23: DDQN is 1.3–3.0% below the best rule and within 0.3% of the optimum), until a threshold group for the last peak inspection brought the rule to parity (E33). Without the calendar the stop alone gives none (E23 controls). A noisy inspection (E22) gives none: DDQN with three readings is at parity with a smoothing rule. Still open: partial repairs.
 - **The optimum is known for two components only.** For four and six components rules and DDQN are compared with each other.
 - **Rule tuning is noisy.** With 300 episodes per candidate one of 64 conditions in E11 was mistuned by 1.8 percentage points; conditions with rare, costly failures need more episodes.
 - **Not yet run**: the condition sweep with four components and trained agents (`f4_*` scenarios).
-- **Not yet run**: tabular agents with more training for fine tables (E18). Inspection interval (E20) and noisy inspection (E22) were run on 2026-12-10. The gamma step (E21) is checked by re-scoring; replacement time (E23) is run for the calendar case only, its no-calendar controls are pending.
+- **Not yet run**: tabular agents with more training for fine tables (E18). Inspection interval (E20) and noisy inspection (E22) were run on 2026-12-10. The gamma step (E21) is checked by re-scoring; replacement time (E23) is run with the calendar and, as controls, without it (parity without it).
 - **`r_bar`** (the average reward learned by centering) is saved in `config.json` only for runs made after 2026-11-17 20:23. Earlier v2 runs do not have it.
 
 ## Entry template

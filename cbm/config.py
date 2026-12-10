@@ -183,6 +183,9 @@ def _variants():
         out += [base.with_(name=f"{base.name}_rt{t}", repl_time=float(t)) for t in (1, 2, 4)]
     cal = GP_K2S.with_(name="gp_K2s_cal4", c_D_profile=calendar(4))
     out += [cal.with_(name=f"{cal.name}_rt{t}", repl_time=float(t)) for t in (2, 4)]
+    # E34: held-out check of E33 (stop + calendar) with another calendar ratio and with the paper's two-component machine
+    out += [GP_K2S.with_(name=f"gp_K2s_cal8_rt{t}", c_D_profile=calendar(8), repl_time=float(t)) for t in (2, 4)]
+    out += [GP_K2.with_(name=f"gp_K2_cal4_rt{t}", c_D_profile=calendar(4), repl_time=float(t)) for t in (2, 4)]
     return out
 
 

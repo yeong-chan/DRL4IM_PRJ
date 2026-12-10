@@ -1,0 +1,176 @@
+{
+ "scenario": "cpp_A",
+ "episodes": 1000,
+ "rows": [
+  {
+   "theta": 0.2,
+   "cost_rate": 6.55985565421955,
+   "se": 0.00784962668984551,
+   "inspection": 1.2,
+   "replacement": 4.987640000000001,
+   "downtime": 0.37221565421955033,
+   "failures": 9.98,
+   "replacements": 122.833
+  },
+  {
+   "theta": 0.25,
+   "cost_rate": 6.056471051424176,
+   "se": 0.008305138214569966,
+   "inspection": 1.2,
+   "replacement": 4.41384,
+   "downtime": 0.44263105142417625,
+   "failures": 11.336,
+   "replacements": 109.659
+  },
+  {
+   "theta": 0.3,
+   "cost_rate": 5.57036353343281,
+   "se": 0.008671979555047674,
+   "inspection": 1.2,
+   "replacement": 3.83863,
+   "downtime": 0.5317335334328096,
+   "failures": 12.963,
+   "replacements": 93.2
+  },
+  {
+   "theta": 0.35,
+   "cost_rate": 5.535165453210134,
+   "se": 0.00873702804839709,
+   "inspection": 1.2,
+   "replacement": 3.79267,
+   "downtime": 0.5424954532101347,
+   "failures": 13.155,
+   "replacements": 92.021
+  },
+  {
+   "theta": 0.4,
+   "cost_rate": 5.462341610287613,
+   "se": 0.008732453160385043,
+   "inspection": 1.2,
+   "replacement": 3.71597,
+   "downtime": 0.5463716102876125,
+   "failures": 13.227,
+   "replacements": 88.465
+  },
+  {
+   "theta": 0.45,
+   "cost_rate": 5.341537761292329,
+   "se": 0.00879597697388535,
+   "inspection": 1.2,
+   "replacement": 3.55565,
+   "downtime": 0.58588776129233,
+   "failures": 13.947,
+   "replacements": 83.683
+  },
+  {
+   "theta": 0.5,
+   "cost_rate": 5.184760909424465,
+   "se": 0.009003520611490269,
+   "inspection": 1.2,
+   "replacement": 3.21364,
+   "downtime": 0.7711209094244654,
+   "failures": 16.676,
+   "replacements": 76.343
+  },
+  {
+   "theta": 0.55,
+   "cost_rate": 5.095317025174629,
+   "se": 0.009459583446583998,
+   "inspection": 1.2,
+   "replacement": 2.8949000000000003,
+   "downtime": 1.0004170251746285,
+   "failures": 19.932,
+   "replacements": 68.299
+  },
+  {
+   "theta": 0.6,
+   "cost_rate": 5.086602758944677,
+   "se": 0.009531840913845265,
+   "inspection": 1.2,
+   "replacement": 2.80567,
+   "downtime": 1.0809327589446769,
+   "failures": 21.078,
+   "replacements": 65.939
+  },
+  {
+   "theta": 0.65,
+   "cost_rate": 5.084902425367365,
+   "se": 0.009557483782941415,
+   "inspection": 1.2,
+   "replacement": 2.76877,
+   "downtime": 1.1161324253673652,
+   "failures": 21.659,
+   "replacements": 64.703
+  },
+  {
+   "theta": 0.7,
+   "cost_rate": 5.093747635970376,
+   "se": 0.009923105335569055,
+   "inspection": 1.2,
+   "replacement": 2.64833,
+   "downtime": 1.2454176359703766,
+   "failures": 23.422,
+   "replacements": 61.342
+  },
+  {
+   "theta": 0.75,
+   "cost_rate": 5.205214960715629,
+   "se": 0.010191323792027534,
+   "inspection": 1.2,
+   "replacement": 2.45305,
+   "downtime": 1.552164960715629,
+   "failures": 26.792,
+   "replacements": 57.014
+  },
+  {
+   "theta": 0.8,
+   "cost_rate": 5.491278027465767,
+   "se": 0.01076349385642415,
+   "inspection": 1.2,
+   "replacement": 2.262,
+   "downtime": 2.0292780274657676,
+   "failures": 31.488,
+   "replacements": 52.446
+  },
+  {
+   "theta": 0.85,
+   "cost_rate": 5.656630505285262,
+   "se": 0.011065165786798028,
+   "inspection": 1.2,
+   "replacement": 2.1720300000000003,
+   "downtime": 2.2846005052852623,
+   "failures": 34.062,
+   "replacements": 50.091
+  },
+  {
+   "theta": 0.9,
+   "cost_rate": 5.790713721868227,
+   "se": 0.011468388479887874,
+   "inspection": 1.2,
+   "replacement": 2.1189299999999998,
+   "downtime": 2.4717837218682264,
+   "failures": 35.754,
+   "replacements": 48.789
+  },
+  {
+   "theta": 0.95,
+   "cost_rate": 6.111547281620585,
+   "se": 0.011237548478065304,
+   "inspection": 1.2,
+   "replacement": 2.01084,
+   "downtime": 2.9007072816205848,
+   "failures": 39.634,
+   "replacements": 46.137
+  },
+  {
+   "theta": 1.0,
+   "cost_rate": 6.427819373982968,
+   "se": 0.010828895319773633,
+   "inspection": 1.2,
+   "replacement": 1.8774000000000002,
+   "downtime": 3.3504193739829677,
+   "failures": 43.483,
+   "replacements": 43.038
+  }
+ ]
+}

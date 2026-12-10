@@ -1,0 +1,176 @@
+{
+ "scenario": "gp_K2",
+ "episodes": 1000,
+ "rows": [
+  {
+   "theta": 0.2,
+   "cost_rate": 8.1949435,
+   "se": 0.0032934136744996643,
+   "inspection": 1.2,
+   "replacement": 6.76951,
+   "downtime": 0.22543349999999995,
+   "failures": 9.861,
+   "replacements": 190.223
+  },
+  {
+   "theta": 0.25,
+   "cost_rate": 8.0228245,
+   "se": 0.0036648160699517484,
+   "inspection": 1.2,
+   "replacement": 6.591279999999999,
+   "downtime": 0.23154449999999993,
+   "failures": 10.058,
+   "replacements": 182.057
+  },
+  {
+   "theta": 0.3,
+   "cost_rate": 7.8013935000000005,
+   "se": 0.004048296507466117,
+   "inspection": 1.2,
+   "replacement": 6.35178,
+   "downtime": 0.24961349999999993,
+   "failures": 10.668,
+   "replacements": 172.059
+  },
+  {
+   "theta": 0.35,
+   "cost_rate": 7.5704210000000005,
+   "se": 0.004481874156528154,
+   "inspection": 1.2,
+   "replacement": 6.07577,
+   "downtime": 0.294651,
+   "failures": 11.956,
+   "replacements": 161.905
+  },
+  {
+   "theta": 0.4,
+   "cost_rate": 7.3449275,
+   "se": 0.004962178927997605,
+   "inspection": 1.2,
+   "replacement": 5.76587,
+   "downtime": 0.3790575,
+   "failures": 14.094,
+   "replacements": 151.882
+  },
+  {
+   "theta": 0.45,
+   "cost_rate": 7.1482145,
+   "se": 0.005436945660742608,
+   "inspection": 1.2,
+   "replacement": 5.4269,
+   "downtime": 0.5213144999999999,
+   "failures": 17.406,
+   "replacements": 141.991
+  },
+  {
+   "theta": 0.5,
+   "cost_rate": 6.9895214999999995,
+   "se": 0.006026857830001722,
+   "inspection": 1.2,
+   "replacement": 5.06259,
+   "downtime": 0.7269315000000001,
+   "failures": 21.754,
+   "replacements": 132.006
+  },
+  {
+   "theta": 0.55,
+   "cost_rate": 6.901629,
+   "se": 0.006444291640960531,
+   "inspection": 1.2,
+   "replacement": 4.71348,
+   "downtime": 0.988149,
+   "failures": 26.768,
+   "replacements": 122.643
+  },
+  {
+   "theta": 0.6,
+   "cost_rate": 6.8967945,
+   "se": 0.006848322461763193,
+   "inspection": 1.2,
+   "replacement": 4.37427,
+   "downtime": 1.3225244999999999,
+   "failures": 32.248,
+   "replacements": 113.673
+  },
+  {
+   "theta": 0.65,
+   "cost_rate": 6.958135499999999,
+   "se": 0.00722515621090797,
+   "inspection": 1.2,
+   "replacement": 4.07808,
+   "downtime": 1.6800555,
+   "failures": 37.549,
+   "replacements": 105.792
+  },
+  {
+   "theta": 0.7,
+   "cost_rate": 7.096188,
+   "se": 0.00762483893763172,
+   "inspection": 1.2,
+   "replacement": 3.8023800000000003,
+   "downtime": 2.093808,
+   "failures": 42.93,
+   "replacements": 98.451
+  },
+  {
+   "theta": 0.75,
+   "cost_rate": 7.286013,
+   "se": 0.007861545282272769,
+   "inspection": 1.2,
+   "replacement": 3.57015,
+   "downtime": 2.515863,
+   "failures": 47.624,
+   "replacements": 92.172
+  },
+  {
+   "theta": 0.8,
+   "cost_rate": 7.528149999999999,
+   "se": 0.008129940216749931,
+   "inspection": 1.2,
+   "replacement": 3.35017,
+   "downtime": 2.97798,
+   "failures": 52.179,
+   "replacements": 86.285
+  },
+  {
+   "theta": 0.85,
+   "cost_rate": 7.8216165,
+   "se": 0.008396910788411326,
+   "inspection": 1.2,
+   "replacement": 3.15213,
+   "downtime": 3.4694865,
+   "failures": 56.143,
+   "replacements": 80.967
+  },
+  {
+   "theta": 0.9,
+   "cost_rate": 8.1863295,
+   "se": 0.008670758717464493,
+   "inspection": 1.2,
+   "replacement": 2.95449,
+   "downtime": 4.0318395,
+   "failures": 59.612,
+   "replacements": 75.747
+  },
+  {
+   "theta": 0.95,
+   "cost_rate": 8.605542,
+   "se": 0.008354088821411707,
+   "inspection": 1.2,
+   "replacement": 2.75733,
+   "downtime": 4.648212,
+   "failures": 62.93,
+   "replacements": 70.593
+  },
+  {
+   "theta": 1.0,
+   "cost_rate": 9.076844000000001,
+   "se": 0.007972513068576848,
+   "inspection": 1.2,
+   "replacement": 2.56031,
+   "downtime": 5.316534,
+   "failures": 65.539,
+   "replacements": 65.494
+  }
+ ]
+}
