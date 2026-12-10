@@ -2,7 +2,7 @@
 
 Dated record of every experiment run in this project. New entries go at the end, under their date.
 
-**Last updated:** 2026-12-07 (E19 run; E20–E23 implemented and pre-registered, not yet run). Before that: 2026-11-30. Covers all runs up to 2026-11-30: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
+**Last updated:** 2026-12-10 (E21 re-scoring and the calendar case of E23 run; E19 run 2026-12-07; E20 and E22 implemented and pre-registered, not yet run). Before that: 2026-11-30. Covers all runs up to 2026-11-30: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
 
 ## Current status (2026-11-18)
 
@@ -611,9 +611,46 @@ Details that fix the experiments:
 - **Failures.** In the calendar cases DDQN fails the system about as often as the calendar rule (3.2 vs 3.4 and 4.5 vs 4.4) and more often than the blind rule (3.2 vs 2.1, 4.5 vs 2.1): it accepts more failures at off-peak times. With six components and `cal8` it fails 10.9 times against 9.6 for the calendar rule.
 - **Power.** With five seeds the TOST can show equivalence only if the seed gaps are small and consistent. The run shows what could be shown (p-values at both margins), not that smaller differences are absent. More seeds for the six-component cases would settle `gp_K6s` and `gp_K6s_cal4`.
 
-### E20–E23: code and commands ready, not yet run
+### E21 (C). Is the gamma-process step 0.1 fine enough? (Dec 10)
 
-Everything below was implemented and tested with the test suite (`python -m pytest -q tests`, which passed on 2026-12-07) and with short trial runs; the full runs are not done. The results go into entries E20–E23 when they are.
+`python -m scripts.eta_check --base gp_K2 gp_K2s gp_K4`. Re-scoring only, as amended on 2026-12-10: the tuned rule and the 5 DDQN-v2 seeds, trained and tuned at step 0.1, are played on the same scenario with step 0.05 and 0.02 (1000 test episodes). Nothing was retuned or retrained. Outputs: `results/eta_check.csv`.
+
+| Base | Step | DDQN-v2 | Rule | DDQN − rule | Rule vs 0.1 | DDQN vs 0.1 |
+|---|---:|---:|---:|---:|---:|---:|
+| `gp_K2` | 0.10 | 6.887 | 6.892 | −0.074% | – | – |
+| | 0.05 | 6.909 | 6.915 | −0.082% | +0.335% | +0.327% |
+| | 0.02 | 6.909 | 6.913 | −0.052% | +0.297% | +0.320% |
+| `gp_K2s` | 0.10 | 2.871 | 2.876 | −0.169% | – | – |
+| | 0.05 | 2.878 | 2.879 | −0.039% | +0.111% | +0.242% |
+| | 0.02 | 2.864 | 2.870 | −0.214% | −0.180% | −0.225% |
+| `gp_K4` | 0.10 | 11.456 | 11.451 | +0.042% | – | – |
+| | 0.05 | 11.474 | 11.467 | +0.061% | +0.137% | +0.156% |
+| | 0.02 | 11.481 | 11.477 | +0.035% | +0.230% | +0.223% |
+
+- **Q9 holds for the policies tested.** The cost rate of either policy moves by at most 0.34% (the pre-registered limit is 0.5%), and the DDQN-minus-rule gap moves by at most 0.13 percentage points (`gp_K2s`, step 0.05; the other cases 0.01–0.05). The condition for retuning and retraining (a shift of at least 0.5 points) is not met, so `results/jobs_e21_rules.txt` and `results/jobs_e21.txt` were **not run**.
+- Both policies shift in the same direction by about the same amount, so the comparison does not depend on the step. For `gp_K2` and `gp_K4` the cost rises slightly with a finer step (+0.15 to +0.34%); for `gp_K2s` the sign changes between 0.05 and 0.02, which means the shifts there are of the size of the simulation noise.
+- **Limit of the check:** the policies were not adapted to the finer paths. It shows that the earlier results do not hinge on the step, not that the optimal policy is the same at step 0.02.
+
+### E23 (F). Replacement takes time, with a production calendar (Dec 10)
+
+Only the main case was run: `gp_K2s_cal4_rt2` and `gp_K2s_cal4_rt4` (2 rule tunings plus the optimum, 10 DDQN-v2 runs, 1000 test episodes each). `python -m scripts.analyze_gap --scenario gp_K2s_cal4_rt2 gp_K2s_cal4_rt4`. The controls without calendar (`gp_K2_rt*`, `gp_K4_rt*`, `results/jobs_e23*.txt` lines without `cal4`) were **not run**.
+
+| Scenario | Optimum | Stationary | `rule-blind` | `rule-phase2` | `rule-phase3` (best rule) | DDQN-v2 (5 seeds) |
+|---|---:|---:|---:|---:|---:|---:|
+| `gp_K2s_cal4_rt2` | 3.9877 | +0.11% | +3.37% | +3.18% | **+1.58%** | 3.9987 ± 0.0086 (+0.28%; seeds +0.11 to +0.65) |
+| `gp_K2s_cal4_rt4` | 4.8504 | +0.15% | +7.86% | +7.76% | **+3.21%** | 4.8562 ± 0.0029 (+0.12%; seeds +0.06 to +0.21) |
+
+(Percentages against the optimum.) DDQN against the best rule: **−1.29%** (`rt2`, seeds −1.45 to −0.92) and **−3.00%** (`rt4`, seeds −3.06 to −2.91): different by the decision rule in both. Against the blind rule: −2.99% and −7.18%.
+
+- **The second part of Q11 is not supported.** The pre-registration said that with a calendar the rule with calendar thresholds stays at parity with DDQN. It does not: it is 1.6% (`rt2`) and 3.2% (`rt4`) above the optimum, and DDQN is 0.3% and 0.1% above it.
+- **The gap comes from the stop.** Without a stop (`gp_K2s_cal4`, E19) DDQN is at parity with the best calendar rule (−0.20%). With a stop of 2 the gap is −1.29%, with 4 it is −3.00%. Here the exact optimum shows that the best tuned rule leaves 1.6% and 3.2% unused.
+- **The agent is not just lucky:** it sits within 0.7% of the optimum in every seed, and the best rule is 1.6–3.2% above it. So the loss is a limit of the rule family (thresholds per calendar phase, `rule-phase3`), not of the tuning.
+- **Not tested:** why. A plausible reading is that the rules cannot trade the stop (which cuts the working time of the interval and is costed at that interval's calendar rate) against the calendar phase, but no experiment here separates that from other causes. Cheap next steps: a rule family with more phases or per-phase two-level thresholds; the no-calendar controls `gp_K2_rt*` to confirm that the stop alone is harmless (Q11, first part).
+- The pre-registered part (stop acts like a set-up cost without calendar) is **untested**, because the controls were not run.
+
+### E20 and E22 (and the E21 retuning, E23 controls): code and commands ready, not yet run
+
+Everything below was implemented and tested with the test suite (`python -m pytest -q tests`, which passed on 2026-12-07) and with short trial runs; the full runs are not done. E21 (re-scoring) and the calendar case of E23 are done (entries above); the rest waits for runs.
 
 | Experiment | What was added | Commands (project root) |
 |---|---|---|
@@ -630,11 +667,11 @@ Job files: `results/jobs_e20.txt` (40 DDQN runs), `jobs_e21.txt` (10), `jobs_e22
 
 - **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected. E10 shows that 6.31 is below the optimum of our simulator (6.798), so the cause is a difference in the model, not in training.
 - **`gp_K12` "replace failed"** gives 18.69 against 19.12.
-- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. The open question is whether any condition of practical interest gives one, for example replacements that take time, partial repairs or partial observability.
+- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. Replacements that take time, combined with a production calendar, now give one (E23: DDQN is 1.3–3.0% below the best rule and within 0.3% of the optimum). Still open: partial repairs and partial observability (E22).
 - **The optimum is known for two components only.** For four and six components rules and DDQN are compared with each other.
 - **Rule tuning is noisy.** With 300 episodes per candidate one of 64 conditions in E11 was mistuned by 1.8 percentage points; conditions with rare, costly failures need more episodes.
 - **Not yet run**: the condition sweep with four components and trained agents (`f4_*` scenarios).
-- **Not yet run**: tabular agents with more training for fine tables (E18). Inspection interval (E20), gamma step (E21), noisy inspection (E22) and replacement time (E23) are implemented and pre-registered (2026-12-07), results pending.
+- **Not yet run**: tabular agents with more training for fine tables (E18). Inspection interval (E20) and noisy inspection (E22) are implemented and pre-registered (2026-12-07), results pending. The gamma step (E21) is checked by re-scoring; replacement time (E23) is run for the calendar case only, its no-calendar controls are pending.
 - **`r_bar`** (the average reward learned by centering) is saved in `config.json` only for runs made after 2026-11-17 20:23. Earlier v2 runs do not have it.
 
 ## Entry template
