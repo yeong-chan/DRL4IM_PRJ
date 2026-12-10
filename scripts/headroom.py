@@ -78,7 +78,7 @@ def main():
         # its action at every grid node, for every position of the calendar cycle
         ok = ~g.down
         np.savez_compressed(f"results/dp_map{args.tag}_{sc.name}.npz", ratios=g.nodes[ok] / args.grid,
-                            actions=np.array([g.action_ids[(g.repl_cost[None, :] + W[g.post]).argmin(axis=1)][ok] for W in Wm]))
+                            actions=np.array([g.action_ids[g.q(W).argmin(axis=1)][ok] for W in Wm]))
 
     if args.dp_only:   # keep the rules of an earlier run, redo only the dynamic programme
         old = json.loads(Path(f"results/headroom{args.tag}_{sc.name}.json").read_text())["policies"]

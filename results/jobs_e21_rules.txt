@@ -1,0 +1,6 @@
+--scenario gp_K2_eta05
+--scenario gp_K2_eta02
+--scenario gp_K2s_eta05
+--scenario gp_K2s_eta02
+--scenario gp_K4_eta05 --tune-episodes 200
+--scenario gp_K4_eta02 --tune-episodes 200

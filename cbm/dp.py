@@ -28,7 +28,9 @@ from .env import action_to_vec
 class GridModel:
     def __init__(self, scenario: Scenario, n: int = 40, n_paths: int = 20_000, seed: int = 123):
         assert scenario.K <= 3, "the grid has (n + 2)^K states; meant for K = 2"
+        assert scenario.noise_sd == 0 and scenario.history == 1, "the DP is for an exactly observed state"
         self.sc, self.n, self.K = scenario, n, scenario.K
+        self.two = scenario.repl_time > 0                # a visit with a replacement stops the machine (E23): two kinds of interval
         self.m = n + 2                                   # nodes per component; index n + 1 = failed
         self.S = self.m ** self.K
         self.base = self.m ** np.arange(self.K)          # state index = sum(node_i * base_i)
@@ -53,11 +55,17 @@ class GridModel:
 
     # ------------------------------------------------------------------ one interval from every node
     def _simulate(self, M, seed):
+        self.P, self.dt, self.pf = self._one(M, seed, self.sc.tau, 0.0)
+        if self.two:   # interval that starts with a replacement: the machine is stopped for repl_time, then runs tau - repl_time
+            self.P1, self.dt1, self.pf1 = self._one(M, seed, self.sc.tau - self.sc.repl_time, self.sc.repl_time)
+
+    def _one(self, M, seed, length, stop):
+        """One interval of running time `length` from every node, after `stop` time units of standstill."""
         sc, n, K = self.sc, self.n, self.K
         rng = np.random.default_rng(seed)
-        paths = [sc.process.sample_path(rng, sc.tau) for _ in range(M)]
+        paths = [sc.process.sample_path(rng, length) for _ in range(M)]
         T = max(1, max(len(t) for t, _ in paths))
-        times = np.full((M, T), sc.tau)                  # padding: an event at tau that adds nothing
+        times = np.full((M, T), length)                  # padding: an event at the end that adds nothing
         cum = np.zeros((M, T, K))
         for i, (t, inc) in enumerate(paths):
             if len(t):
@@ -66,9 +74,9 @@ class GridModel:
                 cum[i, :len(t)] = c
                 cum[i, len(t):] = c[-1]
         rows = np.arange(M)
-        self.P = np.zeros((self.S, self.S), np.float32)
-        self.dt = np.zeros(self.S)                       # expected downtime
-        self.pf = np.zeros(self.S)                       # probability of a failure in the interval
+        P = np.zeros((self.S, self.S), np.float32)
+        dt = np.zeros(self.S)                            # expected downtime
+        pf = np.zeros(self.S)                            # probability of a failure in the interval
         corners = np.array(list(itertools.product((0, 1), repeat=K)))           # (2^K, K)
         for s in np.flatnonzero(~self.down):
             x = np.minimum(self.nodes[s] / n, 1.0 - 1e-9)                       # node n stands for "just below the limit"
@@ -77,8 +85,8 @@ class GridModel:
             fails = hit.any(axis=1)
             first = np.where(fails, hit.argmax(axis=1), T - 1)
             r = path[rows, first]                                               # (M, K) state at the failure, or at tau
-            self.dt[s] = np.where(fails, sc.tau - times[rows, first], 0.0).mean()
-            self.pf[s] = fails.mean()
+            dt[s] = stop + np.where(fails, length - times[rows, first], 0.0).mean()
+            pf[s] = fails.mean()
             # next state: failed components go to the failed node, the others are spread over two grid nodes
             fl = r >= 1.0
             pos = np.clip(r, 0.0, 1.0) * n
@@ -92,7 +100,8 @@ class GridModel:
                     w = np.where(fl[:, i], 1.0 if corner[i] == 0 else 0.0, frac[:, i] if corner[i] else 1.0 - frac[:, i])
                     idx[:, j] += node * self.base[i]
                     wgt[:, j] *= w
-            self.P[s] = np.bincount(idx.ravel(), weights=wgt.ravel(), minlength=self.S) / M
+            P[s] = np.bincount(idx.ravel(), weights=wgt.ravel(), minlength=self.S) / M
+        return P, dt, pf
 
     # ------------------------------------------------------------------ Bellman pieces
     def _W(self, V, gamma=1.0, mult=1.0):
@@ -101,11 +110,21 @@ class GridModel:
         sc = self.sc
         run = sc.c_D * mult * self.dt + gamma * (self.P @ V)
         stay = sc.c_D * mult * sc.tau + gamma * V        # failed component left in place: same state next time
-        return np.where(self.down, stay, run)
+        W = np.where(self.down, stay, run)
+        if not self.two:
+            return W
+        run1 = sc.c_D * mult * self.dt1 + gamma * (self.P1 @ V)
+        return np.stack([W, np.where(self.down, stay, run1)])   # [0]: nothing replaced, [1]: at least one replaced
+
+    def q(self, W):
+        """(S, A) cost of every action at every grid state, given the post-decision cost-to-go W."""
+        if W.ndim == 1:
+            return self.repl_cost[None, :] + W[self.post]
+        rep = (self.vecs.sum(axis=1) > 0)[None, :]
+        return self.repl_cost[None, :] + np.where(rep, W[1][self.post], W[0][self.post])
 
     def _V(self, W):
-        q = self.repl_cost[None, :] + W[self.post]       # (S, A)
-        return q.min(axis=1)
+        return self.q(W).min(axis=1)
 
     def solve_discounted(self, gamma=0.99, tol=1e-9, max_iter=20_000):
         """The problem the RL agents solve. Returns W (the stationary post-decision cost-to-go)."""
@@ -136,7 +155,7 @@ class GridModel:
         Returns (W of shape (n_steps, S), expected total cost from the all-new state)."""
         n_steps = n_steps or self.sc.n_steps
         V = np.zeros(self.S)
-        Ws = np.zeros((n_steps, self.S))
+        Ws = np.zeros((n_steps, 2, self.S) if self.two else (n_steps, self.S))
         for t in range(n_steps - 1, -1, -1):
             Ws[t] = self._W(V, mult=self.sc.cd_multiplier(t))
             V = self._V(Ws[t])
@@ -195,12 +214,14 @@ class DPPolicy:
         g = self.g
         K = g.K
         failed, ratio = obs[:K] == 0, np.asarray(obs[K:2 * K], float)
-        if self.W.ndim == 1:
-            W = self.W
-        else:
-            W = self.W[self.t % len(self.W) if self.periodic else min(self.t, len(self.W) - 1)]
-        return np.array([g.repl_cost[a] + self._value(W, failed & (g.vecs[a] == 0), np.where(g.vecs[a] == 1, 0.0, ratio))
-                         for a in range(g.A)])
+        W = self.W
+        if W.ndim == (3 if g.two else 2):                # one row per inspection (or per position in the calendar)
+            W = W[self.t % len(W) if self.periodic else min(self.t, len(W) - 1)]
+        out = []
+        for a in range(g.A):
+            Wa = W[int(g.vecs[a].sum() > 0)] if g.two else W
+            out.append(g.repl_cost[a] + self._value(Wa, failed & (g.vecs[a] == 0), np.where(g.vecs[a] == 1, 0.0, ratio)))
+        return np.array(out)
 
     def act(self, obs):
         a = int(self.g.action_ids[np.argmin(self.q_values(obs))])

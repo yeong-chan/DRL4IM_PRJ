@@ -1,0 +1,6 @@
+--scenario gp_K2_n5
+--scenario gp_K2_n10
+--scenario gp_K2_n20
+--scenario gp_K4_n5 --tune-episodes 200
+--scenario gp_K4_n10 --tune-episodes 200
+--scenario gp_K4_n20 --tune-episodes 200
