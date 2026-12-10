@@ -1,0 +1,12 @@
+--scenario gp_K6s_cal8 --ref rule-phase2
+  seed 0: when-learned-which-rule +0.06%, when-rule-which-learned +1.21%, learned +1.44%
+  seed 1: when-learned-which-rule +0.13%, when-rule-which-learned +1.23%, learned +1.05%
+  seed 2: when-learned-which-rule +0.18%, when-rule-which-learned +2.31%, learned +2.45%
+  seed 3: when-learned-which-rule -0.01%, when-rule-which-learned +1.92%, learned +2.16%
+  seed 4: when-learned-which-rule +0.18%, when-rule-which-learned +1.42%, learned +1.40%
+== gp_K6s_cal8, rule rule-phase2 5.0770; mean over seeds, % above the rule:
+                         mean   min   max
+policy                                   
+learned                  1.70  1.05  2.45
+when-learned-which-rule  0.11 -0.01  0.18
+when-rule-which-learned  1.62  1.21  2.31

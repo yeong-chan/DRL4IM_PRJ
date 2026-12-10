@@ -47,6 +47,8 @@ def main():
     p.add_argument("--fail-penalty", type=float, default=0.0, help="multi-critic: extra cost per system failure")
     p.add_argument("--repl-penalty", type=float, default=0.0, help="multi-critic: extra cost per replacement")
     p.add_argument("--dueling", action="store_true")
+    p.add_argument("--factored", action="store_true", help="one advantage per component instead of per subset (E30)")
+    p.add_argument("--visit-term", action="store_true", help="with --factored: add a term for any replacement (E31)")
     p.add_argument("--center", action="store_true", help="reward centering")
     p.add_argument("--lr-end", type=float, default=1.0, help="final learning rate as a fraction of --lr")
     p.add_argument("--eval-every", type=int, default=0, help="validate every N steps and keep the best weights")
@@ -57,7 +59,8 @@ def main():
     sc = SCENARIOS[args.scenario]
     cfg = DQNConfig(double=args.double, seed=args.seed, total_steps=args.steps, hidden=args.hidden,
                     batch_size=args.batch, lr=args.lr, gamma=args.gamma, dueling=args.dueling,
-                    center=args.center, lr_end_frac=args.lr_end, eval_every=args.eval_every)
+                    center=args.center, lr_end_frac=args.lr_end, eval_every=args.eval_every,
+                    factored=args.factored, visit_term=args.visit_term)
     name = "ddqn" if args.double else "dqn"
     w = None
     if args.multicritic:

@@ -1,0 +1,15 @@
+--scenario gp_K6s_cal8 --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cal8 --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cal8 --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cal8 --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cal8 --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cap3 --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cap3 --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cap3 --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cap3 --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s_cap3 --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f
+--scenario gp_K6s --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --tag v2f

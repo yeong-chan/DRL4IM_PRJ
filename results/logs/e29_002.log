@@ -1,0 +1,12 @@
+--scenario gp_K6s --ref rule-blind
+  seed 0: when-learned-which-rule -0.27%, when-rule-which-learned +0.47%, learned +0.19%
+  seed 1: when-learned-which-rule -0.19%, when-rule-which-learned +0.75%, learned +0.45%
+  seed 2: when-learned-which-rule -0.06%, when-rule-which-learned +0.81%, learned +0.61%
+  seed 3: when-learned-which-rule +0.08%, when-rule-which-learned +0.98%, learned +1.10%
+  seed 4: when-learned-which-rule -0.13%, when-rule-which-learned +0.32%, learned +0.20%
+== gp_K6s, rule rule-blind 5.2524; mean over seeds, % above the rule:
+                         mean   min   max
+policy                                   
+learned                  0.51  0.19  1.10
+when-learned-which-rule -0.12 -0.27  0.08
+when-rule-which-learned  0.67  0.32  0.98

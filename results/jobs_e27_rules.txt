@@ -1,0 +1,3 @@
+--scenario gp_K4s --tune-episodes 200 --families
+--scenario gp_K4s_cal8 --tune-episodes 200 --families
+--scenario gp_K4s_cap2 --tune-episodes 200 --families

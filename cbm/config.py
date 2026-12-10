@@ -126,7 +126,14 @@ GP_K2S = Scenario(
     delta=(15.0, 12.0), c_R=(40.0, 55.0), c_I=12.0, c_D=30.0, tau=10.0, joint_discount=30.0,
 )
 
-SCENARIOS = {s.name: s for s in (CPP_A, CPP_B, GP_K2, GP_K2_JOINT, GP_K12, GP_K4, GP_K4_FR, GP_K6S, GP_K2S)}
+# Four-component slice of gp_K6s (its components 1 to 4). With gp_K2s and gp_K6s it gives the gap
+# between RL and the rules against the number of components on one machine (E27, 2026-12-10).
+GP_K4S = Scenario(
+    "gp_K4s", GammaProcess(alpha=(0.15, 0.22, 0.18, 0.25), beta=(1.0, 1.2, 1.0, 1.4), shared=(0.08, 1.5)),
+    delta=(15.0, 12.0, 14.0, 12.0), c_R=(40.0, 55.0, 45.0, 60.0), c_I=12.0, c_D=30.0, tau=10.0, joint_discount=30.0,
+)
+
+SCENARIOS = {s.name: s for s in (CPP_A, CPP_B, GP_K2, GP_K2_JOINT, GP_K12, GP_K4, GP_K4_FR, GP_K6S, GP_K2S, GP_K4S)}
 
 
 def calendar(ratio: float, period: int = 10) -> tuple:
@@ -143,6 +150,8 @@ def _variants():
     for base in (GP_K2S, GP_K6S):
         out += [base.with_(name=f"{base.name}_cal{r}", c_D_profile=calendar(r)) for r in (2, 4, 8)]
         out.append(base.with_(name=f"{base.name}_cal4_blind", c_D_profile=calendar(4), show_calendar=False))
+    # E27: the hardest six-component conditions, scaled to four components (cap = half the components)
+    out += [GP_K4S.with_(name="gp_K4s_cap2", max_replacements=2), GP_K4S.with_(name="gp_K4s_cal8", c_D_profile=calendar(8))]
     return out
 
 

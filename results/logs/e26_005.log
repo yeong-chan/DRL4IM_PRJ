@@ -1,0 +1,37 @@
+--scenario gp_K2s_cap1 --run ddqn-v2_gp_K2s_cap1_s0 --ref dp --episodes 300
+  10 episodes, 21 disagreements, 0 s
+  20 episodes, 53 disagreements, 1 s
+  30 episodes, 84 disagreements, 1 s
+  40 episodes, 109 disagreements, 1 s
+  50 episodes, 143 disagreements, 2 s
+  60 episodes, 166 disagreements, 2 s
+  70 episodes, 183 disagreements, 2 s
+  80 episodes, 202 disagreements, 2 s
+  90 episodes, 244 disagreements, 3 s
+  100 episodes, 273 disagreements, 3 s
+  110 episodes, 297 disagreements, 3 s
+  120 episodes, 320 disagreements, 4 s
+  130 episodes, 354 disagreements, 4 s
+  140 episodes, 373 disagreements, 4 s
+  150 episodes, 395 disagreements, 5 s
+  160 episodes, 415 disagreements, 5 s
+  170 episodes, 440 disagreements, 5 s
+  180 episodes, 470 disagreements, 5 s
+  190 episodes, 501 disagreements, 6 s
+  200 episodes, 530 disagreements, 6 s
+  210 episodes, 546 disagreements, 6 s
+  220 episodes, 563 disagreements, 7 s
+  230 episodes, 589 disagreements, 7 s
+  240 episodes, 607 disagreements, 7 s
+  250 episodes, 626 disagreements, 8 s
+  260 episodes, 652 disagreements, 8 s
+  270 episodes, 670 disagreements, 8 s
+  280 episodes, 688 disagreements, 8 s
+  290 episodes, 716 disagreements, 9 s
+  300 episodes, 738 disagreements, 9 s
+== ddqn-v2_gp_K2s_cap1_s0 vs dp: 738 disagreements in 30000 states
+   gap measured +0.50% ± 0.19 | sum of advantages +0.33% ± 0.02 | closure ok
+   visit (reference does not)          323 states  +0.25% ± 0.00  (loss +0.25, gain +0.00)
+   no visit (reference visits)         357 states  +0.07% ± 0.00  (loss +0.07, gain +0.00)
+   replaces other components            57 states  +0.01% ± 0.00  (loss +0.01, gain +0.00)
+   leaves a failed component             1 states  +0.00% ± 0.00  (loss +0.00, gain +0.00)

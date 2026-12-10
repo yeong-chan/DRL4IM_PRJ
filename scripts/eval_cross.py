@@ -17,6 +17,7 @@ results/cross-<method>_<perturbed scenario>_s<seed>/eval.csv.
 import argparse
 import glob
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +41,8 @@ def main():
     rec = json.loads(Path(f"results/headroom_{base.name}.json").read_text())["policies"]["rule-blind"]
     policies = {("rule", 0): rule_from_record(base, rec)}
     for run in sorted(glob.glob(f"results/{args.rl}_{base.name}_s*")):
+        if not re.fullmatch(rf"{re.escape(args.rl)}_{re.escape(base.name)}_s\d+", Path(run).name):
+            continue   # e.g. a run of gp_K4_shared50 when the base is gp_K4
         policies[(args.rl, int(run.rsplit("_s", 1)[1]))] = load_agent(run)
     print(f"base {base.name}: rule {rec['rule']}, {len(policies) - 1} {args.rl} runs")
 

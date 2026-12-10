@@ -1,0 +1,77 @@
+{
+ "scenario": "gp_K2s_cal8",
+ "run": "ddqn-v2_gp_K2s_cal8_s0",
+ "ref": "rule-phase2",
+ "episodes": 100,
+ "reps": 30,
+ "states": 10000,
+ "disagreements": 349,
+ "ref_cost_rate": 2.814263333333333,
+ "gap_direct_pct": 0.06561811912886459,
+ "gap_direct_se_pct": 0.3709640762303741,
+ "gap_lemma_pct": 0.07630179123251918,
+ "gap_lemma_se_pct": 0.1064058074365358,
+ "by_type": {
+  "no visit (reference visits)": {
+   "count": 100,
+   "share_of_states": 0.01,
+   "contribution_pct": -0.009282081713114704,
+   "loss_pct": 0.22986872033218086,
+   "gain_pct": -0.2391508020452955,
+   "mean_adv": -0.26122222222222563,
+   "contribution_se_pct": 0.057170778524615946
+  },
+  "replaces fewer": {
+   "count": 62,
+   "share_of_states": 0.0062,
+   "contribution_pct": 0.008259512949313354,
+   "loss_pct": 0.09543843524079915,
+   "gain_pct": -0.08717892229148581,
+   "mean_adv": 0.37491039426523265,
+   "contribution_se_pct": 0.030473087275763658
+  },
+  "replaces more": {
+   "count": 20,
+   "share_of_states": 0.002,
+   "contribution_pct": -0.0023649370251619065,
+   "loss_pct": 0.024975945945199,
+   "gain_pct": -0.027340882970360907,
+   "mean_adv": -0.33277777777777817,
+   "contribution_se_pct": 0.013486390664742037
+  },
+  "visit (reference does not)": {
+   "count": 167,
+   "share_of_states": 0.0167,
+   "contribution_pct": 0.07968929702148239,
+   "loss_pct": 0.38761673175178685,
+   "gain_pct": -0.3079274347303043,
+   "mean_adv": 1.342914171656689,
+   "contribution_se_pct": 0.06378635113281898
+  }
+ },
+ "seconds": 39.2,
+ "closure_ok": true,
+ "by_peak": {
+  "0": 0.006159101434478531,
+  "1": 0.07014268979804061
+ },
+ "by_position": {
+  "0": -0.0035256907570443727,
+  "1": 0.028142355785232186,
+  "2": -0.05372236744804344,
+  "3": 0.022196454015793402,
+  "4": 0.01306834983854074,
+  "5": 0.024960153377418276,
+  "6": 0.011800996274138406,
+  "7": 0.03624394305673833,
+  "8": 0.02633015863239523,
+  "9": -0.029192561542649598
+ },
+ "learned_better_pct": -0.6615980420374467,
+ "learned_worse_pct": 0.7378998332699657,
+ "grid_check": {
+  "mean_diff": 0.09143920455584963,
+  "mean_diff_se": 0.7613939659090917,
+  "share_abs_z_above_2": 0.06303724928366762
+ }
+}

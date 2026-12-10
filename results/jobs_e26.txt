@@ -1,0 +1,6 @@
+--scenario gp_K6s_cal8 --run ddqn-v2_gp_K6s_cal8_s0 --ref rule-phase2 --episodes 100 --reps 30
+--scenario gp_K6s_cap3 --run ddqn-v2_gp_K6s_cap3_s0 --ref rule-blind --episodes 100 --reps 30
+--scenario gp_K6s --run ddqn-v2_gp_K6s_s0 --ref rule-blind --episodes 100 --reps 30
+--scenario gp_K2s_cal8 --run ddqn-v2_gp_K2s_cal8_s0 --ref rule-phase2 --episodes 100 --reps 30 --check-grid
+--scenario gp_K2s_cal8 --run ddqn-v2_gp_K2s_cal8_s0 --ref dp --episodes 300
+--scenario gp_K2s_cap1 --run ddqn-v2_gp_K2s_cap1_s0 --ref dp --episodes 300

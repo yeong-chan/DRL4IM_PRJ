@@ -1,0 +1,18 @@
+--scenario gp_K2s_cal8 --run ddqn-v2_gp_K2s_cal8_s0 --ref rule-phase2 --episodes 100 --reps 30 --check-grid
+  10 episodes, 45 disagreements, 5 s
+  20 episodes, 80 disagreements, 9 s
+  30 episodes, 110 disagreements, 12 s
+  40 episodes, 141 disagreements, 15 s
+  50 episodes, 186 disagreements, 20 s
+  60 episodes, 215 disagreements, 23 s
+  70 episodes, 257 disagreements, 28 s
+  80 episodes, 288 disagreements, 31 s
+  90 episodes, 323 disagreements, 35 s
+  100 episodes, 349 disagreements, 38 s
+== ddqn-v2_gp_K2s_cal8_s0 vs rule-phase2: 349 disagreements in 10000 states
+   gap measured +0.07% ± 0.37 | sum of advantages +0.08% ± 0.11 | closure ok
+   visit (reference does not)          167 states  +0.08% ± 0.06  (loss +0.39, gain -0.31)
+   replaces fewer                       62 states  +0.01% ± 0.03  (loss +0.10, gain -0.09)
+   replaces more                        20 states  -0.00% ± 0.01  (loss +0.02, gain -0.03)
+   no visit (reference visits)         100 states  -0.01% ± 0.06  (loss +0.23, gain -0.24)
+   grid check: {'mean_diff': 0.09143920455584963, 'mean_diff_se': 0.7613939659090917, 'share_abs_z_above_2': 0.06303724928366762}

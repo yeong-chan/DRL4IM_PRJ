@@ -1,0 +1,6 @@
+--scenario gp_K6s_cal8 --tune-episodes 20 --grid-episodes 10 --tag=-te20
+  rule-blind   5.3804 {'rule': 'two-level (0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75)', 'by_level': False, 'simulations_100ep': 99, 'seconds': 141.4}
+  rule-phase2  5.2278 {'rule': '[0.45, 0.5, 0.525, 0.55, 0.5, 0.55, 0.75, 0.85, 0.9, 0.85, 1.0, 0.775, 0.5, 0.5, 0.5, 0.5, 0.35, 0.475, 0.75, 0.75, 0.7, 0.75, 0.75, 0.75]', 'groups': [0, 0, 0, 0, 0, 1, 1, 1, 1, 1], 'simulations_100ep': 269, 'seconds': 273.1}
+== gp_K6s_cal8: reference rule-blind 5.3804
+   rule-blind   5.3804  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-phase2  5.2278  gap -0.1527 ± 0.0096 (-2.84%)

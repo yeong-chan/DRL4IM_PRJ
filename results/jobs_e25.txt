@@ -1,0 +1,4 @@
+--scenario gp_K6s_cal8 --tune-episodes 5 --grid-episodes 5 --tag=-te5
+--scenario gp_K6s_cal8 --tune-episodes 20 --grid-episodes 10 --tag=-te20
+--scenario gp_K6s_cap3 --tune-episodes 5 --grid-episodes 5 --tag=-te5
+--scenario gp_K6s_cap3 --tune-episodes 20 --grid-episodes 10 --tag=-te20

@@ -1,0 +1,10 @@
+--scenario gp_K4s_cal8 --tune-episodes 200 --families
+  rule-blind   4.3266 {'rule': 'two-level (0.35, 0.4, 0.25, 0.3, 0.8, 0.725, 0.8, 0.75)', 'by_level': False, 'simulations_100ep': 1482, 'seconds': 1351.6}
+  rule-single  5.0376 {'rule': 'single (0.7, 0.7, 0.75, 0.7)', 'by_level': False}
+  rule-two     4.3266 {'rule': 'two-level (0.35, 0.4, 0.25, 0.3, 0.8, 0.725, 0.8, 0.75)', 'by_level': False}
+  rule-phase2  4.2028 {'rule': '[0.35, 0.4, 0.25, 0.25, 0.95, 0.85, 0.85, 0.95, 0.325, 0.375, 0.375, 0.35, 0.75, 0.725, 0.7, 0.75]', 'groups': [0, 0, 0, 0, 0, 1, 1, 1, 1, 1], 'simulations_100ep': 2032, 'seconds': 1761.9}
+== gp_K4s_cal8: reference rule-blind 4.3266
+   rule-blind   4.3266  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-single  5.0376  gap +0.7110 ± 0.0096 (+16.43%)
+   rule-two     4.3266  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-phase2  4.2028  gap -0.1237 ± 0.0076 (-2.86%)

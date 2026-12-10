@@ -1,0 +1,3 @@
+--scenario gp_K6s_cal8 --ref rule-phase2
+--scenario gp_K6s_cap3 --ref rule-blind
+--scenario gp_K6s --ref rule-blind

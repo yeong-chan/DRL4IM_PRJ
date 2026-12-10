@@ -121,3 +121,13 @@ def test_priority_under_a_cap_is_by_margin_or_by_level():
     r = rule_from_record(sc, {"rule": "single (0.75, 0.5)", "by_level": True})
     r.bind(sc)
     assert r.by_level and r.act(np.array([1, 1, 0.80, 0.70], np.float32)) == 1
+
+
+def test_four_component_slice_is_part_of_the_six_component_machine():
+    k4, k6, k2 = SCENARIOS["gp_K4s"], SCENARIOS["gp_K6s"], SCENARIOS["gp_K2s"]
+    assert k4.process.alpha == k6.process.alpha[:4] and k4.process.beta == k6.process.beta[:4]
+    assert k4.process.shared == k6.process.shared == k2.process.shared
+    assert k4.delta == k6.delta[:4] and k4.c_R == k6.c_R[:4] and k4.delta[:2] == k2.delta
+    assert (k4.c_D, k4.c_I, k4.tau, k4.joint_discount) == (k6.c_D, k6.c_I, k6.tau, k6.joint_discount)
+    assert SCENARIOS["gp_K4s_cap2"].max_replacements == 2
+    assert SCENARIOS["gp_K4s_cal8"].c_D_profile == SCENARIOS["gp_K6s_cal8"].c_D_profile

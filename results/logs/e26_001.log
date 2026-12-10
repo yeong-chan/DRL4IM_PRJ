@@ -1,0 +1,19 @@
+--scenario gp_K6s_cap3 --run ddqn-v2_gp_K6s_cap3_s0 --ref rule-blind --episodes 100 --reps 30
+  10 episodes, 227 disagreements, 68 s
+  20 episodes, 451 disagreements, 130 s
+  30 episodes, 676 disagreements, 216 s
+  40 episodes, 881 disagreements, 280 s
+  50 episodes, 1105 disagreements, 358 s
+  60 episodes, 1311 disagreements, 420 s
+  70 episodes, 1525 disagreements, 501 s
+  80 episodes, 1726 disagreements, 584 s
+  90 episodes, 1934 disagreements, 652 s
+  100 episodes, 2168 disagreements, 720 s
+== ddqn-v2_gp_K6s_cap3_s0 vs rule-blind: 2168 disagreements in 10000 states
+   gap measured +1.93% ± 0.46 | sum of advantages +1.36% ± 0.23 | closure ok
+   replaces other components           988 states  +0.89% ± 0.15  (loss +2.34, gain -1.45)
+   replaces fewer                      344 states  +0.28% ± 0.09  (loss +0.84, gain -0.57)
+   visit (reference does not)          290 states  +0.14% ± 0.09  (loss +0.68, gain -0.53)
+   leaves a failed component             2 states  +0.05% ± 0.01  (loss +0.05, gain +0.00)
+   replaces more                       149 states  +0.04% ± 0.05  (loss +0.29, gain -0.25)
+   no visit (reference visits)         395 states  -0.04% ± 0.10  (loss +0.88, gain -0.92)

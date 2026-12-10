@@ -1,0 +1,56 @@
+{
+ "scenario": "gp_K2s_cap1",
+ "run": "ddqn-v2_gp_K2s_cap1_s0",
+ "ref": "dp",
+ "episodes": 300,
+ "reps": 20,
+ "states": 30000,
+ "disagreements": 738,
+ "ref_cost_rate": 3.330776666666667,
+ "gap_direct_pct": 0.5018849457533918,
+ "gap_direct_se_pct": 0.1881126917742961,
+ "gap_lemma_pct": 0.3338215422944263,
+ "gap_lemma_se_pct": 0.023323370244356486,
+ "by_type": {
+  "leaves a failed component": {
+   "count": 1,
+   "share_of_states": 3.3333333333333335e-05,
+   "contribution_pct": 0.0,
+   "loss_pct": 0.0,
+   "gain_pct": 0.0,
+   "mean_adv": 0.0,
+   "contribution_se_pct": 0.0
+  },
+  "no visit (reference visits)": {
+   "count": 357,
+   "share_of_states": 0.0119,
+   "contribution_pct": 0.0665008343696859,
+   "loss_pct": 0.0665008343696859,
+   "gain_pct": 0.0,
+   "mean_adv": 1.861339726322811,
+   "contribution_se_pct": 0.0
+  },
+  "replaces other components": {
+   "count": 57,
+   "share_of_states": 0.0019,
+   "contribution_pct": 0.013006799042169401,
+   "loss_pct": 0.013006799042169401,
+   "gain_pct": 0.0,
+   "mean_adv": 2.2801443556673786,
+   "contribution_se_pct": 0.0
+  },
+  "visit (reference does not)": {
+   "count": 323,
+   "share_of_states": 0.010766666666666667,
+   "contribution_pct": 0.25431390888257105,
+   "loss_pct": 0.25431390888257105,
+   "gain_pct": 0.0,
+   "mean_adv": 7.867456659890346,
+   "contribution_se_pct": 0.0
+  }
+ },
+ "seconds": 12.8,
+ "closure_ok": true,
+ "learned_better_pct": 0.0,
+ "learned_worse_pct": 0.3338215422944264
+}

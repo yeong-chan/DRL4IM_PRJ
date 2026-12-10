@@ -44,6 +44,8 @@ def main():
     p.add_argument("--tag", default="", help="suffix for the output names (for trial runs)")
     p.add_argument("--episodes", type=int, default=1000)
     p.add_argument("--dp-only", action="store_true", help="reuse the rules of an earlier run of this scenario")
+    p.add_argument("--tune-seed", type=int, default=0,
+                   help="first seed of the tuning episodes (to repeat the tuning on other episodes; validation and test stay)")
     p.add_argument("--families", action="store_true", help="also score the single-threshold and the two-level rule separately")
     args = p.parse_args()
 
@@ -87,7 +89,7 @@ def main():
     else:
         # 2. rules that do not know the calendar (under a cap they choose by priority)
         t0 = time.time()
-        table = grid_search(sc, n_episodes=args.grid_episodes, seed=0)
+        table = grid_search(sc, n_episodes=args.grid_episodes, seed=args.tune_seed)
         n_sim = len(table) * args.grid_episodes // 100
         cands = {}
         best = {family: list(best_weighted(sub, w)["params"]) for family, sub in table.groupby("family")}
@@ -96,7 +98,7 @@ def main():
         x0 = best["single"] * K if len(best["single"]) == 1 else best["single"]   # shared level -> one per component
         singles = {}
         for lv in ([False, True] if sc.max_replacements is not None else [False]):
-            score = lambda x, lv=lv: objective(sc, SingleThreshold(x, lv), w, args.tune_episodes, 0)
+            score = lambda x, lv=lv: objective(sc, SingleThreshold(x, lv), w, args.tune_episodes, args.tune_seed)
             x, _, n = descend(score, x0, [GRID] * K)
             n_sim += n * args.tune_episodes // 100
             singles[lv] = (x, objective(sc, SingleThreshold(x, lv), w, VAL_EPISODES, VAL_SEED))
@@ -105,7 +107,7 @@ def main():
         cands[f"single {tuple(x)}"] = (SingleThreshold(x, lv), x)
         # two-level rule per component
         x = best["opportunistic"]
-        x, _, n = tune_two_level(sc, w, args.tune_episodes, 0, [x[0]] * K + [x[1]] * K if len(x) == 2 else x, lv)
+        x, _, n = tune_two_level(sc, w, args.tune_episodes, args.tune_seed, [x[0]] * K + [x[1]] * K if len(x) == 2 else x, lv)
         n_sim += n * args.tune_episodes // 100
         cands[f"two-level {tuple(x)}"] = (Opportunistic(x[:K], x[K:], lv), x)
         val = {name: objective(sc, pol, w, VAL_EPISODES, VAL_SEED) for name, (pol, _) in cands.items()}
@@ -121,7 +123,7 @@ def main():
         # 3a. under a replacement cap: the rule with an advance (found by rule extraction, E15)
         if sc.max_replacements is not None:
             t0 = time.time()
-            x, _, n, build = tune_advance(sc, w, base, args.tune_episodes, 0, lv)
+            x, _, n, build = tune_advance(sc, w, base, args.tune_episodes, args.tune_seed, lv)
             record("rule-advance", build(x), rule=str([round(v, 3) for v in x]), by_level=lv,
                    simulations_100ep=n * args.tune_episodes // 100, seconds=round(time.time() - t0, 1))
 
@@ -135,7 +137,7 @@ def main():
                 groups["rule-phase3"] = [2 if i == last_off else peak[i] for i in range(L)]
             for method, grp in groups.items():
                 t0 = time.time()
-                x, _, n, build = tune_phased(sc, w, base, grp, args.tune_episodes, 0)
+                x, _, n, build = tune_phased(sc, w, base, grp, args.tune_episodes, args.tune_seed)
                 record(method, build(x), rule=str([round(v, 3) for v in x]), groups=grp,
                        simulations_100ep=n * args.tune_episodes // 100, seconds=round(time.time() - t0, 1))
 

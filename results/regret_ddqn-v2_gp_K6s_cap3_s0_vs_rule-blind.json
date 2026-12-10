@@ -1,0 +1,74 @@
+{
+ "scenario": "gp_K6s_cap3",
+ "run": "ddqn-v2_gp_K6s_cap3_s0",
+ "ref": "rule-blind",
+ "episodes": 100,
+ "reps": 30,
+ "states": 10000,
+ "disagreements": 2168,
+ "ref_cost_rate": 5.55408,
+ "gap_direct_pct": 1.9272318727854145,
+ "gap_direct_se_pct": 0.45703159782868547,
+ "gap_lemma_pct": 1.363958267315799,
+ "gap_lemma_se_pct": 0.2259074978026186,
+ "by_type": {
+  "leaves a failed component": {
+   "count": 2,
+   "share_of_states": 0.0002,
+   "contribution_pct": 0.050881514130152974,
+   "loss_pct": 0.050881514130152974,
+   "gain_pct": 0.0,
+   "mean_adv": 141.3,
+   "contribution_se_pct": 0.005965489310743456
+  },
+  "no visit (reference visits)": {
+   "count": 395,
+   "share_of_states": 0.0395,
+   "contribution_pct": -0.04033671343108728,
+   "loss_pct": 0.880583883079346,
+   "gain_pct": -0.9209205965104331,
+   "mean_adv": -0.5671729957805905,
+   "contribution_se_pct": 0.10303385320478423
+  },
+  "replaces fewer": {
+   "count": 344,
+   "share_of_states": 0.0344,
+   "contribution_pct": 0.27681752273403815,
+   "loss_pct": 0.8429778949288932,
+   "gain_pct": -0.5661603721948549,
+   "mean_adv": 4.4693798449612405,
+   "contribution_se_pct": 0.09277958687226584
+  },
+  "replaces more": {
+   "count": 149,
+   "share_of_states": 0.0149,
+   "contribution_pct": 0.039748557216796765,
+   "loss_pct": 0.28607798231210213,
+   "gain_pct": -0.24632942509530528,
+   "mean_adv": 1.4816554809843399,
+   "contribution_se_pct": 0.05369835454051692
+  },
+  "replaces other components": {
+   "count": 988,
+   "share_of_states": 0.0988,
+   "contribution_pct": 0.8924310296814835,
+   "loss_pct": 2.3448347881197242,
+   "gain_pct": -1.4524037584382412,
+   "mean_adv": 5.0168353576248315,
+   "contribution_se_pct": 0.15245472662014004
+  },
+  "visit (reference does not)": {
+   "count": 290,
+   "share_of_states": 0.029,
+   "contribution_pct": 0.14441635698441505,
+   "loss_pct": 0.6788703079537926,
+   "gain_pct": -0.5344539509693774,
+   "mean_adv": 2.765862068965517,
+   "contribution_se_pct": 0.08606572591857876
+  }
+ },
+ "seconds": 721.0,
+ "closure_ok": true,
+ "learned_better_pct": -3.720268103208212,
+ "learned_worse_pct": 5.084226370524012
+}

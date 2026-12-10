@@ -1,0 +1,4 @@
+--scenario gp_K6s_cal8 --tune-episodes 200 --families --tune-seed 1000 --tag=-ts1000
+--scenario gp_K6s_cal8 --tune-episodes 200 --families --tune-seed 2000 --tag=-ts2000
+--scenario gp_K6s_cap3 --tune-episodes 200 --families --tune-seed 1000 --tag=-ts1000
+--scenario gp_K6s_cap3 --tune-episodes 200 --families --tune-seed 2000 --tag=-ts2000

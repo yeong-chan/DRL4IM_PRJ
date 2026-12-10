@@ -48,6 +48,10 @@ class DQNConfig:
     eval_every: int = 0         # steps between validation runs; 0 = keep the final weights
     eval_start_frac: float = 0.5
     eval_episodes: int = 100
+    # Q(s, a) = V(s) + sum over components of A_i(s, replace or keep) instead of one output per subset
+    # (FactoredQNet; added 2026-12-10 for E30). False keeps the network of all earlier runs.
+    factored: bool = False
+    visit_term: bool = False    # with factored: add a term for "any replacement" (E31)
 
 
 class QNet(nn.Module):
@@ -89,6 +93,49 @@ class ReplayBuffer:
         return (torch.from_numpy(x[idx]) for x in (self.s, self.a, self.r, self.s2))
 
 
+class FactoredQNet(nn.Module):
+    """Q_m(s, a) = V_m(s) + sum_i A_m,i(s, a_i), where a_i says whether component i is replaced.
+
+    One advantage per component and option (2K outputs) instead of one per subset (2^K outputs).
+    Each component's two advantages are centred, so V is the value of the average choice. The output
+    has QNet's shape (batch, M, A) for the allowed actions, so targets, greedy choice and the
+    replacement cap work as before. The sum cannot express every interaction between components
+    (the set-up cost makes replacing two together cheaper than the sum of their parts); the trunk
+    sees the whole state and can shift each component's advantage accordingly. (E30, 2026-12-10)
+    """
+
+    def __init__(self, obs_dim, actions, K, hidden, n_critics=1, visit_term=False):
+        super().__init__()
+        self.M, self.K = n_critics, K
+        self.trunk = nn.Sequential(
+            nn.Linear(obs_dim, hidden), nn.ReLU(),
+            nn.Linear(hidden, hidden), nn.ReLU(),
+        )
+        self.val = nn.Linear(hidden, n_critics)
+        self.adv = nn.Linear(hidden, n_critics * K * 2)
+        # B[j, 2i + b] = 1 if action j replaces component i (b = 1) or keeps it (b = 0)
+        bits = (np.asarray(actions)[:, None] >> np.arange(K)) & 1
+        B = np.zeros((len(actions), 2 * K), np.float32)
+        B[np.arange(len(actions))[:, None], 2 * np.arange(K) + bits] = 1.0
+        self.register_buffer("B", torch.from_numpy(B))
+        # Optional term for "this action is a visit" (replaces anything), added 2026-12-10 for E31.
+        # The replacement cost of a visit is exactly set-up + a sum over the replaced components,
+        # which the plain sum cannot express; with this term it can.
+        self.visit = None
+        if visit_term:   # registered only then, so the saved E30 networks still load
+            self.visit = nn.Linear(hidden, n_critics)
+            self.register_buffer("is_visit", torch.from_numpy((np.asarray(actions) != 0).astype(np.float32)))
+
+    def forward(self, x):
+        h = self.trunk(x)
+        adv = self.adv(h).view(-1, self.M, self.K, 2)
+        adv = (adv - adv.mean(3, keepdim=True)).reshape(-1, self.M, 2 * self.K)
+        q = self.val(h).unsqueeze(2) + adv @ self.B.T
+        if self.visit is not None:
+            q = q + self.visit(h).unsqueeze(2) * self.is_visit
+        return q
+
+
 class DQNAgent:
     """Greedy policy over a trained Q-network; `act(obs) -> int` like every other policy."""
 
@@ -116,6 +163,8 @@ class DQNAgent:
         self.reward_scale = sc.c_D * sc.cd_peak * sc.tau  # cost of one fully-down interval; keeps targets O(1)
 
     def _make_net(self):
+        if self.cfg.factored:
+            return FactoredQNet(self.sc.obs_dim, self.actions, self.sc.K, self.cfg.hidden, self.r_dim, self.cfg.visit_term)
         return QNet(self.sc.obs_dim, self.n_actions, self.cfg.hidden, self.r_dim, self.cfg.dueling)
 
     def _stored_reward(self, r, info):

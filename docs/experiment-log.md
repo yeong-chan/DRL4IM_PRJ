@@ -2,7 +2,7 @@
 
 Dated record of every experiment run in this project. New entries go at the end, under their date.
 
-**Last updated:** 2026-11-30. Covers all runs up to 2026-11-30: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
+**Last updated:** 2026-12-10 (E24–E31 run). Before that: 2026-11-30, which covered all runs up to that day: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
 
 ## Current status (2026-11-18)
 
@@ -551,6 +551,179 @@ For comparison on the same test episodes: optimum 5.061, tuned rule 5.066, DDQN-
 - **Finer tables are worse and unstable.** In part of the test episodes the greedy policy leaves the machine down (cost rate above 10): Q-learning in 17.9% of the episodes with 10 bins and 5.9% with 20, SARSA in 2.9% and 20.7%; never with 5 bins. Table entries that were never updated keep their initial value 0, which is better than any real value because all rewards are negative, so the greedy policy picks actions it has not tried (inference).
 - Monte Carlo control is the worst at every bin count (6.7–7.0).
 - Not tested: more training episodes for the finer tables, or a pessimistic initial value.
+
+---
+
+## 2026-12-10
+
+### Plan for E24–E28, written before they were run
+
+The evaluation criteria ask for an analysis of the causes of failure. The one place where RL loses is six components: refined DDQN is behind the tuned rule by 0.51% on `gp_K6s`, 1.70% on `gp_K6s_cal8` (against `rule-phase2`) and 1.46% on `gp_K6s_cap3` (against `rule-blind`). These experiments look for the cause and check that the comparison is fair. E19–E23 are reserved for the teammate's experiments A, B, C, E, F.
+
+Facts known before the runs:
+
+- In the saved `val_log.csv` files the validation cost of DDQN-v2 is still falling at 200k steps. In `gp_K6s_cap3` all five seeds dropped from about 5.72 at 150k steps to 5.60–5.65 at 200k, and the best checkpoint is at 180k–200k. `gp_K6s_cal8` looks similar in four of five seeds. On `gp_K6s` the curves are flatter, and 128 hidden units with 400k steps (`ddqn-v2L`) gave the same cost (E9).
+- The rules for the six-component scenarios were tuned with about 51M simulated steps (`cal8`: 2118 + 3024 candidates × 100 episodes × 100 steps); one DDQN seed uses 0.41M.
+- Discounting changes the optimum by at most 0.05% (E10), and not knowing the remaining time by at most 0.29% (E13, two components). Neither can explain a gap of 1.5%.
+
+| | Question | Hypothesis | Design |
+|---|---|---|---|
+| E24 | Is DDQN short of training? | The gap to the rule shrinks to half or less with 800k or 2M steps | `gp_K6s_cal8`, `gp_K6s_cap3`; 64 hidden units as before; 800k and 2M steps; 5 seeds; 21 validation checks in the second half as before (every 20k and 50k steps) |
+| E25 | Is the rule ahead because it used 100 times more simulation? | No hypothesis | The same tuning procedure with 5 and 20 episodes per candidate instead of 200 (grid search 5 and 10 instead of 100); cost against simulated steps for the rule and for DDQN (200k, 800k, 2M steps from E24). A hard cap of 0.41M steps was considered and dropped: the procedure would stop before it reaches the calendar thresholds |
+| E26 | Which decisions cost DDQN the gap? | Losses concentrate in a few decision types | Exact decomposition of the gap into the rule's advantage at DDQN's decisions (performance difference lemma), by rollouts to the horizon with common random numbers; checked against DP for two components |
+| E27 | Does the gap grow with the number of components? | No hypothesis | `gp_K4s` = components 1–4 of `gp_K6s`, with and without calendar and cap; gap against K = 2, 4, 6 |
+| E28 | Is the single tuned rule a fair reference? | Rules tuned on two other sets of tuning episodes are within 0.3% of the saved rule | `rule-phase2` on `gp_K6s_cal8`, `rule-blind` on `gp_K6s_cap3`; tuning-episode seeds 1000 and 2000 |
+
+Added at 13:25, after the first E26 results (seed 0) and before any run of it:
+
+| | Question | Hypothesis | Design |
+|---|---|---|---|
+| E29 | Does DDQN lose on *when* to visit or on *which* components to replace? | E26 (seed 0) put most of the gap on which components are replaced at a visit. So: visiting when DDQN visits but replacing what the rule replaces recovers the rule's cost within 0.5%; visiting when the rule visits but letting DDQN choose the components keeps most of DDQN's gap | Two hybrid policies, all 5 seeds, `gp_K6s_cal8` (rule `rule-phase2`), `gp_K6s_cap3` (`rule-blind`), control `gp_K6s` (`rule-blind`); no training (`scripts/hybrid_policies.py`) |
+
+Added at 13:37, after E29 and before any run of it:
+
+| | Question | Hypothesis | Design |
+|---|---|---|---|
+| E30 | Does an agent that scores each component separately avoid DDQN's errors in choosing components? | The gap to the rule shrinks by at least half on `gp_K6s_cal8` and `gp_K6s_cap3`, and `gp_K6s` gets no more than 0.3% worse | DDQN-v2 with `FactoredQNet` (`agents/dqn.py`): Q(s, a) = V(s) + Σ_i A_i(s, a_i), 2K advantage outputs instead of 2^K; everything else as DDQN-v2 (200k steps, 5 seeds). Tag `v2f` |
+
+Added at 14:07, after E30 and before any run of it:
+
+| | Question | Hypothesis | Design |
+|---|---|---|---|
+| E31 | Does the per-component network fail because it cannot express the set-up cost? | With one extra term for "any replacement", the per-component network is at least as good as DDQN-v2 on all three scenarios. That would show E30 failed on the missing visit term; if it is still worse, the sum of per-component terms is the wrong structure for these policies | As E30 with `--visit-term`: Q(s, a) = V(s) + 1[a replaces anything]·B(s) + Σ_i A_i(s, a_i). The replacement cost of a visit is exactly 30 + Σ_i (c_R,i − 30) for the replaced components, which this form can express and the plain sum cannot. Tag `v2fv` |
+
+- Decision rule unchanged: "different" means a mean gap over the five seeds of at least 1% with the same sign in every seed. As a secondary measure, the 90% t-interval over the seeds and an equivalence test at ±1% are reported, giving "equivalent", "different" or "inconclusive".
+- Confounds in E24: the exploration schedule (30% of the steps) and the learning-rate decay (over all steps) stretch with the number of steps, and the replay buffer stays at 100k transitions. A change in E24 is therefore the effect of the longer run as a whole, not of the number of samples alone.
+
+### E26. Which decisions cost DDQN the gap? (13:16–13:29)
+
+`python -m scripts.decision_regret --scenario <name> --run ddqn-v2_<name>_s0 --ref <rule> --episodes 100 --reps 30`. DDQN-v2 seed 0 is run for 100 episodes (seeds 30000–30099). At every state where its action differs from the rule's, the rule's advantage A^rule_t(s, a_DDQN) is estimated by 30 pairs of rollouts to the end of the episode (one pair starts with DDQN's action, the other with the rule's, both follow the rule afterwards, same random numbers at every inspection). The sum over an episode estimates that episode's J(DDQN) − J(rule) (performance difference lemma, finite horizon, no discount).
+
+Checks of the tool, both passed:
+
+- **Against exact values.** On `gp_K2s_cal8` the rule was also evaluated exactly on the DP grid. Over 349 disagreements the rollout estimate minus the grid value is +0.09 ± 0.76 cost units, and 6.3% of the states are more than 2 standard errors apart (5% expected).
+- **Closure.** In every run the sum of advantages agrees with the gap measured directly on the same episodes within 2 standard errors.
+
+Disagreements are grouped by how DDQN's action differs: whether to visit at all ("when"), or which components to replace on a visit ("which": replaces fewer, more, or other components). Contributions are in percent of the rule's cost rate.
+
+| Scenario (rule) | States where the actions differ | Gap, sum of advantages | Measured on the same episodes | "Which" | "When" |
+|---|---:|---:|---:|---:|---:|
+| `gp_K6s_cal8` (`rule-phase2`) | 18.9% | +1.37% ± 0.25 | +2.02% ± 0.51 | +1.40% | −0.02% |
+| `gp_K6s_cap3` (`rule-blind`) | 21.7% | +1.36% ± 0.23 | +1.93% ± 0.46 | +1.21% | +0.15% |
+| `gp_K6s` (`rule-blind`) | 15.5% | −0.11% ± 0.18 | −0.26% ± 0.40 | +0.19% | −0.31% |
+
+The "when" column also contains the 5 and 2 states where DDQN left a failed component in place (+0.04% and +0.05%).
+
+- **The loss is in the choice of components, not in the timing.** In both cases where DDQN loses, the "which" decisions account for the whole gap. On `gp_K6s_cal8` the largest part is "replaces fewer" (+0.77%): DDQN leaves out components the rule would replace on the same visit.
+- **With the calendar the loss is in peak intervals:** 68.2 cost units per episode at peak, 1.1 off-peak.
+- **DDQN's own Q-values cannot tell the subsets apart.** At the "which" disagreements DDQN believes its choice is better by a median of 7.2 (`cal8`) and 4.3 (`cap3`) cost units. In fact its choice is worse on average by 5.8 and 4.5 units, and worse in 59% and 57% of the states; the median size of the true difference is 13–17 units. At "when" disagreements DDQN is right about as often as wrong. The differences between subsets are about the size of the network's estimation error, against an episode cost of about 5,000 (inference: the small action-gap problem).
+- **Two components against the optimum** (`--ref dp`, exact from the grid, 300 episodes): DDQN differs from the optimal action in 3.5% (`gp_K2s_cal8`) and 2.5% (`gp_K2s_cap1`) of the states. Its loss (+0.50% and +0.33%) comes mainly from visiting when the optimum waits (+0.26% and +0.25%). With two components there are only three non-empty subsets, so "which" errors are rare.
+- Seed 0 only. The hybrids of E29 check the conclusion on all five seeds.
+
+### E29. When to visit, or which components to replace? (13:28–13:40)
+
+`python -m scripts.hybrid_policies --scenario <name> --ref <rule>`, all 5 seeds of DDQN-v2, 1000 test episodes. Two hybrids swap one half of the decision between DDQN and the rule:
+
+- **DDQN's timing, the rule's components**: visit when DDQN would replace something; then replace what the rule replaces on a visit (failed components and every component at or above its lower threshold, within the cap). In all 15 runs the rule's set was never empty on a DDQN visit.
+- **The rule's timing, DDQN's components**: visit when the rule would; then take DDQN's best action among those that replace something.
+
+Percent above the rule, mean over seeds (range over seeds):
+
+| Scenario | DDQN | DDQN's timing, rule's components | Rule's timing, DDQN's components |
+|---|---:|---:|---:|
+| `gp_K6s_cal8` | +1.70 (+1.05 to +2.45) | +0.11 (−0.01 to +0.18) | +1.62 (+1.21 to +2.31) |
+| `gp_K6s_cap3` | +1.46 (+1.24 to +1.76) | +0.09 (+0.04 to +0.15) | +1.67 (+1.53 to +2.07) |
+| `gp_K6s` | +0.51 (+0.19 to +1.10) | −0.12 (−0.27 to +0.08) | +0.67 (+0.32 to +0.98) |
+
+- **Hypothesis confirmed in every seed.** Replacing DDQN's choice of components with the rule's removes the gap (within 0.18% in all 15 runs). Keeping DDQN's choice of components keeps the gap, even with the rule's timing.
+- **DDQN's timing is as good as the rule's.** On `gp_K6s` the hybrid is 0.12% better than the rule on average (4 of 5 seeds below it). That is not "different" by the decision rule.
+- **Cause, stated with its limits.** DDQN outputs one Q-value per subset (64 actions, or 42 under the cap) and has to rank subsets whose values differ by about 0.3% of an episode's cost (E26). The rule decides component by component with one threshold each. The weakness is the joint choice in a combinatorial action space, not the decision to act. Whether an agent that decides per component closes the gap has not been tested yet.
+
+### E25. Does the rule's lead come from its larger simulation budget? (13:18–13:35)
+
+`python -m scripts.headroom --scenario <name> --tune-episodes 5|20 --grid-episodes 5|10 --tag=-te5|-te20`. The same tuning procedure with fewer episodes per candidate. Steps are the simulated inspection intervals used for tuning; validation (2 × 300 episodes) is not included. One tuning per budget.
+
+| Scenario | Rule, tuning steps → cost rate | DDQN-v2 (0.41M steps, incl. validation) |
+|---|---|---:|
+| `gp_K6s_cal8` (best of `rule-blind`, `rule-phase2`) | 0.89M → 5.403 · 3.68M → 5.228 · 51.4M → 5.077 | 5.163 ± 0.030 |
+| `gp_K6s_cap3` (best of `rule-blind`, `rule-advance`) | 0.74M → 5.574 · 6.14M → 5.579 · 44.9M → 5.563 | 5.644 ± 0.012 |
+
+- **With the calendar, the rule's lead exists only at a large budget.** At about twice DDQN's budget the calendar rule is 4.6% worse than DDQN, and at nine times it is still 1.2% worse. It overtakes DDQN only with about 125 times DDQN's budget. Its 24 thresholds need many evaluations to tune.
+- **Under the cap the rule is ahead at any budget.** At 0.74M steps it is already 1.2% better than DDQN, and more tuning adds little. The lead comes from the rule's structure, not from extra simulation.
+- Caveats: one tuning per budget, so each value carries tuning noise (E28 measures that noise for the full budget); the DDQN curve against budget follows in E24.
+
+### E30. A network that scores each component separately (13:37–14:05)
+
+`python -m scripts.run_batch results/jobs_e30.txt --workers 5 --prefix e30`. DDQN-v2 with `FactoredQNet`: Q(s, a) = V(s) + Σ_i A_i(s, a_i), 12 advantage outputs instead of 64 (42 under the cap). Everything else as DDQN-v2: 200k steps, 5 seeds.
+
+| Scenario | Rule | DDQN-v2 | Per-component DDQN | Per-component − rule (range over seeds) |
+|---|---:|---:|---:|---:|
+| `gp_K6s_cal8` | 5.077 (`rule-phase2`) | 5.163 ± 0.030 | 5.391 ± 0.048 | +6.19% (+5.09 to +7.54), different |
+| `gp_K6s_cap3` | 5.563 (`rule-blind`) | 5.644 ± 0.012 | 5.752 ± 0.016 | +3.39% (+3.03 to +3.79), different |
+| `gp_K6s` | 5.252 (`rule-blind`) | 5.279 ± 0.020 | 5.397 ± 0.013 | +2.74% (+2.53 to +3.16), different |
+
+- **Hypothesis rejected.** The per-component network is worse than DDQN-v2 in all three scenarios, by 2.2–4.4%, and in every seed.
+- Failures and replacements per episode are about the same as DDQN-v2's (for example `gp_K6s`: 5.1 failures and 143 replacements against 5.5 and 145). The loss is in which components are replaced together, not in how often (inference from these totals).
+- Explanation tested in E31: the replacement cost of a visit is 30 + Σ_i (c_R,i − 30) over the replaced components, so the value of replacing one component depends on whether anything else is replaced at the same visit. A sum of independent per-component terms cannot express that dependence.
+
+### E31. The per-component network with a visit term (14:07–14:30)
+
+`python -m scripts.run_batch results/jobs_e31.txt --workers 5 --prefix e31`. As E30 with `--visit-term`: Q(s, a) = V(s) + 1[a replaces anything]·B(s) + Σ_i A_i(s, a_i). 200k steps, 5 seeds.
+
+| Scenario | Rule | DDQN-v2 | Per-component | Per-component + visit term | Last − rule (range over seeds) |
+|---|---:|---:|---:|---:|---:|
+| `gp_K6s_cal8` | 5.077 | 5.163 (+1.70%) | 5.391 (+6.19%) | 5.150 (+1.45%) | +1.45% (+0.87 to +2.03), different |
+| `gp_K6s_cap3` | 5.563 | 5.644 (+1.46%) | 5.752 (+3.39%) | 5.628 (+1.16%) | +1.16% (+0.81 to +1.47), different |
+| `gp_K6s` | 5.252 | 5.279 (+0.51%) | 5.397 (+2.74%) | 5.266 (+0.25%) | +0.25% (+0.08 to +0.50), parity |
+
+- **Hypothesis confirmed.** With the visit term the per-component network is at least as good as DDQN-v2 on all three scenarios (0.25–0.29% below it). The missing visit term was what made E30 fail.
+- **The gap to the rule is reduced, not closed.** It shrinks by 15–50% (cal8 1.70% → 1.45%, cap3 1.46% → 1.16%, base 0.51% → 0.25%) and stays "different" with the calendar and under the cap.
+- Giving the network the structure of the cost (set-up + per component) helps, with 13 outputs instead of 64. The rule's remaining lead on the "which" decision is not explained by the network's output structure alone (inference).
+
+### E24. Is DDQN short of training? (13:12–14:55)
+
+`python -m scripts.run_batch results/jobs_e24.txt --workers 8 --prefix e24`. DDQN-v2 with 64 hidden units as before, 800k and 2M steps instead of 200k; 21 validation checks in the second half as before (every 20k and 50k steps); 5 seeds.
+
+| Scenario (rule) | 200k steps | 800k steps | 2M steps | Rule |
+|---|---:|---:|---:|---:|
+| `gp_K6s_cal8` (`rule-phase2`) | 5.163 ± 0.030 (+1.70%, different) | 5.107 ± 0.006 (+0.60%, parity) | 5.099 ± 0.010 (+0.44%, parity) | 5.077 |
+| `gp_K6s_cap3` (`rule-blind`) | 5.644 ± 0.012 (+1.46%, different) | 5.623 ± 0.004 (+1.08%, different) | 5.595 ± 0.009 (+0.56%, parity) | 5.563 |
+
+Seed ranges of the gap: `cal8` +0.42 to +0.74 (800k) and +0.21 to +0.64 (2M); `cap3` +0.99 to +1.18 (800k) and +0.33 to +0.70 (2M).
+
+- **Hypothesis confirmed.** The gap shrinks to half or less: with the calendar already at 800k steps (1.70% → 0.60%), under the cap at 2M (1.46% → 0.56%). Both are at parity with the rule at 2M steps.
+- **The spread over seeds drops to a third or less** (SD 0.030 → 0.006–0.010 and 0.012 → 0.004–0.009).
+- **Still improving at 2M.** In all ten 2M runs the best validation checkpoint lies in the last 15% of training (1.7M–2M steps).
+- Together with E26 and E29: DDQN's weakness on "which" decisions is mainly a matter of samples. The value differences between subsets are small (E26), so the network needs many more transitions to rank them, and with ten times the training it ranks them as well as the rule within the decision threshold (inference for the mechanism; the effect is measured).
+- **Budget comparison with E25.** At about 2.2M simulated steps (2M training + validation) DDQN reaches 5.099 with the calendar, while the rule tuned with 3.7M steps reaches 5.228 and needs 51M to reach 5.077. Under the cap the rule is ahead at every budget measured: 5.574 at 0.74M against DDQN's 5.595 at 2.2M.
+- Confounds stated before the run apply: the exploration period and the learning-rate decay stretch with the training length.
+
+### E28. Is the single tuned rule a fair reference? (13:12–14:47)
+
+Two parts. (1) `python -m scripts.analyze_gap` on all 18 scenarios with the new secondary measures (90% t-interval over the five seeds, verdict at ±1%, tail of the episode costs). (2) `python -m scripts.run_batch results/jobs_e28.txt --workers 4 --prefix e28 --module scripts.headroom`: the full tuning procedure repeated on tuning episodes 1000–1199 and 2000–2199 (`--tune-seed`), validation and test episodes unchanged.
+
+(1) Equivalence. 14 of 18 scenarios are "equivalent" (the 90% interval of DDQN-v2 − best rule lies inside ±1%). The other four all have six components and DDQN costs more:
+
+| Scenario | DDQN − best rule | 90% interval | Verdict | Worst 5% of episodes |
+|---|---:|---:|---|---:|
+| `gp_K6s_cal2` | +0.96% | +0.77% to +1.15% | inconclusive | +1.20% |
+| `gp_K6s_cal4` | +1.22% | +0.86% to +1.59% | inconclusive | +1.94% |
+| `gp_K6s_cal8` | +1.70% | +1.14% to +2.26% | different | +1.81% |
+| `gp_K6s_cap3` | +1.46% | +1.24% to +1.67% | different | +1.78% |
+
+This agrees with the teammate's experiment A (E19). `gp_K6s_cal4` is "different" by the main decision rule (mean ≥ 1%, same sign in all seeds) but "inconclusive" by the interval.
+
+(2) Repeated tuning, cost rate on the test episodes:
+
+| Scenario (rule) | Tuning episodes 0–199 | 1000–1199 | 2000–2199 | DDQN-v2 |
+|---|---:|---:|---:|---:|
+| `gp_K6s_cal8` (`rule-phase2`) | 5.077 | 5.083 | 5.095 | 5.163 |
+| `gp_K6s_cap3` (`rule-blind`) | 5.563 | 5.585 | 5.561 | 5.644 |
+
+- **Hypothesis rejected, narrowly.** The repeats are up to 0.36% (calendar) and 0.39% (cap) away from the saved rule, against the predicted 0.3%. Tuning noise of this size is part of every rule value in this log.
+- **The conclusion does not depend on which tuning is used.** Against each of the three tunings, DDQN-v2 is behind by 1.3–1.7% with the calendar and by 1.1–1.5% under the cap, "different" by the decision rule every time.
+- In the repeat on episodes 2000–2199 under the cap, the priority by margin was chosen over the priority by level (both are tuned; E14), so the choice of priority is itself affected by tuning noise.
+- A bug was found on the way: `scripts/analyze_gap.py` matched result folders with a glob, so for `gp_K4` and `gp_K6s` it could read a rule of a perturbed machine (`gp_K4_shared50` matches `gp_K4_s*`). Fixed by matching the folder name exactly; `scripts/eval_cross.py` got the same guard. The page, the README and earlier log entries use other code and were not affected.
 
 ---
 

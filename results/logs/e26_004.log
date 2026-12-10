@@ -1,0 +1,37 @@
+--scenario gp_K2s_cal8 --run ddqn-v2_gp_K2s_cal8_s0 --ref dp --episodes 300
+  10 episodes, 37 disagreements, 0 s
+  20 episodes, 71 disagreements, 1 s
+  30 episodes, 115 disagreements, 1 s
+  40 episodes, 150 disagreements, 1 s
+  50 episodes, 195 disagreements, 2 s
+  60 episodes, 229 disagreements, 2 s
+  70 episodes, 264 disagreements, 2 s
+  80 episodes, 302 disagreements, 3 s
+  90 episodes, 338 disagreements, 3 s
+  100 episodes, 363 disagreements, 3 s
+  110 episodes, 392 disagreements, 4 s
+  120 episodes, 424 disagreements, 4 s
+  130 episodes, 472 disagreements, 4 s
+  140 episodes, 504 disagreements, 5 s
+  150 episodes, 532 disagreements, 5 s
+  160 episodes, 563 disagreements, 5 s
+  170 episodes, 597 disagreements, 6 s
+  180 episodes, 632 disagreements, 6 s
+  190 episodes, 663 disagreements, 6 s
+  200 episodes, 692 disagreements, 6 s
+  210 episodes, 725 disagreements, 7 s
+  220 episodes, 758 disagreements, 7 s
+  230 episodes, 794 disagreements, 7 s
+  240 episodes, 836 disagreements, 8 s
+  250 episodes, 868 disagreements, 8 s
+  260 episodes, 904 disagreements, 8 s
+  270 episodes, 931 disagreements, 9 s
+  280 episodes, 967 disagreements, 9 s
+  290 episodes, 1007 disagreements, 9 s
+  300 episodes, 1036 disagreements, 10 s
+== ddqn-v2_gp_K2s_cal8_s0 vs dp: 1036 disagreements in 30000 states
+   gap measured +0.42% ± 0.20 | sum of advantages +0.50% ± 0.03 | closure ok
+   visit (reference does not)          439 states  +0.26% ± 0.00  (loss +0.26, gain +0.00)
+   no visit (reference visits)         273 states  +0.11% ± 0.00  (loss +0.11, gain +0.00)
+   replaces more                       181 states  +0.08% ± 0.00  (loss +0.08, gain +0.00)
+   replaces fewer                      143 states  +0.05% ± 0.00  (loss +0.05, gain +0.00)

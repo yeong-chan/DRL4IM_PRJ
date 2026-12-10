@@ -1,0 +1,10 @@
+--scenario gp_K6s_cap3 --tune-episodes 200 --families --tune-seed 1000 --tag=-ts1000
+  rule-blind   5.5848 {'rule': 'two-level (0.425, 0.35, 0.45, 0.45, 0.4, 0.425, 0.75, 0.75, 0.75, 0.75, 0.775, 0.75)', 'by_level': True, 'simulations_100ep': 2142, 'seconds': 2167.9}
+  rule-single  6.1864 {'rule': 'single (0.65, 0.65, 0.65, 0.7, 0.65, 0.7)', 'by_level': True}
+  rule-two     5.5848 {'rule': 'two-level (0.425, 0.35, 0.45, 0.45, 0.4, 0.425, 0.75, 0.75, 0.75, 0.75, 0.775, 0.75)', 'by_level': True}
+  rule-advance 5.5733 {'rule': '[0.425, 0.4, 0.3, 0.45, 0.4, 0.425, 0.75, 0.75, 0.75, 0.75, 0.775, 0.75, 0.025, 0.0, 0.125, 0.0, 0.0, 0.0, 0.5, 0.5, 0.6, 0.5, 0.5, 0.5]', 'by_level': True, 'simulations_100ep': 2754, 'seconds': 3546.5}
+== gp_K6s_cap3: reference rule-blind 5.5848
+   rule-blind   5.5848  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-single  6.1864  gap +0.6016 ± 0.0081 (+10.77%)
+   rule-two     5.5848  gap +0.0000 ± 0.0000 (+0.00%)
+   rule-advance 5.5733  gap -0.0115 ± 0.0059 (-0.21%)

@@ -1,0 +1,34 @@
+--scenario gp_K6s_cal8 --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --factored --visit-term --tag v2fv
+step   10000  eps 0.84  train cost rate (last 20 ep) 12.28
+step   20000  eps 0.68  train cost rate (last 20 ep) 11.29
+step   30000  eps 0.53  train cost rate (last 20 ep) 9.57
+step   40000  eps 0.37  train cost rate (last 20 ep) 8.46
+step   50000  eps 0.21  train cost rate (last 20 ep) 7.20
+step   60000  eps 0.05  train cost rate (last 20 ep) 5.99
+step   70000  eps 0.05  train cost rate (last 20 ep) 5.90
+step   80000  eps 0.05  train cost rate (last 20 ep) 5.81
+step   90000  eps 0.05  train cost rate (last 20 ep) 5.80
+step  100000  eps 0.05  train cost rate (last 20 ep) 5.68
+step  110000  eps 0.05  train cost rate (last 20 ep) 5.60
+step  120000  eps 0.05  train cost rate (last 20 ep) 5.53
+step  130000  eps 0.05  train cost rate (last 20 ep) 5.42
+step  140000  eps 0.05  train cost rate (last 20 ep) 5.60
+step  150000  eps 0.05  train cost rate (last 20 ep) 5.56
+step  160000  eps 0.05  train cost rate (last 20 ep) 5.55
+step  170000  eps 0.05  train cost rate (last 20 ep) 5.40
+step  180000  eps 0.05  train cost rate (last 20 ep) 5.46
+step  190000  eps 0.05  train cost rate (last 20 ep) 5.57
+step  200000  eps 0.05  train cost rate (last 20 ep) 5.41
+
+ddqn-v2fv_gp_K6s_cal8_s0: greedy policy over 1000 episodes
+                        mean     sd
+cost_rate               5.12   0.27
+tc_I                 1200.00   0.00
+tc_D                  451.64 231.84
+tc_R                 3469.66 147.03
+downtime               15.05   7.73
+n_system_failures      10.12   2.29
+n_component_failures   10.35   2.43
+n_replacements        137.00   5.36
+downtime_raw           37.87  11.43
+best validation objective: 5.088
