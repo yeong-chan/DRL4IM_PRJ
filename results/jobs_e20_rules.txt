@@ -1,0 +1,8 @@
+--scenario gp_K2_tau5
+--scenario gp_K2_tau20
+--scenario gp_K2s_tau5
+--scenario gp_K2s_tau20
+--scenario gp_K4_tau5 --tune-episodes 200
+--scenario gp_K4_tau20 --tune-episodes 200
+--scenario cpp_A_tau5
+--scenario cpp_A_tau20

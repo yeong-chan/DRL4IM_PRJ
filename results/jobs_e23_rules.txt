@@ -1,0 +1,8 @@
+--scenario gp_K2_rt1
+--scenario gp_K2_rt2
+--scenario gp_K2_rt4
+--scenario gp_K4_rt1 --tune-episodes 200
+--scenario gp_K4_rt2 --tune-episodes 200
+--scenario gp_K4_rt4 --tune-episodes 200
+--scenario gp_K2s_cal4_rt2
+--scenario gp_K2s_cal4_rt4

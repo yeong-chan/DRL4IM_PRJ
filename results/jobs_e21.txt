@@ -1,0 +1,10 @@
+--scenario gp_K2_eta02 --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2_eta02 --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2_eta02 --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2_eta02 --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2_eta02 --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2s_eta02 --seed 0 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2s_eta02 --seed 1 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2s_eta02 --seed 2 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2s_eta02 --seed 3 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2
+--scenario gp_K2s_eta02 --seed 4 --double --dueling --center --lr-end 0.05 --eval-every 5000 --tag v2

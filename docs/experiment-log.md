@@ -2,7 +2,7 @@
 
 Dated record of every experiment run in this project. New entries go at the end, under their date.
 
-**Last updated:** 2026-11-30. Covers all runs up to 2026-11-30: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
+**Last updated:** 2026-12-07 (E19 run; E20–E23 implemented and pre-registered, not yet run). Before that: 2026-11-30. Covers all runs up to 2026-11-30: the 218 RL runs of 2026-11-17, and the experiments E10–E18 of 2026-11-30 (75 more RL runs, 45 tabular runs, and rule tunings on 100 scenarios, 64 of them in the condition sweep).
 
 ## Current status (2026-11-18)
 
@@ -552,6 +552,66 @@ For comparison on the same test episodes: optimum 5.061, tuned rule 5.066, DDQN-
 - Monte Carlo control is the worst at every bin count (6.7–7.0).
 - Not tested: more training episodes for the finer tables, or a pessimistic initial value.
 
+## 2026-12-07
+
+### Plan for E19–E23, written before E20–E23 were run
+
+Five further experiments from the open issues and from the question "what would make RL win?". Questions, hypotheses and decision rules are fixed here first. The decision rules of 2026-11-30 (replication unit = training seed, "different" = gap of at least 1% with the same sign in every seed, fair baseline = a rule given the same information) apply unchanged.
+
+| | Question | Hypothesis | Experiment |
+|---|---|---|---|
+| Q7 | Is "parity" equivalence, and does it hold in the tail of the cost distribution? | Where the mean gap is below 1%, the 90% interval of the seed-mean gap lies inside ±1%, and the 95th and 99th percentile and the mean of the worst 5% of episodes are not more than 1% above the reference | E19 |
+| Q8 | Does the inspection interval change how much a rule can lose? | The rule's gap to the optimum grows with the interval: below 1% at 5 and 10, above 1% at 20 for at least one two-component scenario. DDQN stays at parity with the rule at every interval | E20 |
+| Q9 | Is the gamma-process step 0.1 fine enough? | A tuned policy's cost rate moves by less than 0.5% when the step is 0.05 or 0.02, and the gap between DDQN and the rule stays below 1% | E21 |
+| Q10 | What does a noisy inspection do to rules and agents? | (a) The rule on one reading loses more with more noise (below 1% at noise 5%, above 1% at 20%). (b) A rule on a smoothed reading recovers part of that loss. (c) DDQN with three readings is at parity with the smoothed rule for two components; for four components it may be at least 1% better, because a fixed-gain filter is not the best use of a history (the one hypothesis here in favour of RL) | E22 |
+| Q11 | What does a replacement that takes time do? | It acts like a set-up cost per visit: the two-level rule stays within 1% of the optimum for two components at every length, and DDQN stays at parity. With a production calendar the rule with calendar thresholds stays at parity with DDQN | E23 |
+
+Details that fix the experiments:
+
+- **E19** uses only the saved `eval.csv` files: DDQN-v2 (5 seeds) against the optimum and against every tuned rule, including the rules given the calendar or the cap. Equivalence is tested on the seed means with two one-sided t-tests (margins ±0.5% and ±1%). With 5 seeds a margin below about 3 SD of the seed gaps cannot be shown, so the table also reports how wide the 90% interval is. Equivalence is claimed only at ±1% and only where both tests give p < 0.05. Tail gaps are DDQN (all seeds pooled) minus reference, per cent of the reference.
+- **E20** scenarios `cpp_A`, `gp_K2`, `gp_K2s`, `gp_K4` at τ = 5 and 20 (τ = 10 exists); the horizon stays 1000, so 200 and 50 inspections. Degradation rates and costs per unit time are unchanged; every inspection costs 12. DP and rules per scenario, DDQN-v2 with 5 seeds and the usual 200k steps (which is 1000 episodes at τ = 5 and 4000 at τ = 20).
+- **E21** the same policies are scored at step 0.05 and 0.02 without retraining (`scripts.eta_check`), plus tuned rules and the optimum at each step (`scripts.headroom`), plus DDQN-v2 retrained at 0.02 for `gp_K2` and `gp_K2s`.
+- **E22** noise is added to the reading d/δ with SD 5%, 10% or 20% of the threshold; whether a component has failed is seen exactly. Compared on the same degradation paths. Policies: rule tuned without noise (the price of the noise is the gap to it), rule on the raw reading, rule on a smoothed reading (fixed-gain filter with the model's mean degradation as prediction; gain chosen from 0.85, 0.7, 0.5, 0.35 on validation episodes, thresholds retuned for each gain, simulations recorded), DDQN-v2 on one reading, DDQN-v2 on the last three readings. The exact optimum (K = 2) is scored on the noise-free machine as a floor and is not a rival: it knows more.
+- **E23** a visit that replaces at least one component stops the machine for 1, 2 or 4 time units out of 10; the downtime cost is the usual one (with the calendar multiplier), components that stay do not degrade while it is stopped. The exact DP includes this (`cbm/dp.py`). Calendar case: `gp_K2s_cal4` with 2 and 4 time units.
+- **Not blind**: E19 was run (once with the calendar-blind rule as the only rule reference, then with all rules) before this section was written, so Q7 is a confirmation of what the E13/E14 tables suggested, not a prediction. E20–E23 had not been run when this section was written; only 60-episode smoke runs to check that the code works, which are not reported.
+
+### E19. Is parity equivalence? Tail risk of the trained agents (Dec 7)
+
+`python -m scripts.equivalence --method ddqn-v2 --margins 0.5 1.0`. No new simulation: 18 scenarios with 5 DDQN-v2 seeds each (1000 test episodes per seed, paired with the reference on the same episodes), 43 comparisons against `dp-finite`, `rule-blind`, `rule-phase2/3` and `rule-advance`. Table: `results/equivalence.csv`. Gap = (DDQN − reference) / reference, mean over seeds; p = TOST p-value (small = equivalent within the margin).
+
+| Scenario | Reference | Gap | Seeds (min, max) | p (±0.5%) | p (±1%) | Worst 5% (CVaR95) | System failures: DDQN / ref |
+|---|---|---:|---|---:|---:|---:|---|
+| `cpp_A` | optimum | +0.21% | +0.10, +0.36 | 0.002 | <0.001 | +0.52% | 20.5 / 20.6 |
+| `gp_K2` | optimum | +0.05% | +0.02, +0.10 | <0.001 | <0.001 | +0.09% | 30.4 / 30.0 |
+| `gp_K2s_cal4` | optimum | +0.45% | +0.21, +0.60 | 0.250 | 0.001 | +0.08% | 3.2 / 3.1 |
+| `gp_K2s_cal4` | calendar rule (phase2) | −0.20% | −0.44, −0.05 | 0.006 | <0.001 | −1.36% | 3.2 / 3.4 |
+| `gp_K2s_cal8` | optimum | +0.61% | +0.40, +0.86 | 0.886 | 0.003 | +1.29% | 4.5 / 4.3 |
+| `gp_K2s_cal8` | calendar rule (phase2) | +0.04% | −0.17, +0.29 | 0.002 | <0.001 | +0.56% | 4.5 / 4.4 |
+| `gp_K6s` | rule | +0.51% | +0.19, +1.10 | 0.520 | 0.021 | +2.49% | 5.5 / 5.8 |
+| `gp_K6s_cal4` | calendar rule (phase2) | +1.22% | +0.64, +1.60 | 0.994 | 0.872 | +2.10% | 7.6 / 6.8 |
+| `gp_K6s_cal8` | calendar rule (phase2) | +1.70% | +1.05, +2.45 | 0.995 | 0.973 | +2.00% | 10.9 / 9.6 |
+| `gp_K6s_cap3` | rule with advance | +1.36% | +1.14, +1.65 | 0.999 | 0.988 | +1.49% | 6.6 / 6.0 |
+
+- **Parity holds as equivalence in 14 of 18 scenarios.** Against the optimum, and against the rule that has the calendar or cap information for two components, the 90% interval of the mean gap lies inside ±1% in every case (p ≤ 0.003 at ±1%). Inside ±0.5% it holds for the paper scenarios and `gp_K4`, but not for the two-component calendar and cap cases against the optimum (p = 0.25–0.89); there the gap to the optimum is 0.45–0.61% and the interval is wider than the margin.
+- **Four six-component cases are not equivalent within ±1%.** Against the rule with the same information the gaps are +0.96% (`gp_K6s_cal2`, p = 0.33), +1.22% (`cal4`, p = 0.87), +1.70% (`cal8`) and +1.36% (`gp_K6s_cap3`). By the log's rule only `cal8` and `cap3` are "different" (every seed at least 1%, DDQN worse; E13 and E14 reported 1.0–1.7%, confirmed); `cal2` and `cal4` are parity because at least one seed is below 1%, but equivalence cannot be shown. `gp_K6s` itself is equivalent at ±1% (p = 0.021) with one seed at +1.10%.
+- **The calendar-blind rule is not a fair baseline.** Against it DDQN is 1.2% (`cal4`) and 2.3% (`cal8`) better in every seed for two components; against the rule that knows the calendar the gap is −0.2% and +0.04%. This is the finding of E13, here with the tests.
+- **For two components the tail adds little.** Where the mean is equivalent to the optimum, the 95th percentile, 99th percentile and mean of the worst 5% are at most +1.6% above it (largest: `gp_K2s_cal2` 99th percentile +1.63%, `cal8` 95th +1.41%) and within ±1.7% of the calendar rules (negative values mean DDQN's tail is lower). With six components the worst 5% is +2.5% above the rule in `gp_K6s` and +2.0% to +2.7% above the calendar rule in `cal4` and `cal8`: the agent's bad episodes cost more than its mean gap.
+- **Failures.** In the calendar cases DDQN fails the system about as often as the calendar rule (3.2 vs 3.4 and 4.5 vs 4.4) and more often than the blind rule (3.2 vs 2.1, 4.5 vs 2.1): it accepts more failures at off-peak times. With six components and `cal8` it fails 10.9 times against 9.6 for the calendar rule.
+- **Power.** With five seeds the TOST can show equivalence only if the seed gaps are small and consistent. The run shows what could be shown (p-values at both margins), not that smaller differences are absent. More seeds for the six-component cases would settle `gp_K6s` and `gp_K6s_cal4`.
+
+### E20–E23: code and commands ready, not yet run
+
+Everything below was implemented and tested with the test suite (`python -m pytest -q tests`, which passed on 2026-12-07) and with short trial runs; the full runs are not done. The results go into entries E20–E23 when they are.
+
+| Experiment | What was added | Commands (project root) |
+|---|---|---|
+| E20 inspection interval | scenarios `<base>_tau5`, `<base>_tau20` for `cpp_A`, `gp_K2`, `gp_K2s`, `gp_K4` | `python -m scripts.run_batch results/jobs_e20_rules.txt --workers 8 --prefix e20r --module scripts.headroom` and `python -m scripts.run_batch results/jobs_e20.txt --workers 14 --prefix e20`, then `python -m scripts.analyze_gap --scenario gp_K2_tau5 gp_K2_tau20 gp_K2s_tau5 gp_K2s_tau20 cpp_A_tau5 cpp_A_tau20 gp_K4_tau5 gp_K4_tau20` |
+| E21 gamma step | scenarios `<base>_eta05`, `<base>_eta02`; `scripts/eta_check.py` | `python -m scripts.run_batch results/jobs_e21_rules.txt --workers 6 --prefix e21r --module scripts.headroom`, then `python -m scripts.run_batch results/jobs_e21.txt --workers 10 --prefix e21` and `python -m scripts.eta_check --base gp_K2 gp_K2s gp_K4` |
+| E22 noisy inspection | `Scenario.noise_sd`, `Scenario.history`; scenarios `<base>_n5/n10/n20` and `_n10h3/_n20h3`; `policies/filtered.py`; `scripts/noisy_inspection.py`, `scripts/analyze_noisy.py` | `python -m scripts.run_batch results/jobs_e22_rules.txt --workers 6 --prefix e22r --module scripts.noisy_inspection` and `python -m scripts.run_batch results/jobs_e22.txt --workers 14 --prefix e22`, then `python -m scripts.analyze_noisy --base gp_K2 gp_K4 --noise 5 10 20` |
+| E23 replacement time | `Scenario.repl_time`; DP with a standstill interval (`cbm/dp.py`); scenarios `<base>_rt1/rt2/rt4`, `gp_K2s_cal4_rt2/rt4` | `python -m scripts.run_batch results/jobs_e23_rules.txt --workers 8 --prefix e23r --module scripts.headroom` and `python -m scripts.run_batch results/jobs_e23.txt --workers 14 --prefix e23`, then `python -m scripts.analyze_gap --scenario gp_K2_rt1 gp_K2_rt2 gp_K2_rt4 gp_K4_rt1 gp_K4_rt2 gp_K4_rt4 gp_K2s_cal4_rt2 gp_K2s_cal4_rt4` |
+
+Job files: `results/jobs_e20.txt` (40 DDQN runs), `jobs_e21.txt` (10), `jobs_e22.txt` (50), `jobs_e23.txt` (40); rule jobs `jobs_e20_rules.txt` (8 scenarios), `jobs_e21_rules.txt` (6), `jobs_e22_rules.txt` (6), `jobs_e23_rules.txt` (8). Estimated time: one DDQN run 5–10 minutes, so 140 runs on 14 workers about 1.5 hours; one rule tuning 15–30 minutes for two components and 1 hour or more for four (the noisy script tunes four filter gains on top of the raw rule, so about five times that).
+
 ---
 
 ## Open issues
@@ -562,7 +622,7 @@ For comparison on the same test episodes: optimum 5.061, tuned rule 5.066, DDQN-
 - **The optimum is known for two components only.** For four and six components rules and DDQN are compared with each other.
 - **Rule tuning is noisy.** With 300 episodes per candidate one of 64 conditions in E11 was mistuned by 1.8 percentage points; conditions with rare, costly failures need more episodes.
 - **Not yet run**: the condition sweep with four components and trained agents (`f4_*` scenarios).
-- **Not yet run**: sensitivity to the inspection interval (shared degradation was varied in E11); a smaller discretisation step for the gamma process (currently 0.1); tabular agents with more training for fine tables (E18).
+- **Not yet run**: tabular agents with more training for fine tables (E18). Inspection interval (E20), gamma step (E21), noisy inspection (E22) and replacement time (E23) are implemented and pre-registered (2026-12-07), results pending.
 - **`r_bar`** (the average reward learned by centering) is saved in `config.json` only for runs made after 2026-11-17 20:23. Earlier v2 runs do not have it.
 
 ## Entry template

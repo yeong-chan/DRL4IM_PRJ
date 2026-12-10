@@ -29,12 +29,22 @@ class Scenario:
     # At most this many components can be replaced at one inspection (crew or spare-part limit).
     # None = no limit. If more components have failed than the cap allows, the machine stays down.
     max_replacements: int | None = None
+    # E22 (noisy inspection): the inspection reads d_i / delta_i + N(0, noise_sd^2); noise_sd is in units of the
+    # threshold. Whether a component has failed is always seen exactly. `history` = how many readings the agent sees
+    # (newest first); 1 is the usual observation.
+    noise_sd: float = 0.0
+    history: int = 1
+    # E23 (replacement takes time): a visit that replaces at least one component stops the machine for repl_time
+    # (cost c_D x calendar multiplier, like any downtime). Components that stay do not degrade while it is stopped.
+    repl_time: float = 0.0
 
     def __post_init__(self):
         K = len(self.delta)
         assert len(self.c_R) == K and getattr(self.process, "K", K) == K, "delta, c_R and the process must match"
         assert abs(self.H / self.tau - round(self.H / self.tau)) < 1e-9, "the horizon must be a whole number of intervals"
         assert not (self.forced_repair and self.max_replacements is not None), "forced repair could exceed the cap"
+        assert 0.0 <= self.repl_time < self.tau, "a replacement must take less than one inspection interval"
+        assert self.noise_sd >= 0 and self.history >= 1
         if self.c_D_profile:
             assert self.n_steps % len(self.c_D_profile) == 0, "the calendar must fit the episode a whole number of times"
 
@@ -48,8 +58,9 @@ class Scenario:
 
     @property
     def obs_dim(self):
-        """Working flags, degradation ratios and, with a calendar, a one-hot position in the cycle."""
-        return 2 * self.K + (len(self.c_D_profile) if self.show_calendar else 0)
+        """Working flags, the newest degradation reading, with a calendar a one-hot position in the cycle, then
+        the history - 1 older readings."""
+        return (self.K + self.K * self.history + (len(self.c_D_profile) if self.show_calendar else 0))
 
     def cd_multiplier(self, j: int) -> float:
         return self.c_D_profile[j % len(self.c_D_profile)] if self.c_D_profile else 1.0
@@ -143,6 +154,25 @@ def _variants():
     for base in (GP_K2S, GP_K6S):
         out += [base.with_(name=f"{base.name}_cal{r}", c_D_profile=calendar(r)) for r in (2, 4, 8)]
         out.append(base.with_(name=f"{base.name}_cal4_blind", c_D_profile=calendar(4), show_calendar=False))
+    # E20: inspection interval. Degradation is per unit time and costs do not change; only the time between visits does, so
+    # the number of inspections per episode is H / tau (200 and 50) and every inspection costs c_I.
+    for base in (CPP_A, GP_K2, GP_K2S, GP_K4):
+        out += [base.with_(name=f"{base.name}_tau{t}", tau=float(t)) for t in (5, 20)]
+    # E21: discretisation step of the gamma process (0.1 in every other scenario)
+    for base in (GP_K2, GP_K2S, GP_K4):
+        out += [base.with_(name=f"{base.name}_eta{tag}", process=replace(base.process, eta=eta))
+                for tag, eta in (("05", 0.05), ("02", 0.02))]
+    # E22: noisy inspection. _n<p>: reading = d / delta + N(0, (p/100)^2); _h<k>: the agent also sees the k - 1 previous readings
+    for base in (GP_K2, GP_K4):
+        for pct in (5, 10, 20):
+            out.append(base.with_(name=f"{base.name}_n{pct}", noise_sd=pct / 100))
+        for pct in (10, 20):
+            out.append(base.with_(name=f"{base.name}_n{pct}h3", noise_sd=pct / 100, history=3))
+    # E23: a replacement stops the machine for _rt<t> time units (the inspection interval is 10)
+    for base in (GP_K2, GP_K4):
+        out += [base.with_(name=f"{base.name}_rt{t}", repl_time=float(t)) for t in (1, 2, 4)]
+    cal = GP_K2S.with_(name="gp_K2s_cal4", c_D_profile=calendar(4))
+    out += [cal.with_(name=f"{cal.name}_rt{t}", repl_time=float(t)) for t in (2, 4)]
     return out
 
 

@@ -98,7 +98,7 @@ python -m scripts.train_dqn --scenario gp_K4_fr --double --multicritic --fail-pe
 python -m scripts.summarize                        # results/summary.csv
 ```
 
-## Reproducing the experiments of 2026-11-30
+## Reproducing the experiments of 2026-11-30 and 2026-12-07
 
 Many runs go through `scripts.run_batch`, which starts one process per line of a job file.
 
@@ -114,6 +114,11 @@ Many runs go through `scripts.run_batch`, which starts one process per line of a
 | E16 cost of obtaining a policy | `python -m scripts.acquisition_cost` |
 | E17 Q overestimation | `python -m scripts.q_overestimation` |
 | E18 tabular agents | `python -m scripts.run_batch results/jobs_tabular.txt --workers 15 --prefix tab --module scripts.train_tabular` |
+| E19 equivalence and tail risk (no new simulation) | `python -m scripts.equivalence --method ddqn-v2 --margins 0.5 1.0` |
+| E20 inspection interval | `python -m scripts.run_batch results/jobs_e20_rules.txt --workers 8 --prefix e20r --module scripts.headroom`, then `python -m scripts.run_batch results/jobs_e20.txt --workers 14 --prefix e20` |
+| E21 gamma-process step | `python -m scripts.run_batch results/jobs_e21_rules.txt --workers 6 --prefix e21r --module scripts.headroom`, then `python -m scripts.run_batch results/jobs_e21.txt --workers 10 --prefix e21` and `python -m scripts.eta_check --base gp_K2 gp_K2s gp_K4` |
+| E22 noisy inspection | `python -m scripts.run_batch results/jobs_e22_rules.txt --workers 6 --prefix e22r --module scripts.noisy_inspection`, then `python -m scripts.run_batch results/jobs_e22.txt --workers 14 --prefix e22` and `python -m scripts.analyze_noisy --base gp_K2 gp_K4 --noise 5 10 20` |
+| E23 replacement takes time | `python -m scripts.run_batch results/jobs_e23_rules.txt --workers 8 --prefix e23r --module scripts.headroom`, then `python -m scripts.run_batch results/jobs_e23.txt --workers 14 --prefix e23` |
 
 Rule tuning is the expensive part: on one core about 15–30 minutes for a two-component scenario and about an hour or more for a six-component one. One refined DDQN run of 200k steps takes about 5–10 minutes.
 
