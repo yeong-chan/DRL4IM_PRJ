@@ -5,3 +5,8 @@ pandas
 matplotlib
 scikit-learn
 pytest
+fastapi
+uvicorn
+websockets
+httpx2
+python-multipart
