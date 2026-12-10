@@ -142,7 +142,10 @@ export function createFactory(host, { theme, safeArea } = {}) {
   grid.material.transparent = true;
   scene.add(grid);
 
-  const composer = new EffectComposer(renderer);
+  // The scene goes through the composer's own buffers, which skip the canvas antialiasing; multisample them
+  // (4x MSAA) or every edge and line shows stair steps.
+  const composer = new EffectComposer(renderer,
+    new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.45, 0.82);
   composer.addPass(bloom);
