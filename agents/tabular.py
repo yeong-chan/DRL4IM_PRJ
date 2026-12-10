@@ -51,6 +51,15 @@ class TabularAgent:
     def act(self, obs):
         return int(self.Q[self.state(obs)].argmax())
 
+    def save(self, path):
+        np.savez_compressed(path, Q=self.Q, n_bins=self.cfg.n_bins, algo=self.cfg.algo, seed=self.cfg.seed)
+
+    def load(self, path):
+        with np.load(path) as f:
+            Q = f["Q"]
+        assert Q.shape == self.Q.shape, f"table shape {Q.shape} does not fit this agent {self.Q.shape}"
+        self.Q = Q
+
     def _eps_greedy(self, s, eps):
         if self.rng.random() < eps:
             return int(self.rng.integers(self.n_actions))
