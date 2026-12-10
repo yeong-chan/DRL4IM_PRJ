@@ -81,7 +81,7 @@ Python 3.12. Run everything from the repository root.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                                   # 41 tests, about 10 minutes
+python -m pytest                                   # 94 tests, about 10 minutes
 
 python -m scripts.validate_env                     # simulator vs. the paper's fixed rules
 python -m scripts.tune_heuristics --scenario gp_K4 # grid search for threshold rules
@@ -97,6 +97,36 @@ python -m scripts.train_dqn --scenario gp_K4_fr --double --multicritic --fail-pe
 
 python -m scripts.summarize                        # results/summary.csv
 ```
+
+## Interactive simulator
+
+A browser app for the final presentation: the methods run side by side on the same machine, decision by decision, with live cost charts, and Batch mode re-runs the report's test episodes. It runs locally and needs no network.
+
+```bash
+pip install -r requirements.txt     # adds fastapi, uvicorn, websockets
+python -m simulator.warm            # once: DP solutions and tabular Q tables (time: see below)
+python -m simulator                 # opens http://127.0.0.1:8765/  (--port, --no-browser)
+```
+
+`simulator.warm` runs on all cores but four (`--workers` to change): about 15 minutes on a 24-core desktop, roughly 40 minutes on an 8-core laptop and over two hours on four cores. It writes the DP solutions to `~/.cache/drl4im-sim` (set `DRL4IM_SIM_CACHE` to move it) and a `q_table.npz` into each tabular run folder; it checks both against the saved results and ends with "all reproduced". Without it, a DP line is solved on first use, which takes 60–90 seconds.
+
+- **Live**: one episode, every line on common random numbers: the same degradation path and the same shocks hit every running machine, so cost differences come from the decisions alone. Click the timeline to jump; the Explain panel shows why the selected line acted at the current inspection (Q values, rule thresholds, DP cost-to-go, tree conditions).
+- **Batch**: N episodes (100, 300 or 1000) on the report's test seeds 10000+i, the same as `cbm.metrics.evaluate`, so the means match the saved `eval.csv` files. Shows the running mean with its 95% interval, the paired gap to the first method with ±0.5% / ±1% bands, the tail (P95, P99, mean of the worst 5%), and the saved and reported values as markers.
+- **Methods** (at most six): DP, tuned and paper rules, extracted trees, every trained run in `results/`, and a `q.pt` + `config.json` opened from disk. Models whose state or action size does not fit the scenario are disabled.
+
+| Key | Action |
+|---|---|
+| Space | play / pause |
+| ← → | previous / next inspection (Shift: ten) |
+| 1 2 3 | demo scenes |
+| E | Explain panel |
+| B | Live / Batch |
+| M | Methods drawer |
+| T, L | dark / light theme, English / Korean |
+| F | full screen |
+| ? , Esc | key list, close |
+
+Presets: scene 1 (same shocks, `cpp_A`), scene 2 (where RL wins: production calendar, `gp_K2s_cal8`), scene 3 (why did it replace?), and one per experiment: E0, E1–E2, E3/E18, E4, E5/E8, E6, E7, E9, E10, E11, E12, E13, E14, E15, E17 and E19. E16 is an information card, as it has no episode to simulate.
 
 ## Reproducing the experiments of 2026-11-30
 
@@ -125,6 +155,7 @@ cbm/        simulator: degradation processes, scenarios (config.py) and their va
 policies/   fixed rules, threshold rules (single, two-level, calendar, advance), tuning
 agents/     tabular (MC, SARSA, Q-learning), DQN / DDQN, Multi-Critic DDQN
 scripts/    validation, tuning, training, batch runs, summaries, and the experiments above
+simulator/  interactive simulator: server (FastAPI), engine, method adapters, and the web app in web/
 tests/      pytest suite
 results/    one folder per run, job files, summary tables and figures
 docs/       problem definition, experiment log, industry survey
