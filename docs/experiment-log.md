@@ -991,7 +991,7 @@ Tuned thresholds (component 1, component 2; lower then upper):
 - **The tuned rule waits at the last peak inspection:** its upper thresholds there (0.85–0.9) are above the peak ones (0.725–0.8), so it replaces at position 9 only when a component is close to failure.
 - **DDQN and the extended rule are at parity** by the decision rule at both stop lengths. At stop 4 DDQN is still cheaper in all five seeds (−0.84% to −0.99%), just under the 1% threshold; DDQN is 0.12% above the optimum there, the rule 1.06%.
 - So the only condition in which DDQN clearly beat a tuned rule with the same information (E23) came from a missing parameter group in the rule, not from information the rule lacked. DDQN found the deferral without any change to its set-up; the rule needed the exact decomposition with DP (E32) to show what was missing.
-- Caveat: the fourth group was designed after seeing E32 (the prediction and verdict were written before the run). It is checked on one two-component machine only.
+- Caveat: the fourth group was designed after seeing E32 (the prediction and verdict were written before the run). It is checked on one two-component machine only. E34 checked it on four held-out conditions: it does not generalise.
 
 ---
 
@@ -1007,11 +1007,67 @@ E33 added a fourth threshold group (the last peak inspection) after seeing E32, 
 - **Sanity checks:** the optimum is not above any policy by more than 2 SE; `rule-phase4` is not worse than `rule-phase3` on the tuning episodes (it starts from it); DDQN-v2 is within 1% of the optimum, as in E23.
 - **Deadline:** all runs end before Dec 12.
 
+### Plan for E35, written before it was run (Dec 10, 21:48)
+
+- **Question:** can the deferral at the last peak inspection be read off DDQN without the DP? E33 found what the rule was missing only through an exact decomposition against the optimum (E32), and the optimum exists for two components only.
+- **Method** (`scripts/tree_deferral.py`): for each DDQN-v2 seed (0–4), roll the agent out on 300 episodes (seeds 20000+) and fit one decision tree per component on the features of E15 (own level, the other component, peak or not, inspections until the phase changes), depth 2, 3 and 4. For every calendar position read the tree's threshold: the lowest own level at which it replaces a working component while the other component is new. Agreement with DDQN on 100 further episodes; each tree policy scored on the usual 1000 test episodes.
+- **Scenarios:** `gp_K2s_cal4_rt2`, `gp_K2s_cal4_rt4` (E23, main) and the four E34 scenarios (held out).
+- **Control:** the same trees fitted to the optimal policy (`--source dp`) in the two E23 scenarios must show the higher threshold at position 9, since E32 found that the optimum waits there. If they do not, the probe cannot see the deferral and (a)–(c) are not tested.
+- **Predictions (depth 4):**
+  - (a) In both E23 scenarios the threshold at the last peak inspection (position 9) is higher than at every other peak position (5–8), for both components, in at least 4 of 5 seeds.
+  - (b) In both E23 scenarios the tree policy removes at least half of the gap of `rule-phase3` to the optimum (tree − optimum ≤ 0.5 × (`rule-phase3` − optimum)) in at least 4 of 5 seeds.
+  - (c) (a) holds in each of the four E34 scenarios.
+- **Verdict:** if (a) holds, DDQN shows the deferral without the DP; if (b) holds too, the tree is a usable rule. If (a) fails, the deferral is in DDQN's actions but not recoverable by a shallow tree on these features, and the DP was needed.
+- **Sanity check:** the depth-4 tree takes DDQN's action in at least 90% of the held-out states.
+- Runs end before Dec 12, like E34.
+
+### E35. Can a tree fitted to DDQN show the deferral without the DP? (21:52–21:54)
+
+`python -m scripts.run_batch results/jobs_e35.txt --workers 10 --prefix e35 --module scripts.tree_deferral` (30 DDQN-v2 runs and 2 runs on the optimal policy), then `python -m scripts.tree_deferral --summary` (`results/e35_summary_depth4.csv`, `depth3.csv`). Depth 4 unless stated; thresholds are read with the other component new.
+
+| Scenario | Agreement with the source | Tree policy − optimum | Source − optimum | Higher threshold at position 9, both components |
+|---|---:|---:|---:|---:|
+| Optimal policy, `gp_K2s_cal4_rt2` (control) | 0.917 | +8.42% | 0 | no (component 2 lower: 0.485 against 0.730) |
+| Optimal policy, `gp_K2s_cal4_rt4` (control) | 0.933 | +7.70% | 0 | no (component 1 lower: 0.915 against never) |
+| DDQN-v2, `gp_K2s_cal4_rt2` | 0.896–0.938 | +2.39 to +12.51% | +0.28% | 0 of 5 seeds |
+| DDQN-v2, `gp_K2s_cal4_rt4` | 0.926–0.935 | +5.41 to +11.43% | +0.12% | 0 of 5 |
+| DDQN-v2, `gp_K2s_cal8_rt2` | 0.894–0.913 | +6.41 to +13.52% | +0.42% | 2 of 5 |
+| DDQN-v2, `gp_K2s_cal8_rt4` | 0.883–0.916 | +10.02 to +32.58% | +0.27% | 0 of 5 |
+| DDQN-v2, `gp_K2_cal4_rt2` | 0.917–0.935 | +0.37 to +0.52% | +0.27% | 0 of 5 |
+| DDQN-v2, `gp_K2_cal4_rt4` | 0.876–0.893 | +1.81 to +1.99% | +0.17% | 0 of 5 |
+
+(Ranges over the five seeds. `rule-phase3` − optimum is +1.58% and +3.21% in the E23 scenarios.)
+
+- **The control fails, so (a) and (c) are not tested.** Trees fitted to the optimal policy itself do not show a higher threshold at the last peak inspection, although E32 found that the optimum waits there. At depth 3 the control fails as well (one component higher in `rt4`, the other equal). The probe, a shallow tree on the features of E15, cannot see the deferral. DDQN's trees show it in 2 of 30 runs, which says nothing given the control.
+- **(b) is rejected.** No tree policy removes half of `rule-phase3`'s gap; in the E23 scenarios every tree is 2.4–12.5% above the optimum, worse than `rule-phase3`. The trees of the optimal policy are 7.7–8.4% above it.
+- **High agreement does not mean low cost.** The trees take the source's action in 88–94% of the states and still lie 0.4–33% above the optimum, while their sources lie within 0.7% of it. The errors fall on the rare states where a replacement is due, which a tree fitted for accuracy gives up first (interpretation; the failures per episode were not recorded). Only in `gp_K2_cal4_rt2` is a tree close to its source (+0.37 to +0.52% against +0.27%).
+- **Sanity check partly failed:** agreement is at least 90% in 23 of 32 runs (not in `gp_K2_cal4_rt4` and in some `gp_K2s_cal8` seeds).
+- **So the DP was needed in E32–E33.** Reading a rule off DDQN by imitation weighs every state equally; the decomposition of E32 weighs each disagreement by its cost (A*), which is what pointed at the last peak inspection. A DP-free route would weigh disagreements by an estimated advantage, for example rollouts with DDQN as the reference policy (the E26 tool with roles swapped); not run.
+
+### E34. Does the threshold group for the last peak inspection hold on held-out conditions? (20:50–22:29)
+
+As planned above: `python -m scripts.run_batch results/jobs_e34_rules.txt --workers 4 --prefix e34r --module scripts.headroom` (20:50–21:58), then `python -m scripts.phase_rule --scenario <name>` for the four scenarios in parallel (21:58–22:29, 17–31 minutes each), and `python -m scripts.run_batch results/jobs_e34.txt --workers 14 --prefix e34` (20 DDQN-v2 runs, 20:50–21:21, none failed). 1000 test episodes. The best rule without the fourth group is `rule-phase3` in all four.
+
+| Scenario | Optimum | `rule-phase3` − optimum | `rule-phase4` − optimum | Share of the gap removed | DDQN-v2 − optimum | DDQN − `rule-phase3` | DDQN − `rule-phase4` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `gp_K2s_cal8_rt2` | 3.8906 | +2.32% | +1.19% | 49% | +0.42% | −1.86% (−1.96 to −1.60), different | −0.76% (−0.86 to −0.50), parity |
+| `gp_K2s_cal8_rt4` | 4.6183 | +4.38% | +1.49% | 66% | +0.27% | −3.94% (−4.05 to −3.83), different | −1.20% (−1.32 to −1.09), different |
+| `gp_K2_cal4_rt2` | 7.9688 | +0.34% | +0.43% | (does not count) | +0.27% | −0.08% (−0.16 to −0.03), parity | −0.17% (−0.25 to −0.11), parity |
+| `gp_K2_cal4_rt4` | 8.7148 | +1.45% | +1.54% | −6% | +0.17% | −1.27% (−1.30 to −1.22), different | −1.36% (−1.39 to −1.31), different |
+
+Tuned thresholds for the last peak inspection (upper, component 1 and 2) against the other peak inspections: `gp_K2s_cal8_rt2` 0.9, 0.825 against 0.75, 0.725; `gp_K2s_cal8_rt4` 0.925, 0.9 against 0.75, 0.75; `gp_K2_cal4_rt4` 0.85, 0.675 against 0.85, 0.65 (the tuning stayed at its start, the peak thresholds).
+
+- **Sanity checks passed.** The optimum is below every policy. `rule-phase4` is not worse than `rule-phase3` on the tuning episodes (it starts there); on the test episodes it is 0.09% worse in both `gp_K2_cal4` scenarios, within tuning noise (E28). DDQN-v2 is within 0.7% of the optimum in every seed.
+- **Verdict as registered: the fourth group does not generalise.** Three scenarios count (`rule-phase3` at least 1% above the optimum). On the machine it was designed for, at ratio 8 instead of 4, it removes 49% and 66% of the gap and waits at the last peak inspection as in E33, but at stop 4 DDQN is still 1.2% cheaper in every seed. On the paper's two-component machine at stop 4 it removes nothing (−6%): the tuning keeps the peak thresholds at position 9.
+- **E23 replicates.** With a stop and a calendar DDQN beats the best rule with the same information by at least 1% in every seed in three of the four held-out conditions (−1.27% to −3.94%), and is at parity in the fourth, where the rule is within 0.34% of the optimum.
+- **So E33's reading was right for one machine and incomplete in general.** Deferring to the cheap interval is what the optimum does on the slowly degrading machine, which fails about 5 times per episode. On `gp_K2_cal4`, which fails about 35 times per episode, waiting at the last peak inspection does not pay, and the 1.45% the rule loses lies elsewhere; where was not measured (an E32-style decomposition would show it).
+- This weakens the conclusion of E33 ("the one condition in which DDQN clearly beat a tuned rule came from a missing parameter group"): with a stop and a calendar the rule family keeps missing decisions that DDQN finds, and each machine may need a different extension.
+
 ## Open issues
 
 - **`cpp_B` does not match the paper.** "Replace failed" gives 8.00 against 7.24, and the best policies sit near 6.81 against the paper's DDQN 6.31. Five hypotheses about the shared-shock model were tested and rejected. E10 shows that 6.31 is below the optimum of our simulator (6.798), so the cause is a difference in the model, not in training.
 - **`gp_K12` "replace failed"** gives 18.69 against 19.12.
-- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. Replacements that take time, combined with a production calendar, gave one (E23: DDQN is 1.3–3.0% below the best rule and within 0.3% of the optimum), until a threshold group for the last peak inspection brought the rule to parity (E33). Without the calendar the stop alone gives none (E23 controls). A noisy inspection (E22) gives none: DDQN with three readings is at parity with a smoothing rule. Still open: partial repairs.
+- **No RL advantage over a well-tuned rule with the same information.** Both conditions proposed here on 2026-11-18 (a limit on replacements per visit, a downtime cost that changes over time) were tested in E13 and E14. Replacements that take time, combined with a production calendar, gave one (E23: DDQN is 1.3–3.0% below the best rule and within 0.3% of the optimum), until a threshold group for the last peak inspection brought the rule to parity (E33). That group does not generalise: on held-out conditions DDQN stays at least 1% ahead in two of three (E34). Without the calendar the stop alone gives none (E23 controls). A noisy inspection (E22) gives none: DDQN with three readings is at parity with a smoothing rule. Still open: partial repairs.
 - **The optimum is known for two components only.** For four and six components rules and DDQN are compared with each other.
 - **Rule tuning is noisy.** With 300 episodes per candidate one of 64 conditions in E11 was mistuned by 1.8 percentage points; conditions with rare, costly failures need more episodes.
 - **Not yet run**: the condition sweep with four components and trained agents (`f4_*` scenarios).

@@ -1,0 +1,32 @@
+--scenario gp_K2s_cal4_rt2 --source ddqn-v2 --seed 0
+--scenario gp_K2s_cal4_rt2 --source ddqn-v2 --seed 1
+--scenario gp_K2s_cal4_rt2 --source ddqn-v2 --seed 2
+--scenario gp_K2s_cal4_rt2 --source ddqn-v2 --seed 3
+--scenario gp_K2s_cal4_rt2 --source ddqn-v2 --seed 4
+--scenario gp_K2s_cal4_rt4 --source ddqn-v2 --seed 0
+--scenario gp_K2s_cal4_rt4 --source ddqn-v2 --seed 1
+--scenario gp_K2s_cal4_rt4 --source ddqn-v2 --seed 2
+--scenario gp_K2s_cal4_rt4 --source ddqn-v2 --seed 3
+--scenario gp_K2s_cal4_rt4 --source ddqn-v2 --seed 4
+--scenario gp_K2s_cal8_rt2 --source ddqn-v2 --seed 0
+--scenario gp_K2s_cal8_rt2 --source ddqn-v2 --seed 1
+--scenario gp_K2s_cal8_rt2 --source ddqn-v2 --seed 2
+--scenario gp_K2s_cal8_rt2 --source ddqn-v2 --seed 3
+--scenario gp_K2s_cal8_rt2 --source ddqn-v2 --seed 4
+--scenario gp_K2s_cal8_rt4 --source ddqn-v2 --seed 0
+--scenario gp_K2s_cal8_rt4 --source ddqn-v2 --seed 1
+--scenario gp_K2s_cal8_rt4 --source ddqn-v2 --seed 2
+--scenario gp_K2s_cal8_rt4 --source ddqn-v2 --seed 3
+--scenario gp_K2s_cal8_rt4 --source ddqn-v2 --seed 4
+--scenario gp_K2_cal4_rt2 --source ddqn-v2 --seed 0
+--scenario gp_K2_cal4_rt2 --source ddqn-v2 --seed 1
+--scenario gp_K2_cal4_rt2 --source ddqn-v2 --seed 2
+--scenario gp_K2_cal4_rt2 --source ddqn-v2 --seed 3
+--scenario gp_K2_cal4_rt2 --source ddqn-v2 --seed 4
+--scenario gp_K2_cal4_rt4 --source ddqn-v2 --seed 0
+--scenario gp_K2_cal4_rt4 --source ddqn-v2 --seed 1
+--scenario gp_K2_cal4_rt4 --source ddqn-v2 --seed 2
+--scenario gp_K2_cal4_rt4 --source ddqn-v2 --seed 3
+--scenario gp_K2_cal4_rt4 --source ddqn-v2 --seed 4
+--scenario gp_K2s_cal4_rt2 --source dp
+--scenario gp_K2s_cal4_rt4 --source dp

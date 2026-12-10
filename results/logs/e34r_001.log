@@ -1,0 +1,12 @@
+--scenario gp_K2s_cal8_rt4
+  dp-finite    4.6183 {'in_model_cost_rate': 4.604888047765197, 'seconds': 139.1}
+  dp-stationary 4.6251 {}
+  rule-blind   5.2471 {'rule': 'two-level (0.2, 0.1, 0.775, 0.8)', 'by_level': False, 'simulations_100ep': 1294, 'seconds': 1013.9}
+  rule-phase2  5.2498 {'rule': '[0.2, 0.1, 0.775, 0.8, 0.2, 0.4, 0.775, 0.8]', 'groups': [0, 0, 0, 0, 0, 1, 1, 1, 1, 1], 'simulations_100ep': 810, 'seconds': 483.5}
+  rule-phase3  4.8207 {'rule': '[0.35, 0.1, 0.85, 0.9, 0.175, 0.1, 0.875, 0.8, 0.125, 0.125, 0.2, 0.25]', 'groups': [0, 0, 0, 0, 2, 1, 1, 1, 1, 1], 'simulations_100ep': 2361, 'seconds': 1192.3}
+== gp_K2s_cal8_rt4: reference dp-finite 4.6183
+   dp-finite    4.6183  gap +0.0000 ± 0.0000 (+0.00%)
+   dp-stationary 4.6251  gap +0.0068 ± 0.0013 (+0.15%)
+   rule-blind   5.2471  gap +0.6288 ± 0.0140 (+13.62%)
+   rule-phase2  5.2498  gap +0.6315 ± 0.0142 (+13.67%)
+   rule-phase3  4.8207  gap +0.2024 ± 0.0122 (+4.38%)

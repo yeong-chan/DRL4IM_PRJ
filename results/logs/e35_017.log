@@ -1,0 +1,4 @@
+--scenario gp_K2s_cal8_rt4 --source ddqn-v2 --seed 2
+depth 2: agreement 0.863, cost 5.4674 (+18.39% vs optimum); thresholds by position: 1.01 1.01 1.01 1.01 1.01 1.01 1.01 1.01 1.01 1.01 | 0.73 0.73 0.73 0.73 0.73 0.73 0.73 0.73 0.73 0.73
+depth 3: agreement 0.866, cost 5.4289 (+17.55% vs optimum); thresholds by position: 0.82 0.82 0.82 0.82 0.00 0.82 0.82 0.82 0.82 1.01 | 0.73 0.73 0.73 0.73 0.00 0.73 0.73 0.73 0.73 0.73
+depth 4: agreement 0.883, cost 5.4490 (+17.99% vs optimum); thresholds by position: 0.82 0.82 1.01 1.01 0.12 0.82 0.82 1.01 1.01 0.91 | 0.73 0.77 0.75 0.75 0.11 0.73 0.77 0.75 0.75 0.75
