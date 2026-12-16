@@ -9,7 +9,8 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { DECISION, costsUpTo, levelsAt, locate } from "./player.js";
+import { DECISION, costsUpTo, levelsAt, locate, stepReplace } from "./player.js";
+import { scenarioLabel } from "./labels.js";
 
 const LANE_GAP = 3.2;
 const MOD_GAP = 1.6;
@@ -183,26 +184,8 @@ export function createFactory(host, { theme, safeArea } = {}) {
   const floor = new THREE.Group();
   scene.add(floor);
 
-  // Inspection sweep: a light blade that crosses every line at each inspection. Seen from the diagonal default view
-  // its side is a wall over the modules, so the wall stays faint and a bright bar along its top edge carries it.
-  const sweep = new THREE.Mesh(
-    new THREE.BoxGeometry(0.05, 2.2, 1),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
-  );
-  const sweepGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.9, 2.2),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
-  );
-  sweepGlow.rotation.y = Math.PI / 2;
-  const sweepTop = new THREE.Mesh(
-    new THREE.BoxGeometry(0.06, 0.06, 1),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
-  );
-  scene.add(sweep, sweepGlow, sweepTop);
-
   let ep = null;
   let lanes = [];
-  let bounds = { x0: 0, x1: 1, z0: 0, z1: 1, cx: 0, cz: 0 };
   let overview = { target: new THREE.Vector3(), pos: camera.position.clone() };
   let tween = null;
   let needsFit = false;
@@ -210,7 +193,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
   let zoomed = false;     // the camera frames the focused line (a click on it), or stays on the overview (a preset's focus)
   let lastT = 0;
   let lastNow = performance.now();
-  let sweepAnim = 1;
+  let inspectA = 1;        // real-time replay of the last inspection's glow (0 = just inspected, 1 = over)
   const clickCbs = [];
   const raycaster = new THREE.Raycaster();
   const fillColor = new THREE.Color();
@@ -233,9 +216,6 @@ export function createFactory(host, { theme, safeArea } = {}) {
     cOk.set(pal.ok);
     cWarn.set(pal.warn);
     cFail.set(pal.fail);
-    sweep.material.color.set(pal.theme === "dark" ? 0xffffff : 0x3b4a60);
-    sweepTop.material.color.set(pal.theme === "dark" ? 0xffffff : 0x3b4a60);
-    sweepGlow.material.color.set(pal.theme === "dark" ? 0xcfe3ff : 0x7d8ca3);
   }
   applyPalette();
 
@@ -319,7 +299,18 @@ export function createFactory(host, { theme, safeArea } = {}) {
       const select = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(MOD_W + 0.12, MOD_H + 0.12, MOD_D + 0.12)),
         new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, toneMapped: false }));
       select.position.y = MOD_H / 2;
-      body.add(shell, edges, cap, fill, thU, thL, select);
+      // Inspection reading: a thin plate at the level read at the inspection (d/delta), lit with the glass.
+      const inkRead = pal.theme === "dark" ? 0xffffff : 0x3b4a60;
+      const readPlate = new THREE.Mesh(new THREE.PlaneGeometry(MOD_W - 0.06, MOD_D - 0.06),
+        new THREE.MeshBasicMaterial({ color: inkRead, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
+                                      toneMapped: false }));
+      readPlate.rotation.x = -Math.PI / 2;
+      const readEdge = rectLoop(MOD_W + 0.04, MOD_D + 0.04, false, inkRead);
+      readEdge.material.toneMapped = false;
+      const read = new THREE.Group();
+      read.add(readPlate, readEdge);
+      read.visible = false;
+      body.add(shell, edges, cap, fill, thU, thL, select, read);
       const ripple = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 48),
         new THREE.MeshBasicMaterial({ color: pal.text, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
       ripple.rotation.x = -Math.PI / 2;
@@ -335,7 +326,8 @@ export function createFactory(host, { theme, safeArea } = {}) {
         body.add(tag);
       }
       group.add(m);
-      mods.push({ group: m, body, fill, thU, thL, select, ripple, pop, pulse: 0, rippleA: 1, dropA: 1, popA: 1, popText: "" });
+      mods.push({ group: m, body, shell, edges, fill, thU, thL, select, read, readPlate, readEdge, ripple, pop,
+                  pulse: 0, rippleA: 1, dropA: 1, popA: 1, held: null, popText: "" });
     }
 
     // Shared shock: one ring round all the line's modules and a "shared shock" label just right of them, over the free
@@ -368,7 +360,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
     const left = el("lane-tag");
     left.innerHTML = `<span class="lane-swatch" style="background:${pal.lanes[i % 6]}"></span>`
       + `<span class="lane-no mono">${i + 1}</span><span class="lane-name">${esc(info.label)}</span>`
-      + (info.trained_on ? `<span class="chip">${esc(info.trained_on)}</span>` : "");
+      + (info.trained_on ? `<span class="chip">${esc(scenarioLabel(info.trained_on))}</span>` : "");
     const tagL = new CSS2DObject(left);
     tagL.center.set(1, 0.5);
     tagL.position.set(x0 - 0.25, PLAT_TOP + 0.2, 0);
@@ -480,13 +472,6 @@ export function createFactory(host, { theme, safeArea } = {}) {
       lanes = ep.lanes.map((info, i) => buildLane(i, info, K, n));
       needsFit = true;
       fit();
-      sweep.scale.z = (n - 1) * LANE_GAP + 2.6;
-      sweepTop.scale.z = sweep.scale.z;
-      sweepGlow.scale.x = 1;
-      sweepGlow.scale.y = 1;
-      sweepGlow.geometry.dispose();
-      sweepGlow.geometry = new THREE.PlaneGeometry((n - 1) * LANE_GAP + 2.6, 2.2);
-      bounds = { x0: lanes[0].x0 + 0.6, x1: -lanes[0].x0 - 0.6 };
       if (focused != null && focused < n) focusLane(focused, 0, zoomed);
       else focused = null;
     }
@@ -503,7 +488,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
   function onEvent(e) {
     if (e.type === "shock") {
       lanes.forEach((ln, i) => {
-        if (ln.down || (e.lane != null && e.lane !== i)) return;
+        if (ln.down || ln.stopped || (e.lane != null && e.lane !== i)) return;   // a stopped line meets no shocks
         if (e.shared) ln.sharedA = 0;                 // every module flashes inside one ring round the line
         ln.mods.forEach((m, k) => {
           if (e.shared || e.comp === k) m.pulse = 1;
@@ -520,11 +505,12 @@ export function createFactory(host, { theme, safeArea } = {}) {
         m.popText = `−${Math.round(L.cost.R)}`;
       }
     } else if (e.type === "inspection") {
-      sweepAnim = 0;
+      inspectA = 0;
     }
   }
 
-  function render(t, events = []) {
+  /** One frame at playback time t; events are those since the last frame; playing: the clock is running. */
+  function render(t, events = [], playing = false) {
     const now = performance.now();
     const dt = Math.min(0.1, (now - lastNow) / 1000);
     lastNow = now;
@@ -542,12 +528,20 @@ export function createFactory(host, { theme, safeArea } = {}) {
       const dT = Math.max(0, Math.min(1, t - lastT));
       lastT = t;
       const pulseClock = 0.5 + 0.5 * Math.sin(now * 0.009);
+      // Inspection: every component of every line is read at the same instant (the model observes the whole state
+      // at once), so all modules light up together: full at the inspection, fading through the decision phase. In
+      // playback the glow also fades in real time from the inspection event, so it shows at any speed.
+      inspectA = Math.min(1, inspectA + dt * 1.6);
+      const pDec = loc.phase === "decide" ? loc.u / DECISION : 1;
+      const insp = Math.max(1 - pDec * pDec, 1 - inspectA * inspectA);
+      const look = LOOK[pal.theme];
       lanes.forEach((ln, i) => {
         const st = levelsAt(ep, i, t);
         const step = ep.steps[loc.j].lanes[i];
         const th = thresholds(i, loc.j);
         ln.down = st.down;
-        if (!st.down) ln.beltX -= dT * 3.2;
+        ln.stopped = !!st.stopped;
+        if (!st.down && !st.stopped) ln.beltX -= dT * 3.2;
         ln.belt.material.map.offset.x = ln.beltX;
         // Shared-shock ring: grows by 0.9 on each side and fades over about 1.2 s; the label holds, then fades.
         ln.sharedA = Math.min(1, ln.sharedA + dt * 0.85);
@@ -567,29 +561,33 @@ export function createFactory(host, { theme, safeArea } = {}) {
           m.fill.material.emissive.copy(fillColor);
           m.pulse = Math.max(0, m.pulse - dt * 4.5);
           m.rippleA = Math.min(1, m.rippleA + dt * 1.8);
-          m.dropA = Math.min(1, m.dropA + dt * 1.5);
-          m.popA = Math.min(1, m.popA + dt * 0.7);
           const failGlow = st.failed[k] ? 0.5 + 0.9 * pulseClock : 0;
-          const decide = loc.phase === "decide" && step.replace[k];
+          // Replacement: one real-time drop and cost label from the inspection while playing; paused or stepped,
+          // the pose of the playback time (stepReplace in player.js).
+          const decide = loc.phase === "decide" && !!step.replace[k];
           const p = decide ? loc.u / DECISION : 1;
-          const dropDet = decide ? Math.sin(Math.PI * p) : 0;
-          const dropRt = m.dropA < 1 ? Math.sin(Math.PI * m.dropA) : 0;
-          const drop = Math.max(dropDet, dropRt);
-          m.body.position.y = BASE_H - 0.55 * drop;
-          m.fill.material.emissiveIntensity = LOOK[pal.theme].glow + 1.3 * m.pulse + failGlow + 1.2 * drop;
+          const first = decide && step.replace.indexOf(1) === k;
+          const fx = stepReplace(m, { dt, playing, decide, p, first });
+          m.body.position.y = BASE_H - 0.55 * fx.drop;
+          m.fill.material.emissiveIntensity = LOOK[pal.theme].glow + 1.3 * m.pulse + failGlow + 1.2 * fx.drop;
           m.select.material.opacity = decide ? 0.9 : 0;
           const r = m.rippleA < 1 ? m.rippleA : 0;
           m.ripple.material.opacity = r ? (1 - r) * 0.7 : 0;
           m.ripple.scale.setScalar(1 + r * 1.3);
-          const first = decide && step.replace.indexOf(1) === k;
-          const showPop = first || m.popA < 1;
-          m.pop.visible = showPop;
-          if (showPop) {
-            const a = first ? p * 0.3 : m.popA;
+          m.pop.visible = !!fx.label;
+          if (fx.label) {
             if (first) m.popText = `−${Math.round(step.cost.R)}`;
             if (m.pop.element.textContent !== m.popText) m.pop.element.textContent = m.popText;
-            m.pop.position.y = MOD_H + 0.45 + a * 0.9;
-            m.pop.element.style.opacity = String(first ? 1 : Math.max(0, 1 - a * a));
+            m.pop.position.y = MOD_H + 0.45 + fx.label.rise * 0.9;
+            m.pop.element.style.opacity = String(fx.label.opacity);
+          }
+          m.edges.material.opacity = look.edgeOpacity + (1 - look.edgeOpacity) * insp;
+          m.shell.material.opacity = look.shellOpacity + 0.1 * insp;
+          m.read.visible = insp > 0.01;
+          if (m.read.visible) {
+            m.read.position.y = 0.08 + Math.min(1, step.level[k]) * FILL_H;
+            m.readPlate.material.opacity = 0.4 * insp;
+            m.readEdge.material.opacity = 0.95 * insp;
           }
           if (th) {
             m.thU.visible = m.thL.visible = true;
@@ -600,8 +598,9 @@ export function createFactory(host, { theme, safeArea } = {}) {
             m.thU.visible = m.thL.visible = false;
           }
         });
-        ln.lamp.material.color.set(st.down ? pal.fail : pal.ok);
-        ln.lamp.material.emissive.set(st.down ? pal.fail : pal.ok);
+        const lampC = st.down ? pal.fail : st.stopped ? pal.warn : pal.ok;   // replacement stop: steady amber
+        ln.lamp.material.color.set(lampC);
+        ln.lamp.material.emissive.set(lampC);
         ln.lamp.material.emissiveIntensity = (st.down ? 1.4 + 2.2 * pulseClock : 1.8) * LOOK[pal.theme].lamp;
         const c = costsUpTo(ep, i, t);
         const costText = t > 0 ? c.costRate.toFixed(3) : "—";
@@ -609,7 +608,7 @@ export function createFactory(host, { theme, safeArea } = {}) {
           ln.cost.textContent = costText;
           ln.costText = costText;
         }
-        const stateText = st.down ? "down" : "run";
+        const stateText = st.down ? "down" : st.stopped ? "stop" : "run";
         if (stateText !== ln.stateText) {
           ln.state.className = `lane-state is-${stateText}`;
           ln.state.innerHTML = "<i></i><span></span>";   // the word comes from CSS, in the page's language
@@ -619,23 +618,6 @@ export function createFactory(host, { theme, safeArea } = {}) {
         ln.left.classList.toggle("is-dim", focused != null && focused !== i);
         ln.left.classList.toggle("is-focus", focused === i);
       });
-      // Inspection sweep: follows t inside the decision phase, or replays briefly in real time.
-      sweepAnim = Math.min(1, sweepAnim + dt * 1.6);
-      const a = loc.phase === "decide" ? loc.u / DECISION : sweepAnim < 1 ? sweepAnim : null;
-      if (a != null) {
-        const x = bounds.x0 + (bounds.x1 - bounds.x0) * a;
-        const op = Math.sin(Math.PI * a);
-        sweep.position.set(x, PLAT_TOP + 1.1, 0);
-        sweepGlow.position.set(x, PLAT_TOP + 1.1, 0);
-        sweepTop.position.set(x, PLAT_TOP + 2.2, 0);
-        sweep.material.opacity = (pal.theme === "dark" ? 0.1 : 0.08) * op;
-        sweepGlow.material.opacity = (pal.theme === "dark" ? 0.04 : 0.05) * op;
-        sweepTop.material.opacity = (pal.theme === "dark" ? 0.9 : 0.75) * op;
-      } else {
-        sweep.material.opacity = 0;
-        sweepGlow.material.opacity = 0;
-        sweepTop.material.opacity = 0;
-      }
     }
     composer.render();
     labels.render(scene, camera);

@@ -144,7 +144,7 @@ python -m simulator                 # opens http://127.0.0.1:8765/  (--port, --n
 | F | full screen |
 | ? , Esc | key list, close |
 
-Presets: scene 1 (same shocks, `cpp_A`), scene 2 (where RL wins: production calendar, `gp_K2s_cal8`), scene 3 (why did it replace?), and one per experiment: E0, E1–E2, E3/E18, E4, E5/E8, E6, E7, E9, E10, E11, E12, E13, E14, E15, E17 and E19. E16 is an information card, as it has no episode to simulate.
+Presets: scene 1 (same shocks, `cpp_A`), scene 2 (where RL wins: a 4-hour replacement stop on a production calendar, `gp_K2s_cal4_rt4`, E23), scene 3 (why did it replace? the same machine, paused at DDQN's replacements), and one per experiment: E0, E1–E2, E3/E18, E4, E5/E8, E6, E7, E9, E10, E11, E12, E13, E14, E15, E17, E19 and E23/E34. E16 is an information card, as it has no episode to simulate. Scene 2 opens on seed 10025, whose gaps are close to the 1,000-episode means; scene 3 on seed 10010, where at inspection 19, the last peak one, the rule replaces and DDQN waits for off-peak (add `seed=` to the URL for another episode). With a replacement stop, a line that replaces shows an amber beacon and stands still for the stop, and meets only the shocks after it; batch mode stays exact.
 
 ## Reproducing the experiments (E10–E34)
 

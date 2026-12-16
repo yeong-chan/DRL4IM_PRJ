@@ -57,6 +57,7 @@ def shell_model(sc: Scenario, n: int = GRID) -> GridModel:
     g = GridModel.__new__(GridModel)
     assert sc.K <= 3, "the grid has (n + 2)^K states; meant for K = 2"
     g.sc, g.n, g.K = sc, n, sc.K
+    g.two = sc.repl_time > 0           # E23: W has one row for intervals with a replacement stop, one without
     g.m = n + 2
     g.S = g.m ** g.K
     g.base = g.m ** np.arange(g.K)

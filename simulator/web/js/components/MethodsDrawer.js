@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { html } from "../html.js";
 import { reasonText, t } from "../i18n.js";
 import { Icon } from "../icons.js";
+import { scenarioLabel } from "../labels.js";
 import { uploadModel } from "../api.js";
 import { MAX_LINES } from "./Header.js";
 
@@ -16,7 +17,7 @@ function CheckRow({ m, on, full, lang, onToggle }) {
     <input type="checkbox" class="sr-only" checked=${on} disabled=${disabled} onChange=${() => onToggle(m.key)} />
     <span class="check-box" aria-hidden="true"><${Icon} name="check" size=${13} /></span>
     <span class="m-label">${m.label}</span>
-    ${m.trained_on && html`<span class="chip">${t(lang, "methods.trainedOn", { sc: m.trained_on })}</span>`}
+    ${m.trained_on && html`<span class="chip" title=${m.trained_on}>${t(lang, "methods.trainedOn", { sc: scenarioLabel(m.trained_on) })}</span>`}
     ${m.kind === "dp" && m.cached === false && html`<span class="chip is-muted">${t(lang, "methods.dpCold")}</span>`}
     <span class="m-saved mono" title=${t(lang, "methods.savedHint")}>${fmtCost(m.saved_cost)}</span>
   </label>`;
@@ -42,7 +43,7 @@ function LearnedTable({ rows, draft, full, lang, scenario, onToggle }) {
         <td class="col-check"><span class="check-box" aria-hidden="true"><${Icon} name="check" size=${13} /></span></td>
         <td>${m.algo}</td>
         <td><span class="tag-text">${m.tag}</span></td>
-        <td>${m.trained_on ? html`<span class="chip">${m.trained_on}</span>` : html`<span class="muted">${t(lang, "methods.this")}</span>`}</td>
+        <td>${m.trained_on ? html`<span class="chip" title=${m.trained_on}>${scenarioLabel(m.trained_on)}</span>` : html`<span class="muted">${t(lang, "methods.this")}</span>`}</td>
         <td class="num mono">${m.seed}</td>
         <td class="num mono">${fmtCost(m.saved_cost)}</td>
       </tr>`;
@@ -111,7 +112,7 @@ export function MethodsDrawer({ open, catalog, selected, scenario, lang, onApply
   const ql = query.trim().toLowerCase();
   const rows = learned
     .filter((m) => (showAll || m.compatible)
-      && (!ql || `${m.label} ${m.algo} ${m.tag} ${m.trained_on || scenario} s${m.seed} ${m.key}`.toLowerCase().includes(ql)))
+      && (!ql || `${m.label} ${m.algo} ${m.tag} ${m.trained_on || scenario} ${scenarioLabel(m.trained_on || scenario)} s${m.seed} ${m.key}`.toLowerCase().includes(ql)))
     .sort((a, b) => (b.compatible - a.compatible) || (!!a.trained_on - !!b.trained_on)
       || a.algo.localeCompare(b.algo) || String(a.tag).localeCompare(String(b.tag)) || a.seed - b.seed);
   const uploaded = catalog.filter((m) => m.group === "uploaded");
@@ -128,7 +129,7 @@ export function MethodsDrawer({ open, catalog, selected, scenario, lang, onApply
       <div class="sheet-head">
         <div>
           <div class="sheet-title">${t(lang, "methods.title")}</div>
-          <div class="sheet-sub"><span class="mono">${scenario}</span> · ${t(lang, "methods.hint")}</div>
+          <div class="sheet-sub"><span class="sc-name" title=${scenario}>${scenarioLabel(scenario)}</span> · ${t(lang, "methods.hint")}</div>
         </div>
         <span class=${`count-chip mono ${full ? "is-full" : ""}`}>${t(lang, "methods.count", { n: draft.length, max: MAX_LINES })}</span>
         <button class="icon-btn" onClick=${onClose} aria-label=${t(lang, "methods.cancel")}><${Icon} name="x" /></button>

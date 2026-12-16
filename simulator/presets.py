@@ -24,6 +24,9 @@ E12 = ["gp_K4_rate130"] + [f"{b}_{p}" for b in ("gp_K4", "gp_K6s") for p in PERT
 E19 = ["cpp_A", "cpp_B", "gp_K2", "gp_K4", "gp_K6s", "cpp_B_cap1", "gp_K2_cap1", "gp_K2s", "gp_K2s_cap1",
        "gp_K2s_cal2", "gp_K2s_cal4", "gp_K2s_cal8", "gp_K6s_cal2", "gp_K6s_cal4", "gp_K6s_cal8",
        "gp_K6s_cap1", "gp_K6s_cap2", "gp_K6s_cap3"]
+# E23, E34: a replacement stops the machine for 2 or 4 of the 10 time units, with and without a calendar
+STOP_CAL = ["gp_K2s_cal4_rt4", "gp_K2s_cal4_rt2", "gp_K2s_cal8_rt2", "gp_K2s_cal8_rt4", "gp_K2_cal4_rt2",
+            "gp_K2_cal4_rt4", "gp_K2_rt2", "gp_K2_rt4"]
 
 
 def _e11_default(results: Path = RESULTS) -> str:
@@ -37,14 +40,16 @@ def _e11_default(results: Path = RESULTS) -> str:
 
 def _p(pid, title, question, scenarios, methods, *, group="experiment", hotkey=None, scenario=None, panels=(),
        **options):
-    opts = {"explain": False, "pause_on_decision": False, "focus": None, "mode": "live", "factor_pills": False}
+    opts = {"explain": False, "pause_on_decision": False, "focus": None, "mode": "live", "factor_pills": False,
+            "seed": None}   # seed: the live episode the preset opens on (None: 10000, the first test episode)
     opts.update(options)
     return {"id": pid, "group": group, "hotkey": hotkey, "title": title, "question": question,
             "scenarios": list(scenarios), "scenario": scenario if scenario is not None else scenarios[0], "methods": list(methods),
             "options": opts, "panels": list(panels)}
 
 
-_SCENE2 = ["dp:finite", "rule:blind", "rule:phase2", "run:ddqn-v2_{sc}_s0"]
+# Scenes 2 and 3: the condition of E23 where DDQN beats the best rule with the same information (3 calendar groups)
+_SCENE2 = ["dp:finite", "rule:phase2", "rule:phase3", "run:ddqn-v2_{sc}_s0"]
 
 PRESETS = [
     _p("scene1", {"en": "Same shocks, side by side", "ko": "같은 충격, 나란히"},
@@ -52,15 +57,17 @@ PRESETS = [
         "ko": "모든 라인이 똑같은 충격을 받는다. 방법들의 비용은 얼마나 벌어지는가?"},
        ["cpp_A"], ["dp:finite", "rule:blind", "run:ddqn-v2_{sc}_s0", "run:ddqn_{sc}_s0", "paper:e"],
        group="scene", hotkey="1"),
-    _p("scene2", {"en": "Where RL wins: production calendar", "ko": "RL이 앞서는 조건: production calendar"},
-       {"en": "Downtime costs 8 times more in peak intervals. A rule that ignores the calendar falls behind.",
-        "ko": "peak 구간의 다운타임 비용이 8배다. calendar를 모르는 규칙은 뒤처진다."},
-       ["gp_K2s_cal8"], _SCENE2, group="scene", hotkey="2"),
+    _p("scene2", {"en": "Where RL wins: a stop on a calendar", "ko": "RL이 앞서는 조건: calendar 위의 교체 정지"},
+       {"en": "A replacement stops the machine for 4 of the 10 hours, and downtime costs 4 times more at peak. "
+              "The best rule with the same information falls behind.",
+        "ko": "교체하면 설비가 10시간 중 4시간 멈추고, peak 구간의 다운타임 비용은 4배다. "
+              "같은 정보를 가진 최선의 규칙도 뒤처진다."},
+       ["gp_K2s_cal4_rt4"], _SCENE2, group="scene", hotkey="2", seed=10025),
     _p("scene3", {"en": "Why did it replace?", "ko": "왜 교체했나?"},
        {"en": "At every replacement, see what each method expected each action to cost.",
         "ko": "교체가 일어날 때마다, 각 방법이 행동별로 예상한 비용을 본다."},
-       ["gp_K2s_cal8"], _SCENE2, group="scene", hotkey="3", explain=True, pause_on_decision=True,
-       focus="run:ddqn-v2_{sc}_s0"),
+       ["gp_K2s_cal4_rt4"], _SCENE2, group="scene", hotkey="3", explain=True, pause_on_decision=True,
+       focus="run:ddqn-v2_{sc}_s0", seed=10010),
     _p("e0", {"en": "E0 · Paper baselines", "ko": "E0 · 논문 고정 규칙"},
        {"en": "Does the simulator reproduce the paper's fixed rules?",
         "ko": "시뮬레이터가 논문의 고정 규칙 결과를 재현하는가?"},
@@ -136,6 +143,11 @@ PRESETS = [
        {"en": "Is refined DDQN equivalent to the best reference within ±1%, also in the worst episodes?",
         "ko": "refined DDQN은 최선의 기준과 ±1% 안에서 동등한가? 최악의 에피소드에서도?"},
        E19, ["dp:finite", "rule:blind", "run:ddqn-v2_{sc}_s0"], panels=["tail"], mode="batch"),
+    _p("e23", {"en": "E23, E34 · Stop and calendar", "ko": "E23, E34 · 교체 정지와 calendar"},
+       {"en": "A replacement stops the machine, and downtime costs more at peak. Can a rule with the same "
+              "information keep up with DDQN?",
+        "ko": "교체하면 설비가 멈추고, peak 구간의 다운타임 비용이 더 크다. 같은 정보를 가진 규칙이 DDQN을 따라가는가?"},
+       STOP_CAL, ["dp:finite", "rule:blind", "rule:phase2", "rule:phase3", "run:ddqn-v2_{sc}_s0"]),
 ]
 _BY_ID = {p["id"]: p for p in PRESETS}
 

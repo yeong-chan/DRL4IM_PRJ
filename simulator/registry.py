@@ -26,6 +26,7 @@ from scripts.extract_rules import rule_from_record
 
 from .adapters import ConditionTree, Method, blind_view
 from .dpcache import dp_policy, is_cached
+from .labels import scenario_label
 
 RESULTS = Path("results")
 
@@ -207,7 +208,7 @@ def _perturbation_base(name: str) -> str | None:
 
 def _rule_label(name: str, sc: Scenario, base: str | None = None) -> str:
     if base:
-        return f"Tuned rule · tuned on {base}"
+        return f"Tuned rule · tuned on {scenario_label(base)}"
     if name == "blind":
         return "Tuned rule" + (" · calendar-blind" if sc.c_D_profile else "")
     return f"Tuned rule · {RULE_LABELS.get(name, name)}"
@@ -224,9 +225,9 @@ def _tree_label(depth: str, source: str) -> str:
 
 
 def upload_label(meta: dict, uid: str) -> str:
-    """Label of an uploaded model, e.g. "Uploaded DDQN · gp_K4 · 3f2a9c01"."""
+    """Label of an uploaded model, e.g. "Uploaded DDQN · GP-4A · 3f2a9c01"."""
     algo = "DDQN" if meta["cfg"].get("double", True) else "DQN"
-    return f"Uploaded {'Multi-Critic ' if meta.get('multicritic') else ''}{algo} · {meta['scenario']} · {uid}"
+    return f"Uploaded {'Multi-Critic ' if meta.get('multicritic') else ''}{algo} · {scenario_label(meta['scenario'])} · {uid}"
 
 
 def build_method(key: str, sc: Scenario, results: Path = RESULTS, upload_dir: Path | None = None) -> Method:

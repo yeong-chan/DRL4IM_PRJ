@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { html } from "../html.js";
 import { t } from "../i18n.js";
 import * as api from "../api.js";
+import { scenarioLabel } from "../labels.js";
 import { acquisitionOption, Chart, fmt, fmtTick, Legend, tokens } from "../charts.js";
 
 export function InfoCard({ lang, theme, children }) {
@@ -32,7 +33,7 @@ export function InfoCard({ lang, theme, children }) {
             <th class="num">${t(lang, "info.ratio")}</th><th class="num">${t(lang, "info.ruleCost")}</th>
           </tr></thead>
           <tbody>${rows.map((r) => html`<tr>
-            <td class="mono">${r.scenario}</td><td class="num mono">${r.K}</td><td class="num mono">${r.actions}</td>
+            <td class="sc-name" title=${r.scenario}>${scenarioLabel(r.scenario)}</td><td class="num mono">${r.K}</td><td class="num mono">${r.actions}</td>
             <td class="num mono">${fmt(r.rule_candidates, 0)}</td><td class="num mono">${fmtTick(r.rule_steps, 1e6)}</td>
             <td class="num mono">${fmtTick(r.ddqn_total_steps_one_seed, 1e6)}</td>
             <td class="num mono">${r["ddqn_first_check_within_0.5pct"] != null ? fmtTick(r["ddqn_first_check_within_0.5pct"], 1e6) : "—"}

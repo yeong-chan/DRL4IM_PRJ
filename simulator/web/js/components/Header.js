@@ -2,6 +2,7 @@
 import { html } from "../html.js";
 import { t } from "../i18n.js";
 import { Icon, Logo } from "../icons.js";
+import { scenarioLabel } from "../labels.js";
 import { PresetMenu, usePopover } from "./PresetMenu.js";
 
 export const MAX_LINES = 6;
@@ -30,13 +31,13 @@ function ScenarioSelect({ preset, scenario, scenarios, lang, onChoose }) {
   const list = preset.scenarios;
   if (!list.length) return null;
   if (preset.options.factor_pills) {
-    return html`<div class="scenario-static" title=${t(lang, "scenario.label")}>
-      <span class="eyebrow">${t(lang, "scenario.label")}</span><span class="mono">${scenario}</span></div>`;
+    return html`<div class="scenario-static" title=${scenario}>
+      <span class="eyebrow">${t(lang, "scenario.label")}</span><span class="sc-name">${scenarioLabel(scenario)}</span></div>`;
   }
   if (list.length <= 3) {
     return html`<${Segmented} value=${scenario} label=${t(lang, "scenario.label")} cls="scenario-seg"
-      options=${list.map((s) => ({ value: s, label: html`<span class="mono">${s}</span>`,
-                                   title: scenarioFacts(scenarios[s], lang).join(" · ") }))}
+      options=${list.map((s) => ({ value: s, label: html`<span class="sc-name">${scenarioLabel(s)}</span>`,
+                                   title: [...scenarioFacts(scenarios[s], lang), s].join(" · ") }))}
       onChange=${onChoose} />`;
   }
   const pick = (s) => { setOpen(false); onChoose(s); };
@@ -44,13 +45,13 @@ function ScenarioSelect({ preset, scenario, scenarios, lang, onChoose }) {
     <button class=${`select-btn scenario-btn ${open ? "is-open" : ""}`} onClick=${() => setOpen(!open)}
       aria-haspopup="true" aria-expanded=${open} title=${t(lang, "scenario.choose")}>
       <span class="eyebrow">${t(lang, "scenario.label")}</span>
-      <span class="select-title mono">${scenario}</span>
+      <span class="select-title sc-name">${scenarioLabel(scenario)}</span>
       <span class="count">${t(lang, "scenario.count", { n: list.length })}</span>
       <${Icon} name="chevron" size=${16} />
     </button>
     ${open && html`<div class="popover scenario-pop" role="menu">
-      ${list.map((s) => html`<button class=${`scenario-item ${s === scenario ? "is-current" : ""}`} onClick=${() => pick(s)}>
-        <span class="mono">${s}</span>
+      ${list.map((s) => html`<button class=${`scenario-item ${s === scenario ? "is-current" : ""}`} onClick=${() => pick(s)} title=${s}>
+        <span class="sc-name">${scenarioLabel(s)}</span>
         <span class="scenario-item-facts">${scenarioFacts(scenarios[s], lang).join(" · ")}</span>
         ${s === scenario && html`<${Icon} name="check" size=${16} />`}
       </button>`)}

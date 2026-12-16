@@ -5,7 +5,7 @@ import pytest
 from cbm.config import SCENARIOS
 from cbm.env import CBMEnv
 from cbm.metrics import run_episode
-from simulator.engine import run_lockstep
+from simulator.engine import after_stop, run_lockstep
 from simulator.registry import build_method
 
 
@@ -17,6 +17,35 @@ def test_single_line_equals_run_episode(key, seed):
     ref = run_episode(CBMEnv(sc), build_method(key, sc), seed)
     assert ep["totals"][0]["cost_rate"] == pytest.approx(ref["cost_rate"], abs=1e-9)
     assert len(ep["steps"]) == sc.n_steps
+
+
+def test_line_without_replacements_is_exact_with_a_stop_scenario():
+    sc = SCENARIOS["gp_K2_rt2"]       # "do nothing" never stops for a replacement, so it meets the full path
+    ep = run_lockstep(sc, [build_method("paper:a", sc)], 10_000)
+    ref = run_episode(CBMEnv(sc), build_method("paper:a", sc), 10_000)
+    assert ep["totals"][0]["cost_rate"] == pytest.approx(ref["cost_rate"], abs=1e-9)
+
+
+def test_after_stop_keeps_the_later_shocks_on_the_line_clock():
+    t, inc = after_stop(np.array([1.0, 3.0, 5.0]), np.array([[0.1, 0.0], [0.2, 0.2], [0.0, 0.3]]), 2.0)
+    np.testing.assert_allclose(t, [1.0, 3.0])
+    np.testing.assert_allclose(inc, [[0.2, 0.2], [0.0, 0.3]])
+    t0, i0 = np.array([1.0]), np.array([[0.1]])
+    assert after_stop(t0, i0, 0.0)[0] is t0
+
+
+def test_replacement_stop_in_the_episode():
+    sc = SCENARIOS["gp_K2s_cal4_rt4"]
+    ep = run_lockstep(sc, [build_method(k, sc) for k in ("rule:phase3", "run:ddqn-v2_gp_K2s_cal4_rt4_s0")], 10_000)
+    for i in range(2):
+        lanes = [s["lanes"][i] for s in ep["steps"]]
+        stops = [L["stop"] for L in lanes]
+        assert all(st == (4.0 if L["ran"] and any(L["replace"]) else 0.0) for st, L in zip(stops, lanes))
+        assert sum(stops) > 0
+        assert ep["totals"][i]["downtime_raw"] >= sum(stops) - 1e-9
+        for L in lanes:                                   # a failure comes after the stop, inside the interval
+            if L["t_fail"] is not None:
+                assert L["stop"] <= L["t_fail"] <= sc.tau
 
 
 def test_all_lines_down_draws_no_path():

@@ -6,6 +6,7 @@ import { html } from "./html.js";
 import { t } from "./i18n.js";
 import { costsUpTo, DECISION } from "./player.js";
 import { actionLabel } from "./explain.js";
+import { scenarioLabel } from "./labels.js";
 import { boxStats, labelGroups, niceAxis, paretoFront, runningStats } from "./stats.js";
 
 // ------------------------------------------------------------------------------------------- tokens, formats
@@ -610,10 +611,10 @@ export function acquisitionOption(rows, lang) {
     animation: false, textStyle: { fontFamily: tk.fontUi },
     grid: { left: 8, right: 64, top: 6, bottom: 8, containLabel: true },
     xAxis: { type: "value", min: 0, max: top, splitNumber: 4, ...axisStyle(tk, top) },
-    yAxis: { type: "category", inverse: true, data: rows.map((r) => r.scenario), axisLine: { show: false }, axisTick: { show: false },
-             axisLabel: { color: tk.text2, fontFamily: tk.fontMono, fontSize: 14 } },
+    yAxis: { type: "category", inverse: true, data: rows.map((r) => scenarioLabel(r.scenario)), axisLine: { show: false }, axisTick: { show: false },
+             axisLabel: { color: tk.text2, fontFamily: tk.fontUi, fontSize: 14 } },
     tooltip: { ...tooltipBase(tk), trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: "rgba(127,127,127,0.06)" } },
-               formatter: (ps) => tipHtml(rows[ps[0].dataIndex].scenario, ps.map((p) => ({ color: p.color, shape: "rect", value: fmtTick(p.value, 1e6), name: p.seriesName }))) },
+               formatter: (ps) => tipHtml(scenarioLabel(rows[ps[0].dataIndex].scenario), ps.map((p) => ({ color: p.color, shape: "rect", value: fmtTick(p.value, 1e6), name: p.seriesName }))) },
     series: [bar("rule_steps", t(lang, "info.rule"), tk.costD), bar("ddqn_total_steps_one_seed", t(lang, "info.ddqn"), tk.costR)],
   };
 }

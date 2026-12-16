@@ -3,6 +3,7 @@ import { useEffect } from "preact/hooks";
 import { html } from "../html.js";
 import { t } from "../i18n.js";
 import { Icon } from "../icons.js";
+import { scenarioLabel } from "../labels.js";
 
 function ToastItem({ toast, onClose }) {
   useEffect(() => {
@@ -25,7 +26,7 @@ export function DpSheet({ wait, lang }) {
   return html`<div class="scrim is-center">
     <div class="sheet-card" role="dialog" aria-live="polite">
       <div class="sheet-card-icon"><${Icon} name="cpu" size=${22} /></div>
-      <div class="sheet-card-title">${t(lang, "dp.solving", { sc: wait.scenario })}</div>
+      <div class="sheet-card-title">${t(lang, "dp.solving", { sc: scenarioLabel(wait.scenario) })}</div>
       <div class="progress"><div class="progress-bar" style=${{ width: `${(frac * 100).toFixed(1)}%` }} /></div>
       <div class="sheet-card-meta">
         <span>${t(lang, "dp.note")}</span>

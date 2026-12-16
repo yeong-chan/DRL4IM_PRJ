@@ -108,7 +108,7 @@ function presetPatch(p, scenario) {
   return {
     presetId: p.id, scenario: scenario ?? p.scenario, methods: null, focusKey: null, focusLane: null, focusZoom: false,
     episode: null, t: 0, batch: null, mode: p.options.mode, explainOpen: p.options.explain,
-    pauseOnDecision: p.options.pause_on_decision, costHidden: [],
+    pauseOnDecision: p.options.pause_on_decision, costHidden: [], seed: p.options.seed ?? SEED0,
   };
 }
 
@@ -171,7 +171,7 @@ function App() {
         }
         const events = c.t > prev && c.t - prev < 1 ? eventsBetween(ep, prev, c.t) : [];
         prev = c.t;
-        if (sceneRef.current) sceneRef.current.render(c.t, events);
+        if (sceneRef.current) sceneRef.current.render(c.t, events, c.playing);
       } else if (sceneRef.current) {
         sceneRef.current.render(0, []);
       }
@@ -193,6 +193,7 @@ function App() {
         if (URL0.mode) patch.mode = URL0.mode;
         if (URL0.explainOpen !== undefined) patch.explainOpen = URL0.explainOpen;
         if (URL0.t !== undefined) patch.t = URL0.t;
+        if (URL0.seed !== undefined) patch.seed = URL0.seed;
         if (URL0.methods) patch.methods = URL0.methods;
         set(patch);
       } catch (e) {

@@ -4,6 +4,9 @@ Live mode (run_lockstep): every method gets its own CBMEnv, but all of them draw
 interval from one shared path (common random numbers). The path of interval j is sampled once, from an RNG
 seeded like env.reset(seed), and only if at least one line runs in that interval. A single line therefore
 follows exactly the episode cbm.metrics.run_episode would give it, and several lines see the same shocks.
+With a replacement stop (E23) a line that replaces is stopped for the first repl_time units of the interval and
+meets only the shocks after that, at the same moments as the others; its episode then differs from
+run_episode's, which draws a shorter path. Batch mode stays exact.
 CBMEnv.step still does all the accounting (costs, cap, forced repair, calendar).
 
 Batch mode (batch_stream): the report's test episodes (seed 10000 + i), run with cbm.metrics.run_episode in a
@@ -42,6 +45,15 @@ class SharedPath:
     def sample_path(self, rng, tau):
         assert self._path is not None, "no path loaded for this interval"
         return self._path
+
+
+def after_stop(times, incs, stop: float):
+    """The part of an interval's path that a line stopped for `stop` time units still meets, on its own clock:
+    shocks (or gamma steps) during the stop leave the stopped machine alone, the rest come at the same moments."""
+    if stop <= 0:
+        return times, incs
+    keep = times > stop + 1e-9
+    return times[keep] - stop, incs[keep]
 
 
 def scenario_info(sc: Scenario) -> dict:
@@ -105,11 +117,13 @@ def run_lockstep(sc: Scenario, methods: list, seed: int, frames: int = 20) -> di
         path = None
         if any(x[-1] for x in decided):
             times, incs = sc.process.sample_path(rng, sc.tau)
-            shared.load(times, incs)
             path = _path_json(sc, times, incs, frames)
         lanes = []
         for i, (m, env) in enumerate(zip(methods, envs)):
             a, d, failed, vec, post, ex, runs = decided[i]
+            stop = float(sc.repl_time) if runs and vec.any() else 0.0   # E23: a replacement stops the line first
+            if runs:
+                shared.load(*after_stop(times, incs, stop))
             o2, _, _, _, info = env.step(a)
             obs[i] = o2
             cv = info["cost_vec"]
@@ -119,7 +133,8 @@ def run_lockstep(sc: Scenario, methods: list, seed: int, frames: int = 20) -> di
             fail = int(cv[2])
             lanes.append({"level": (d / delta).round(6).tolist(), "failed": failed.tolist(), "action": int(a),
                           "replace": vec.astype(int).tolist(), "post": (post / delta).round(6).tolist(),
-                          "ran": bool(runs), "t_fail": float(sc.tau - info["downtime_raw"]) if fail else None,
+                          "ran": bool(runs), "stop": stop,
+                          "t_fail": float(sc.tau - info["downtime_raw"] + stop) if fail else None,
                           "end": (env.d / delta).round(6).tolist(),
                           "cost": {"I": float(sc.c_I), "D": float(sc.c_D * cv[0]), "R": float(cv[1])},
                           "failure": fail, "n_rep": int(cv[3]), "explain": ex})

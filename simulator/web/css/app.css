@@ -83,6 +83,8 @@ kbd {
 .count { font-size: 13.5px; color: var(--text-2); white-space: nowrap; }
 .scenario-static { display: flex; flex-direction: column; line-height: 1.2; padding: 0 4px; }
 .scenario-static .mono { font-size: 15px; }
+.sc-name { font-weight: 550; white-space: nowrap; }
+.scenario-static .sc-name { font-size: 15px; }
 
 .popover {
   position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; padding: 12px;
@@ -112,7 +114,7 @@ kbd {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 
-.scenario-pop { width: 460px; max-height: min(560px, calc(100vh - 96px)); overflow: auto; padding: 6px; }
+.scenario-pop { width: min(720px, calc(100vw - 40px)); max-height: min(560px, calc(100vh - 96px)); overflow: auto; padding: 6px; }
 .scenario-item {
   display: grid; grid-template-columns: auto minmax(0, 1fr) 16px; align-items: center; gap: 12px; width: 100%;
   padding: 8px 10px; border-radius: 8px; border: 0; background: none; text-align: left;
@@ -120,6 +122,7 @@ kbd {
 .scenario-item:hover { background: var(--panel-2); }
 .scenario-item.is-current { background: var(--panel-3); }
 .scenario-item .mono { font-size: 14.5px; }
+.scenario-item .sc-name { font-size: 14.5px; }
 .scenario-item-facts { font-size: 13.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .segmented {
@@ -241,8 +244,11 @@ kbd {
 .lane-state.is-down i { background: var(--fail); border-radius: 1px; transform: rotate(45deg); }
 .lane-state.is-run span::after { content: "running"; }
 .lane-state.is-down span::after { content: "down"; }
+.lane-state.is-stop i { background: var(--warn); border-radius: 1px; }
+.lane-state.is-stop span::after { content: "replacing"; }
 :root[lang="ko"] .lane-state.is-run span::after { content: "가동"; }
 :root[lang="ko"] .lane-state.is-down span::after { content: "정지"; }
+:root[lang="ko"] .lane-state.is-stop span::after { content: "교체 중"; }
 .comp-tag {
   font-size: 13px; color: var(--text-2); padding: 1px 6px; border-radius: 6px; background: var(--glass); border: 1px solid var(--border);
 }
@@ -586,9 +592,16 @@ kbd {
 
 /* "How to read the 3D floor" sheet */
 .floor-guide-wrap { position: fixed; z-index: 60; top: 76px; right: 20px; bottom: 20px; display: flex; align-items: center; pointer-events: none; }
-.floor-guide { width: clamp(440px, 36vw, 600px); max-height: 100%; overflow: auto; pointer-events: auto; }
+.floor-guide { width: clamp(440px, 36vw, 700px); max-height: 100%; overflow: auto; pointer-events: auto; }
 .floor-guide-intro { margin: 0; font-size: 15px; color: var(--text); line-height: 1.45; }
-.guide-list { display: grid; grid-template-columns: 44px 1fr; gap: 10px 14px; margin: 0; align-items: center; }
-.guide-list dt { display: grid; place-items: center; height: 34px; border-radius: 8px; background: var(--panel-2); }
-.guide-list dd { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.4; }
+.guide-list { display: grid; grid-template-columns: 44px 1fr; gap: 7px 14px; margin: 0; align-items: start; }
+.guide-list dt { display: flex; flex-direction: column; gap: 6px; }
+.guide-glyph { display: grid; place-items: center; height: 34px; border-radius: 8px; background: var(--panel-2); }
+.guide-list dd { margin: 0; padding-top: 6px; color: var(--text-2); font-size: 14px; line-height: 1.34; }
+/* Lead terms and the named marks stand out in the strongest text colour (near-white on dark, near-black on light). */
+.floor-guide strong { color: var(--text); font-weight: 700; }
+.guide-bullets { margin: 1px 0 0; padding-left: 1.15em; }
+.guide-bullets li { margin: 0; }
+.guide-bullets li::marker { color: var(--text-3); }
+.floor-guide-intro .guide-bullets { margin: 0; }
 .guide-list svg { display: block; }

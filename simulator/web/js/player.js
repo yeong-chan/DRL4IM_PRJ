@@ -55,7 +55,8 @@ export function cumAt(path, s, k, process) {
   return c0;
 }
 
-/** Levels (d / delta) of one line at t, which components are failed, whether the line is down, and the phase. */
+/** Levels (d / delta) of one line at t, which components are failed, whether the line is down, whether it stands
+ *  in a replacement stop (E23: down for the first stop units after a replacement, not failed), and the phase. */
 export function levelsAt(ep, lane, t) {
   const { j, u, s, phase } = locate(ep, t);
   const L = ep.steps[j].lanes[lane];
@@ -72,8 +73,11 @@ export function levelsAt(ep, lane, t) {
     return { levels: L.end.slice(), failed: L.end.map((x) => x >= 1), down: true, phase };
   }
   const path = ep.steps[j].path;
-  const levels = L.post.map((x, k) => Math.min(x + cumAt(path, s, k, ep.scenario.process), 0.9999));
-  return { levels, failed: levels.map(() => false), down: false, phase };
+  const proc = ep.scenario.process;
+  const stop = L.stop || 0;   // E23: a line that replaced stands still first, then meets the shocks after its stop
+  const levels = L.post.map((x, k) => Math.min(x + (s > stop ? cumAt(path, s, k, proc) - cumAt(path, stop, k, proc) : 0),
+    0.9999));
+  return { levels, failed: levels.map(() => false), down: false, stopped: s < stop, phase };
 }
 
 /** Costs of one line up to t. An interval's inspection and replacement costs count at its decision,
@@ -92,7 +96,8 @@ export function costsUpTo(ep, lane, t) {
     if (u < DECISION) break;
     const L = ep.steps[j].lanes[lane];
     const tf = L.t_fail ?? 0;
-    const downH = L.t_fail != null ? tau - L.t_fail : !L.ran ? tau : 0;
+    const stopH = L.stop || 0;   // replacement stop (E23): downtime too
+    const downH = L.t_fail != null ? tau - L.t_fail + stopH : !L.ran ? tau : stopH;
     I += L.cost.I;
     R += L.cost.R;
     replacements += L.n_rep;
@@ -103,8 +108,9 @@ export function costsUpTo(ep, lane, t) {
       continue;
     }
     const s = ((u - DECISION) / (1 - DECISION)) * tau;
-    const span = tau - tf;
-    const frac = span > 0 ? Math.max(0, Math.min(1, (s - tf) / span)) : 1;
+    // downtime so far: the replacement stop at the start, then the time since a failure (all of it when the line stood)
+    const sofar = !L.ran ? s : Math.min(s, stopH) + (L.t_fail != null ? Math.max(0, s - L.t_fail) : 0);
+    const frac = downH > 0 ? Math.min(1, sofar / downH) : 1;
     D += L.cost.D * frac;
     downtimeH += downH * frac;
     if (L.failure && s >= tf) failures += L.failure;
@@ -125,7 +131,7 @@ export function eventsBetween(ep, t0, t1) {
     const push = (e) => { if (e.at > t0 && e.at <= t1) out.push({ j, ...e }); };
     push({ type: "inspection", lane: null, comp: null, at: j });
     st.lanes.forEach((L, i) => L.replace.forEach((r, k) => {
-      if (r) push({ type: "replace", lane: i, comp: k, at: j + DECISION / 2 });
+      if (r) push({ type: "replace", lane: i, comp: k, at: j });   // with the inspection, as the fill empties
     }));
     const timed = [];
     if (st.path && ep.scenario.process === "cpp") {
@@ -144,6 +150,38 @@ export function eventsBetween(ep, t0, t1) {
     }
   }
   return out;
+}
+
+/** What a module being replaced shows in one frame. decide: the component is replaced in the current decision
+ *  phase, at p = u / DECISION; first: it carries the visit's cost label; dropA and popA: the real-time drop and
+ *  label started by the replacement event at the inspection (0 = just started, 1 = over).
+ *  - Playing, the real-time drop is the only one, so a replacement sinks once at every speed.
+ *  - Paused, stepped or scrubbed, a module in the decision phase holds the pose of the playback time once the
+ *    real-time drop is over, and the cost label holds still above it (held).
+ *  drop: 0 = in place, 1 = lowest; label: null or { rise, opacity, held }. */
+export function replaceFx({ playing, decide, p, first, dropA, popA }) {
+  const live = dropA < 1;
+  const drop = live ? Math.sin(Math.PI * dropA) : !playing && decide ? Math.sin(Math.PI * p) : 0;
+  let label = null;
+  if (!playing && decide && first) label = { rise: 0.3 * p, opacity: 1, held: true };
+  else if (popA < 1) label = { rise: popA, opacity: Math.max(0, 1 - popA * popA), held: false };
+  return { drop, live, label };
+}
+
+/** One frame of a module's replacement effects. m = { dropA, popA, held } is its real-time state (the replace
+ *  event sets dropA and popA to 0); dt is the frame's real time in seconds. The drop lasts 1/1.5 s, the label
+ *  1/0.7 s. When play resumes on a pose held at the last paused frame, the drop and label carry on from that pose,
+ *  so nothing jumps; at p = 0 the drop already ran when playback reached the inspection, so it is not repeated.
+ *  Returns what replaceFx shows. */
+export function stepReplace(m, { dt, playing, decide, p, first }) {
+  m.dropA = Math.min(1, m.dropA + dt * 1.5);
+  m.popA = Math.min(1, m.popA + dt * 0.7);
+  if (playing && m.held) {
+    if (m.held.p > 0 && m.dropA >= 1) m.dropA = m.held.p;
+    if (m.held.first) m.popA = 0.3 * m.held.p;
+  }
+  m.held = !playing && decide ? { p, first } : null;
+  return replaceFx({ playing, decide, p, first, dropA: m.dropA, popA: m.popA });
 }
 
 /** The next interval j > t at which one of the given lines (all when lanes is null) replaces something. */

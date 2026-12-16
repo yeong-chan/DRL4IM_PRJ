@@ -39,3 +39,17 @@ def test_cached_dp_reproduces_saved_eval(tmp_cache, name, kind, folder):
     got = evaluate(sc, dp_policy(sc, kind), n_episodes=30)
     saved = pd.read_csv(f"results/{folder}/eval.csv").head(30)
     np.testing.assert_allclose(got["cost_rate"], saved["cost_rate"], rtol=0, atol=1e-9)
+
+
+def test_shell_model_with_a_replacement_stop():
+    """E23: W has a row for intervals that start with a replacement stop; replacing actions read that row."""
+    sc = SCENARIOS["gp_K2s_cal4_rt4"]
+    g = shell_model(sc)
+    assert g.two and not shell_model(SCENARIOS["gp_K2s_cal4"]).two
+    W = np.zeros((sc.n_steps, 2, g.S))
+    W[:, 1] = 100.0                                   # every interval after a replacement costs 100 more
+    from cbm.dp import DPPolicy
+    q = DPPolicy(g, W).q_values(np.array([1, 1, 0.5, 0.5]))
+    rep = g.vecs.sum(axis=1) > 0
+    np.testing.assert_allclose(q[rep] - g.repl_cost[rep], 100.0)
+    np.testing.assert_allclose(q[~rep], 0.0)
